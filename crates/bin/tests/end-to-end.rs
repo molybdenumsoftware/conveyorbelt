@@ -325,11 +325,7 @@ fn sigterm() {
 #[test]
 fn cannot_find_browser_executable() {
     let mut fixture = Fixture::init().unwrap();
-
-    fixture
-        .subject_path_env_var
-        .remove(env!("CHROMIUM_BIN_PATH"));
-
+    fixture.remove_browser();
     let mut subject = fixture.spawn_subject().unwrap();
     subject.wait_stderr("Error: launch browser").unwrap();
     let status = subject.wait().unwrap();
@@ -736,7 +732,7 @@ mod fixture {
     pub(super) struct Fixture {
         root: TempDir,
         build_command: ScriptFile,
-        pub(crate) subject_path_env_var: BTreeSet<&'static str>,
+        subject_path_env_var: BTreeSet<&'static str>,
     }
 
     pub(super) const SRC_PATH: &str = "src";
@@ -889,6 +885,10 @@ mod fixture {
 
         pub(crate) fn src_path(&self) -> PathBuf {
             self.root.path().join(SRC_PATH)
+        }
+
+        pub(crate) fn remove_browser(&mut self) {
+            self.subject_path_env_var.remove(env!("CHROMIUM_BIN_PATH"));
         }
     }
 
