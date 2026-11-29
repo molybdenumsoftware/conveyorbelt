@@ -2089,11 +2089,20 @@ name = "test-util"
 version = "0.0.0"
 dependencies = [
  "anyhow",
+ "chromiumoxide",
+ "derive_more",
  "droppy-child",
  "for-stdoutput-line",
+ "futures",
+ "indoc",
+ "maud",
+ "serde_json",
+ "state-for-testing",
  "static_init",
+ "strip-ansi-escapes",
  "tempfile",
  "time",
+ "tokio",
  "tracing",
  "tracing-subscriber",
 ]

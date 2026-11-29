@@ -18,22 +18,23 @@ use nix::{
     },
     unistd::Pid,
 };
+use test_util::{Fixture, HtmlPage, SERVE_PATH, SRC_PATH};
 
-use crate::{
-    fixture::{Fixture, SRC_PATH},
-    html_page::HtmlPage,
-};
-
-const ENV_FILTER_VAR: &str = "LOG";
-const SERVE_PATH: &str = "result";
 const LN_EXECUTABLE: &str = env!("LN_EXECUTABLE");
+
+fn fixture() -> anyhow::Result<Fixture> {
+    Fixture::init(env!("CARGO_BIN_EXE_conveyorbelt"))
+}
 
 #[tokio::test]
 async fn page_content_is_served() {
-    let fixture = Fixture::init().unwrap();
+    let fixture = fixture().unwrap();
 
     fixture
-        .write_source_file("foo.html", HtmlPage::new().title("some page").to_string())
+        .write_source_file(
+            "foo.html",
+            HtmlPage::default().title("some page").to_string(),
+        )
         .unwrap();
 
     let mut subject = fixture.spawn_subject().unwrap();
@@ -57,7 +58,7 @@ async fn page_content_is_served() {
 
 #[tokio::test]
 async fn default_404_page() {
-    let fixture = Fixture::init().unwrap();
+    let fixture = fixture().unwrap();
     let mut subject = fixture.spawn_subject().unwrap();
     let browser = subject.connect_to_browser().await.unwrap();
     let page = browser.new_page("about:blank").await.unwrap();
@@ -74,14 +75,14 @@ async fn default_404_page() {
 
 #[tokio::test]
 async fn browser_is_launched() {
-    let fixture = Fixture::init().unwrap();
+    let fixture = fixture().unwrap();
     let mut subject = fixture.spawn_subject().unwrap();
     subject.connect_to_browser().await.unwrap();
 }
 
 #[tokio::test]
 async fn browser_orphaned() {
-    let fixture = Fixture::init().unwrap();
+    let fixture = fixture().unwrap();
     let mut subject = fixture.spawn_subject().unwrap();
     let browser = subject.connect_to_browser().await.unwrap();
     kill(Pid::from_raw(subject.id() as i32), SIGTERM).unwrap();
@@ -91,7 +92,7 @@ async fn browser_orphaned() {
 
 #[tokio::test]
 async fn launched_browser_has_one_page() {
-    let fixture = Fixture::init().unwrap();
+    let fixture = fixture().unwrap();
     let mut subject = fixture.spawn_subject().unwrap();
     let browser = subject.connect_to_browser().await.unwrap();
 
@@ -111,7 +112,7 @@ async fn launched_browser_has_one_page() {
 
 #[tokio::test]
 async fn launched_browser_has_head() {
-    let fixture = Fixture::init().unwrap();
+    let fixture = fixture().unwrap();
     let mut subject = fixture.spawn_subject().unwrap();
     let browser = subject.connect_to_browser().await.unwrap();
     let page = browser.new_page("about:blank").await.unwrap();
@@ -126,10 +127,13 @@ async fn launched_browser_has_head() {
 
 #[tokio::test]
 async fn custom_404_page() {
-    let fixture = Fixture::init().unwrap();
+    let fixture = fixture().unwrap();
 
     fixture
-        .write_source_file("404.html", HtmlPage::new().title("ain't found").to_string())
+        .write_source_file(
+            "404.html",
+            HtmlPage::default().title("ain't found").to_string(),
+        )
         .unwrap();
 
     let mut subject = fixture.spawn_subject().unwrap();
@@ -152,12 +156,14 @@ async fn custom_404_page() {
 
 #[tokio::test]
 async fn html_extension_can_be_omitted() {
-    let fixture = Fixture::init().unwrap();
+    let fixture = fixture().unwrap();
 
     fixture
         .write_source_file(
             "foo.html",
-            HtmlPage::new().title("I can haz pretty path").to_string(),
+            HtmlPage::default()
+                .title("I can haz pretty path")
+                .to_string(),
         )
         .unwrap();
 
@@ -182,10 +188,13 @@ async fn html_extension_can_be_omitted() {
 
 #[tokio::test]
 async fn index_html() {
-    let fixture = Fixture::init().unwrap();
+    let fixture = fixture().unwrap();
 
     fixture
-        .write_source_file("index.html", HtmlPage::new().title("I am root").to_string())
+        .write_source_file(
+            "index.html",
+            HtmlPage::default().title("I am root").to_string(),
+        )
         .unwrap();
 
     let mut subject = fixture.spawn_subject().unwrap();
@@ -209,14 +218,20 @@ async fn index_html() {
 
 #[tokio::test]
 async fn mime_types() {
-    let fixture = Fixture::init().unwrap();
+    let fixture = fixture().unwrap();
 
     fixture
-        .write_source_file("file.html", HtmlPage::new().title("I'm a page").to_string())
+        .write_source_file(
+            "file.html",
+            HtmlPage::default().title("I'm a page").to_string(),
+        )
         .unwrap();
 
     fixture
-        .write_source_file("file.txt", HtmlPage::new().title("I am text").to_string())
+        .write_source_file(
+            "file.txt",
+            HtmlPage::default().title("I am text").to_string(),
+        )
         .unwrap();
 
     let mut subject = fixture.spawn_subject().unwrap();
@@ -245,12 +260,12 @@ async fn mime_types() {
 
 #[tokio::test]
 async fn ignore_hidden_files() {
-    let fixture = Fixture::init().unwrap();
+    let fixture = fixture().unwrap();
 
     fixture
         .write_source_file(
             ".file.html",
-            HtmlPage::new().title("can't find me").to_string(),
+            HtmlPage::default().title("can't find me").to_string(),
         )
         .unwrap();
 
@@ -274,10 +289,13 @@ async fn ignore_hidden_files() {
 
 #[tokio::test]
 async fn forbid_symlinks() {
-    let fixture = Fixture::init().unwrap();
+    let fixture = fixture().unwrap();
 
     fixture
-        .write_source_file("real.html", HtmlPage::new().title("real page").to_string())
+        .write_source_file(
+            "real.html",
+            HtmlPage::default().title("real page").to_string(),
+        )
         .unwrap();
 
     symlink("real.html", fixture.src_path().join("symlink.html")).unwrap();
@@ -302,7 +320,7 @@ async fn forbid_symlinks() {
 
 #[test]
 fn sigint() {
-    let fixture = Fixture::init().unwrap();
+    let fixture = fixture().unwrap();
     let mut subject = fixture.spawn_subject().unwrap();
     subject.wait_stderr("handling SIGINT & SIGTERM").unwrap();
     kill(Pid::from_raw(subject.id() as i32), SIGINT).unwrap();
@@ -313,7 +331,7 @@ fn sigint() {
 
 #[test]
 fn sigterm() {
-    let fixture = Fixture::init().unwrap();
+    let fixture = fixture().unwrap();
     let mut subject = fixture.spawn_subject().unwrap();
     subject.wait_stderr("handling SIGINT & SIGTERM").unwrap();
     kill(Pid::from_raw(subject.id() as i32), SIGTERM).unwrap();
@@ -324,7 +342,7 @@ fn sigterm() {
 
 #[test]
 fn cannot_find_browser_executable() {
-    let mut fixture = Fixture::init().unwrap();
+    let mut fixture = fixture().unwrap();
     fixture.remove_browser();
     let mut subject = fixture.spawn_subject().unwrap();
     subject.wait_stderr("Error: launch browser").unwrap();
@@ -334,7 +352,7 @@ fn cannot_find_browser_executable() {
 
 #[test]
 fn not_inside_a_git_work_tree() {
-    let fixture = Fixture::init().unwrap();
+    let fixture = fixture().unwrap();
     fs::remove_dir_all(fixture.root().join(".git")).unwrap();
     let mut subject = fixture.spawn_subject().unwrap();
     subject.wait_stderr("Error: find git repo").unwrap();
@@ -344,7 +362,7 @@ fn not_inside_a_git_work_tree() {
 
 #[test]
 fn build_command_not_found() {
-    let fixture = Fixture::init().unwrap();
+    let fixture = fixture().unwrap();
     fs::remove_file(fixture.build_command()).unwrap();
     let mut subject = fixture.spawn_subject().unwrap();
     subject.wait_stderr("Error: spawn build").unwrap();
@@ -354,7 +372,7 @@ fn build_command_not_found() {
 
 #[test]
 fn subsequent_build_failed_to_spawn() {
-    let fixture = Fixture::init().unwrap();
+    let fixture = fixture().unwrap();
     let mut subject = fixture.spawn_subject().unwrap();
     subject.wait_build_success().unwrap();
     fs::set_permissions(fixture.build_command(), Permissions::from_mode(0o644)).unwrap();
@@ -366,7 +384,7 @@ fn subsequent_build_failed_to_spawn() {
 
 #[test]
 fn subsequent_build_terminated_with_failure() {
-    let mut fixture = Fixture::init().unwrap();
+    let mut fixture = fixture().unwrap();
     let mut subject = fixture.spawn_subject().unwrap();
     subject.wait_build_success().unwrap();
     fixture.set_build_command_nu("exit 1").unwrap();
@@ -378,7 +396,7 @@ fn subsequent_build_terminated_with_failure() {
 
 #[test]
 fn build_process_restart() {
-    let mut fixture = Fixture::init().unwrap();
+    let mut fixture = fixture().unwrap();
     let mut subject = fixture.spawn_subject().unwrap();
     subject.wait_build_success().unwrap();
 
@@ -402,7 +420,7 @@ fn build_process_restart() {
 
 #[test]
 fn build_command_not_executable() {
-    let fixture = Fixture::init().unwrap();
+    let fixture = fixture().unwrap();
     fs::set_permissions(fixture.build_command(), Permissions::from_mode(0o644)).unwrap();
     let mut subject = fixture.spawn_subject().unwrap();
     subject.wait_stderr("Error: spawn build").unwrap();
@@ -412,7 +430,7 @@ fn build_command_not_executable() {
 
 #[test]
 fn initial_build_fail() {
-    let mut fixture = Fixture::init().unwrap();
+    let mut fixture = fixture().unwrap();
     fixture.set_build_command_nu("exit 1").unwrap();
     let mut subject = fixture.spawn_subject().unwrap();
     subject.wait_stderr("exit with 1").unwrap();
@@ -420,7 +438,7 @@ fn initial_build_fail() {
 
 #[test]
 fn build_command_stderr() {
-    let mut fixture = Fixture::init().unwrap();
+    let mut fixture = fixture().unwrap();
     fixture.set_build_command_nu("print -e '👋🏼'").unwrap();
     let mut subject = fixture.spawn_subject().unwrap();
     subject.wait_stderr("build: stderr: 👋🏼").unwrap();
@@ -428,7 +446,7 @@ fn build_command_stderr() {
 
 #[test]
 fn build_command_stdout() {
-    let mut fixture = Fixture::init().unwrap();
+    let mut fixture = fixture().unwrap();
     fixture.set_build_command_nu("print '👋🏼'").unwrap();
     let mut subject = fixture.spawn_subject().unwrap();
     subject.wait_stderr("build: stdout: 👋🏼").unwrap();
@@ -436,7 +454,7 @@ fn build_command_stdout() {
 
 #[test]
 fn build_failure_followed_by_success() {
-    let mut fixture = Fixture::init().unwrap();
+    let mut fixture = fixture().unwrap();
     let mut subject = fixture.spawn_subject().unwrap();
     subject.wait_build_success().unwrap();
     fixture.set_build_command_nu("exit 1").unwrap();
@@ -450,7 +468,7 @@ fn build_failure_followed_by_success() {
 
 #[tokio::test]
 async fn browser_window_not_at_default_chromiumoxide_dimensions() {
-    let fixture = Fixture::init().unwrap();
+    let fixture = fixture().unwrap();
     let mut subject = fixture.spawn_subject().unwrap();
     let browser = subject.connect_to_browser().await.unwrap();
     let page = browser.new_page("about:blank").await.unwrap();
@@ -479,7 +497,7 @@ async fn browser_window_not_at_default_chromiumoxide_dimensions() {
 
 #[test]
 fn build_not_executed_on_git_ignored_file_create() {
-    let mut fixture = Fixture::init().unwrap();
+    let mut fixture = fixture().unwrap();
     fixture.write_source_file(".gitignore", "/foo").unwrap();
     let mut subject = fixture.spawn_subject().unwrap();
     subject.wait_build_success().unwrap();
@@ -506,7 +524,7 @@ fn build_not_executed_on_git_ignored_file_create() {
 
 #[test]
 fn build_not_executed_on_git_ignored_file_modify() {
-    let mut fixture = Fixture::init().unwrap();
+    let mut fixture = fixture().unwrap();
     fixture.write_source_file(".gitignore", "/foo").unwrap();
     fixture.write_source_file("foo", "create").unwrap();
     let mut subject = fixture.spawn_subject().unwrap();
@@ -534,7 +552,7 @@ fn build_not_executed_on_git_ignored_file_modify() {
 
 #[test]
 fn build_not_executed_on_git_ignored_file_remove() {
-    let mut fixture = Fixture::init().unwrap();
+    let mut fixture = fixture().unwrap();
     fixture.write_source_file(".gitignore", "/foo").unwrap();
     fixture.write_source_file("foo", "create").unwrap();
     let mut subject = fixture.spawn_subject().unwrap();
@@ -562,7 +580,7 @@ fn build_not_executed_on_git_ignored_file_remove() {
 
 #[test]
 fn build_on_file_creation() {
-    let fixture = Fixture::init().unwrap();
+    let fixture = fixture().unwrap();
     let mut subject = fixture.spawn_subject().unwrap();
     subject.wait_build_success().unwrap();
     fixture.write_source_file("new_file", "").unwrap();
@@ -571,7 +589,7 @@ fn build_on_file_creation() {
 
 #[test]
 fn build_on_file_change() {
-    let fixture = Fixture::init().unwrap();
+    let fixture = fixture().unwrap();
     let mut subject = fixture.spawn_subject().unwrap();
     subject.wait_build_success().unwrap();
     fixture.write_source_file("file", "").unwrap();
@@ -582,7 +600,7 @@ fn build_on_file_change() {
 
 #[test]
 fn build_on_file_removal() {
-    let fixture = Fixture::init().unwrap();
+    let fixture = fixture().unwrap();
     let mut subject = fixture.spawn_subject().unwrap();
     subject.wait_build_success().unwrap();
     fixture.write_source_file("file", "").unwrap();
@@ -593,7 +611,7 @@ fn build_on_file_removal() {
 
 #[test]
 fn browser_reloads_following_build() {
-    let fixture = Fixture::init().unwrap();
+    let fixture = fixture().unwrap();
     let mut subject = fixture.spawn_subject().unwrap();
     subject.wait_browser_spawned().unwrap();
     subject.wait_build_success().unwrap();
@@ -603,7 +621,7 @@ fn browser_reloads_following_build() {
 
 #[test]
 fn serve_dir_exists_after_termination() {
-    let fixture = Fixture::init().unwrap();
+    let fixture = fixture().unwrap();
     let mut subject = fixture.spawn_subject().unwrap();
     subject.wait_build_success().unwrap();
     kill(Pid::from_raw(subject.id() as i32), SIGTERM).unwrap();
@@ -613,7 +631,7 @@ fn serve_dir_exists_after_termination() {
 
 #[test]
 fn cdp_errors_are_reported() {
-    let fixture = Fixture::init().unwrap();
+    let fixture = fixture().unwrap();
     let mut subject = fixture.spawn_subject().unwrap();
     subject.wait_browser_spawned().unwrap();
     let browser_pid = subject.state_for_testing().unwrap().browser_pid;
@@ -624,7 +642,7 @@ fn cdp_errors_are_reported() {
 
 #[test]
 fn build_succeeds_while_being_terminated() {
-    let mut fixture = Fixture::init().unwrap();
+    let mut fixture = fixture().unwrap();
     let mut subject = fixture.spawn_subject().unwrap();
     subject.wait_build_success().unwrap();
 
@@ -650,7 +668,7 @@ fn build_succeeds_while_being_terminated() {
 
 #[tokio::test]
 async fn symlink_serve_path() {
-    let mut fixture = Fixture::init().unwrap();
+    let mut fixture = fixture().unwrap();
 
     fixture
         .set_build_command_nu(formatdoc! {"
@@ -664,404 +682,4 @@ async fn symlink_serve_path() {
     let page = browser.new_page(subject.url("/").unwrap()).await.unwrap();
     let title = page.get_title().await.unwrap().unwrap();
     assert_eq!(title, "Default fixture title");
-}
-
-mod script {
-    use std::{fs::Permissions, io::Write as _, os::unix::fs::PermissionsExt as _};
-
-    use anyhow::Context as _;
-    use indoc::formatdoc;
-    use tempfile::TempPath;
-    use tracing::info;
-
-    #[derive(Debug, Clone, derive_more::AsRef)]
-    #[as_ref(forward)]
-    pub(super) struct Script(String);
-
-    impl Script {
-        pub(crate) fn new(executable_path: &'static str, content: impl Into<String>) -> Self {
-            let content = content.into();
-
-            let content = formatdoc! {r#"
-            #! {executable_path}
-            {content}
-        "#};
-
-            Self(content)
-        }
-
-        pub(crate) fn into_executable(self) -> anyhow::Result<ScriptFile> {
-            let mut temp_file = tempfile::Builder::new()
-                .permissions(Permissions::from_mode(0o755))
-                .tempfile()
-                .context("temporary build command file")?;
-
-            temp_file.as_file_mut().write_all(self.0.as_bytes())?;
-            let temp_path = temp_file.into_temp_path();
-            info!("wrote executable script {:?}", temp_path);
-            Ok(ScriptFile(temp_path))
-        }
-    }
-
-    #[derive(Debug, derive_more::Deref, derive_more::AsRef)]
-    #[deref(forward)]
-    #[as_ref(forward)]
-    pub(super) struct ScriptFile(TempPath);
-}
-
-mod fixture {
-    use std::collections::BTreeSet;
-    use std::path::{Path, PathBuf};
-    use std::process::Stdio;
-    use std::sync::{Arc, Mutex};
-    use std::{env, fs};
-
-    use anyhow::{Context as _, bail};
-    use for_stdoutput_line::ForStdoutputLine as _;
-    use indoc::formatdoc;
-    use state_for_testing::TESTING_MODE;
-    use tempfile::TempDir;
-    use test_util::TEST_ENVIRONMENT;
-    use tracing::info;
-
-    use crate::SERVE_PATH;
-    use crate::fixture::subject::Subject;
-    use crate::script::{Script, ScriptFile};
-    use crate::{ENV_FILTER_VAR, HtmlPage};
-
-    pub(super) struct Fixture {
-        root: TempDir,
-        build_command: ScriptFile,
-        subject_path_env_var: BTreeSet<&'static str>,
-    }
-
-    pub(super) const SRC_PATH: &str = "src";
-
-    impl Fixture {
-        pub(crate) fn init() -> anyhow::Result<Self> {
-            let root = TempDir::new().context("create fixture dir")?;
-            info!("fixture {:?}", root.path());
-            let subject_path_env_var = BTreeSet::from_iter([env!("CHROMIUM_BIN_PATH")].to_vec());
-            fs::write(root.path().join(".gitignore"), format!("{SERVE_PATH}\n"))
-                .context("write .gitignore")?;
-
-            let build_command = Script::new(
-                env!("NU_EXECUTABLE"),
-                formatdoc! {r#"
-                if ("{SERVE_PATH}" | path exists) {{
-                    rm --recursive {SERVE_PATH}
-                }}
-                mkdir {SRC_PATH}
-                cp --verbose --recursive --preserve [mode, link] {SRC_PATH} {SERVE_PATH}
-            "#},
-            )
-            .into_executable()
-            .context("build command into executable")?;
-
-            info!("build command is {:?}", build_command);
-
-            let mut git_init_command =
-                std::process::Command::new(Path::new(env!("GIT_BIN_PATH")).join("git"));
-
-            git_init_command
-                .current_dir(&root)
-                .args(["init", "--quiet"]);
-
-            info!("{git_init_command:?}");
-            let git_init_exit_status = git_init_command.status().context("spawn git init")?;
-
-            if !git_init_exit_status.success() {
-                bail!("exited with {git_init_exit_status}: {git_init_command:?}");
-            }
-            info!("git init success");
-
-            let fixture = Self {
-                root,
-                subject_path_env_var,
-                build_command,
-            };
-
-            let source_path = fixture.src_path();
-            fs::create_dir(&source_path).context("create fixture source dir")?;
-            info!("created fixture source dir {source_path:?}");
-
-            fixture
-                .write_source_file(
-                    "index.html",
-                    HtmlPage::new().title("Default fixture title").to_string(),
-                )
-                .context("write default index.html")?;
-
-            Ok(fixture)
-        }
-
-        pub(crate) fn root(&self) -> &Path {
-            self.root.path()
-        }
-
-        pub(crate) fn build_command(&self) -> &Path {
-            &self.build_command
-        }
-
-        pub(crate) fn set_build_command_nu(
-            &mut self,
-            script: impl Into<String>,
-        ) -> anyhow::Result<()> {
-            fs::write(
-                &self.build_command,
-                Script::new(env!("NU_EXECUTABLE"), script.into()),
-            )
-            .context("write build command nu")?;
-            info!("wrote build command (nu)");
-            Ok(())
-        }
-
-        pub(crate) fn set_build_command_bash(
-            &mut self,
-            script: impl Into<String>,
-        ) -> anyhow::Result<()> {
-            fs::write(
-                &self.build_command,
-                Script::new(env!("_BASH_EXECUTABLE"), script.into()),
-            )
-            .context("write build command bash")?;
-            info!("wrote build command (bash)");
-            Ok(())
-        }
-
-        pub(crate) fn write_source_file(
-            &self,
-            path: impl AsRef<Path>,
-            content: impl AsRef<[u8]>,
-        ) -> anyhow::Result<()> {
-            let path = path.as_ref();
-            fs::write(self.src_path().join(path), content).context("write source file")?;
-            info!("wrote source file {path:?}");
-            Ok(())
-        }
-
-        pub(crate) fn spawn_subject(&self) -> anyhow::Result<Subject> {
-            let mut command = std::process::Command::new(env!("CARGO_BIN_EXE_conveyorbelt"));
-
-            command
-                .current_dir(&self.root)
-                .env_clear()
-                .env("WAYLAND_DISPLAY", TEST_ENVIRONMENT.read().weston().socket())
-                .env(TESTING_MODE, "true")
-                .env(
-                    "PATH",
-                    std::env::join_paths(&self.subject_path_env_var).unwrap(),
-                )
-                .env(ENV_FILTER_VAR, "warn,conveyorbelt=debug")
-                .args([self.build_command.as_os_str(), SERVE_PATH.as_ref()]);
-
-            match env::var(ENV_FILTER_VAR) {
-                Ok(log_filter) => {
-                    info!("passing through `EnvFilter` {log_filter}");
-                    command.env(ENV_FILTER_VAR, log_filter);
-                }
-                Err(env::VarError::NotPresent) => {}
-                Err(error @ env::VarError::NotUnicode(_)) => {
-                    bail!("read log filter env var: {error}");
-                }
-            }
-
-            command.stdout(Stdio::piped()).stderr(Stdio::piped());
-            info!("{command:?}");
-            let mut process = command.spawn().context("spawn subject")?;
-            info!("subject spawned {}", process.id());
-            let stderr = Arc::new(Mutex::new(String::new()));
-            let stderr_clone = Arc::clone(&stderr);
-
-            process.for_stderr_line(move |line| {
-                info!("subject stderr: {line}");
-                let mut lock = stderr_clone.lock().unwrap();
-                lock.push_str(line);
-                lock.push('\n');
-            });
-
-            Ok(Subject::new(process, stderr))
-        }
-
-        pub(crate) fn src_path(&self) -> PathBuf {
-            self.root.path().join(SRC_PATH)
-        }
-
-        pub(crate) fn remove_browser(&mut self) {
-            self.subject_path_env_var.remove(env!("CHROMIUM_BIN_PATH"));
-        }
-    }
-
-    mod subject {
-        use std::{
-            io::BufRead as _,
-            net::Ipv4Addr,
-            sync::{Arc, Mutex},
-        };
-
-        use anyhow::{Context as _, anyhow};
-        use chromiumoxide::Browser;
-        use droppy_child::DroppyChild;
-        use futures::StreamExt as _;
-        use state_for_testing::StateForTesting;
-        use tracing::{info, warn};
-
-        #[derive(Debug, derive_more::Deref, derive_more::DerefMut)]
-        pub(crate) struct Subject {
-            #[deref]
-            #[deref_mut]
-            process: DroppyChild,
-            state_for_testing: Option<StateForTesting>,
-            stderr: Arc<Mutex<String>>,
-        }
-
-        impl Subject {
-            pub(crate) async fn connect_to_browser(&mut self) -> anyhow::Result<Browser> {
-                let state_for_testing =
-                    self.state_for_testing().context("read state for testing")?;
-
-                let (browser, handler) =
-                    Browser::connect(state_for_testing.browser_debugging_address)
-                        .await
-                        .context("connect to subject browser")?;
-
-                info!("connected to subject browser");
-
-                tokio::spawn(async move {
-                    handler
-                        .for_each(async |v| {
-                            if let Err(e) = v {
-                                warn!("browser handler: {e}");
-                            }
-                        })
-                        .await;
-                });
-
-                Ok(browser)
-            }
-
-            pub(crate) fn url(&mut self, path: &'static str) -> anyhow::Result<String> {
-                Ok(format!(
-                    "http://{}:{}{path}",
-                    Ipv4Addr::LOCALHOST,
-                    self.state_for_testing()
-                        .context("read state for testing")?
-                        .serve_port
-                ))
-            }
-
-            pub(crate) fn wait_stderr(&mut self, pat: impl AsRef<str>) -> anyhow::Result<String> {
-                let pat = pat.as_ref();
-                info!("wait stderr line with: {pat}");
-
-                loop {
-                    let mut stderr_lock = self.stderr.lock().map_err(|e| anyhow!("{e}"))?;
-
-                    let Some(line_feed_index) = stderr_lock
-                        .char_indices()
-                        .find_map(|(i, c)| if c == '\n' { Some(i) } else { None })
-                    else {
-                        continue;
-                    };
-
-                    let line = stderr_lock
-                        .drain(0..=line_feed_index)
-                        .take(line_feed_index)
-                        .collect::<String>();
-
-                    let line = strip_ansi_escapes::strip_str(&line);
-
-                    if line.contains(pat) {
-                        return Ok(line);
-                    }
-                }
-            }
-
-            pub(crate) fn wait_build_success(&mut self) -> anyhow::Result<()> {
-                self.wait_stderr("build: success")
-                    .context("wait build success")?;
-                Ok(())
-            }
-
-            pub(crate) fn state_for_testing(&mut self) -> anyhow::Result<StateForTesting> {
-                if let Some(state_for_testing) = &self.state_for_testing {
-                    return Ok(state_for_testing.clone());
-                }
-
-                let stdout = self
-                    .process
-                    .stdout
-                    .as_mut()
-                    .context("obtain subject stdout mutable reference")?;
-
-                let mut stdout_lines = std::io::BufReader::new(stdout).lines();
-
-                let line = loop {
-                    if let Some(line) = stdout_lines.next() {
-                        break line?;
-                    }
-                };
-
-                let state_for_testing = serde_json::from_str(&line)
-                    .with_context(|| format!("parse state for testing {line:?}"))?;
-
-                info!("{state_for_testing:?}");
-                let _ = self.state_for_testing.insert(state_for_testing);
-                Ok(self.state_for_testing.as_ref().unwrap().clone())
-            }
-
-            pub(crate) fn wait_browser_spawned(&mut self) -> anyhow::Result<()> {
-                self.wait_stderr("browser: launched ")
-                    .context("wait browser launch")?;
-
-                Ok(())
-            }
-
-            pub(super) fn new(process: std::process::Child, stderr: Arc<Mutex<String>>) -> Self {
-                Self {
-                    process: DroppyChild::new(process),
-                    state_for_testing: None,
-                    stderr,
-                }
-            }
-        }
-    }
-}
-
-mod html_page {
-    use maud::{DOCTYPE, html};
-
-    #[derive(Debug, Clone)]
-    pub(super) struct HtmlPage {
-        title: Option<&'static str>,
-    }
-
-    impl HtmlPage {
-        pub(crate) fn new() -> Self {
-            Self { title: None }
-        }
-        pub(crate) fn title(self, title: &'static str) -> Self {
-            Self { title: Some(title) }
-        }
-    }
-
-    impl std::fmt::Display for HtmlPage {
-        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-            let html = html! {
-                (DOCTYPE)
-                html {
-                    head {
-                        link rel="icon" href="data:," type="image/x-icon";
-                        meta charset="UTF-8";
-                        @if let Some(title) = &self.title {
-                            title { (title) }
-                        }
-                    }
-                    body {}
-                }
-            };
-
-            write!(f, "{}", html.into_string())
-        }
-    }
 }

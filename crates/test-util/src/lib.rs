@@ -1,4 +1,7 @@
 mod dbus;
+mod fixture;
+mod html_page;
+mod script;
 mod weston;
 
 use anyhow::Context as _;
@@ -7,6 +10,13 @@ use tracing::info;
 use tracing_subscriber::fmt::time::UtcTime;
 
 use crate::{dbus::DBusSession, weston::Weston};
+
+pub use fixture::Fixture;
+pub use fixture::SRC_PATH;
+pub use html_page::HtmlPage;
+
+const ENV_FILTER_VAR: &str = "LOG";
+pub const SERVE_PATH: &str = "result";
 
 #[static_init::dynamic(lazy, drop)]
 pub static mut TEST_ENVIRONMENT: TestEnvironment = TestEnvironment::init().unwrap();

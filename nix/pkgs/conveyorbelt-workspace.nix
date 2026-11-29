@@ -20,8 +20,12 @@ callPackage conveyorbeltCargoNix {
             env = {
               inherit
                 (conveyorbeltShared.check.env)
+                _BASH_EXECUTABLE
+                CHROMIUM_BIN_PATH
                 DBUS_DAEMON_EXECUTABLE
                 DBUS_SESSION_CONFIG_FILE
+                GIT_BIN_PATH
+                NU_EXECUTABLE
                 WESTON_EXECUTABLE
                 ;
             };
@@ -32,11 +36,7 @@ callPackage conveyorbeltCargoNix {
               CARGO_CRATE_NAME = attrs.crateName;
               inherit
                 (conveyorbeltShared.check.env)
-                CHROMIUM_BIN_PATH
-                GIT_BIN_PATH
                 LN_EXECUTABLE
-                NU_EXECUTABLE
-                _BASH_EXECUTABLE
                 ;
             };
             dontStrip = true;
