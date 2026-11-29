@@ -7,6 +7,9 @@ use tempfile::TempDir;
 use tracing::info;
 use tracing_subscriber::fmt::time::UtcTime;
 
+#[static_init::dynamic(lazy, drop)]
+pub static mut TEST_ENVIRONMENT: TestEnvironment = TestEnvironment::init().unwrap();
+
 #[derive(Debug)]
 pub struct TestEnvironment {
     weston: Weston,
@@ -15,7 +18,7 @@ pub struct TestEnvironment {
 }
 
 impl TestEnvironment {
-    pub fn init() -> anyhow::Result<Self> {
+    fn init() -> anyhow::Result<Self> {
         tracing_subscriber::fmt()
             .with_test_writer()
             .with_ansi_sanitization(false)

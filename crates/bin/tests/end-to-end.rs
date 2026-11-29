@@ -18,7 +18,6 @@ use nix::{
     },
     unistd::Pid,
 };
-use test_environment::TestEnvironment;
 
 use crate::{
     fixture::{Fixture, SRC_PATH},
@@ -28,9 +27,6 @@ use crate::{
 const ENV_FILTER_VAR: &str = "LOG";
 const SERVE_PATH: &str = "result";
 const LN_EXECUTABLE: &str = env!("LN_EXECUTABLE");
-
-#[static_init::dynamic(drop)]
-static mut TEST_ENVIRONMENT: TestEnvironment = TestEnvironment::init().unwrap();
 
 #[tokio::test]
 async fn page_content_is_served() {
@@ -726,12 +722,13 @@ mod fixture {
     use indoc::formatdoc;
     use state_for_testing::TESTING_MODE;
     use tempfile::TempDir;
+    use test_environment::TEST_ENVIRONMENT;
     use tracing::info;
 
     use crate::SERVE_PATH;
     use crate::fixture::subject::Subject;
     use crate::script::{Script, ScriptFile};
-    use crate::{ENV_FILTER_VAR, HtmlPage, TEST_ENVIRONMENT};
+    use crate::{ENV_FILTER_VAR, HtmlPage};
 
     pub(super) struct Fixture {
         root: TempDir,
