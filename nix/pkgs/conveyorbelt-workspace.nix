@@ -16,7 +16,7 @@ callPackage conveyorbeltCargoNix {
             env.CARGO_NET_OFFLINE = true;
           };
 
-          test-environment = attrs: {
+          test-util = attrs: {
             env = {
               inherit
                 (conveyorbeltShared.check.env)

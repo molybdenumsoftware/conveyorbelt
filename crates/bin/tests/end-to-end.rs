@@ -722,7 +722,7 @@ mod fixture {
     use indoc::formatdoc;
     use state_for_testing::TESTING_MODE;
     use tempfile::TempDir;
-    use test_environment::TEST_ENVIRONMENT;
+    use test_util::TEST_ENVIRONMENT;
     use tracing::info;
 
     use crate::SERVE_PATH;

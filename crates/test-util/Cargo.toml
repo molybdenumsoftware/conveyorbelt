@@ -1,5 +1,5 @@
 [package]
-name = "test-environment"
+name = "test-util"
 [package.edition]
 workspace = true
 [package.license]

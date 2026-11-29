@@ -46,8 +46,8 @@ path = "../droppy-child"
 workspace = true
 [dev-dependencies.maud]
 workspace = true
-[dev-dependencies.test-environment]
-path = "../test-environment"
+[dev-dependencies.test-util]
+path = "../test-util"
 [dev-dependencies.strip-ansi-escapes]
 workspace = true
 [package]

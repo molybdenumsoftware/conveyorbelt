@@ -415,7 +415,7 @@ dependencies = [
  "static-web-server",
  "strip-ansi-escapes",
  "tempfile",
- "test-environment",
+ "test-util",
  "time",
  "tokio",
  "tracing",
@@ -2085,7 +2085,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "test-environment"
+name = "test-util"
 version = "0.0.0"
 dependencies = [
  "anyhow",
