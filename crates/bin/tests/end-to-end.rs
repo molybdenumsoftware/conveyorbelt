@@ -678,8 +678,9 @@ mod script {
     use tempfile::TempPath;
     use tracing::info;
 
-    #[derive(Debug, Clone)]
-    pub(super) struct Script(pub(crate) String);
+    #[derive(Debug, Clone, derive_more::AsRef)]
+    #[as_ref(forward)]
+    pub(super) struct Script(String);
 
     impl Script {
         pub(crate) fn new(executable_path: &'static str, content: impl Into<String>) -> Self {
@@ -810,7 +811,7 @@ mod fixture {
         ) -> anyhow::Result<()> {
             fs::write(
                 &self.build_command.0,
-                Script::new(env!("NU_EXECUTABLE"), script.into()).0,
+                Script::new(env!("NU_EXECUTABLE"), script.into()),
             )
             .context("write build command nu")?;
             info!("wrote build command (nu)");
@@ -823,7 +824,7 @@ mod fixture {
         ) -> anyhow::Result<()> {
             fs::write(
                 &self.build_command.0,
-                Script::new(env!("_BASH_EXECUTABLE"), script.into()).0,
+                Script::new(env!("_BASH_EXECUTABLE"), script.into()),
             )
             .context("write build command bash")?;
             info!("wrote build command (bash)");
