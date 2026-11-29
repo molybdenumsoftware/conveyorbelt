@@ -707,8 +707,10 @@ mod script {
         }
     }
 
-    #[derive(Debug, derive_more::Deref)]
-    pub(super) struct ScriptFile(pub(crate) TempPath);
+    #[derive(Debug, derive_more::Deref, derive_more::AsRef)]
+    #[deref(forward)]
+    #[as_ref(forward)]
+    pub(super) struct ScriptFile(TempPath);
 }
 
 mod fixture {
@@ -760,7 +762,7 @@ mod fixture {
             .into_executable()
             .context("build command into executable")?;
 
-            info!("build command is {:?}", build_command.0);
+            info!("build command is {:?}", build_command);
 
             let mut git_init_command =
                 std::process::Command::new(Path::new(env!("GIT_BIN_PATH")).join("git"));
@@ -802,7 +804,7 @@ mod fixture {
         }
 
         pub(crate) fn build_command(&self) -> &Path {
-            &self.build_command.0
+            &self.build_command
         }
 
         pub(crate) fn set_build_command_nu(
@@ -810,7 +812,7 @@ mod fixture {
             script: impl Into<String>,
         ) -> anyhow::Result<()> {
             fs::write(
-                &self.build_command.0,
+                &self.build_command,
                 Script::new(env!("NU_EXECUTABLE"), script.into()),
             )
             .context("write build command nu")?;
@@ -823,7 +825,7 @@ mod fixture {
             script: impl Into<String>,
         ) -> anyhow::Result<()> {
             fs::write(
-                &self.build_command.0,
+                &self.build_command,
                 Script::new(env!("_BASH_EXECUTABLE"), script.into()),
             )
             .context("write build command bash")?;
