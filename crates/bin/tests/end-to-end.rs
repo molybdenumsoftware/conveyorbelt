@@ -707,7 +707,7 @@ mod script {
         }
     }
 
-    #[derive(Debug, derive_more::Deref, derive_more::DerefMut)]
+    #[derive(Debug, derive_more::Deref)]
     pub(super) struct ScriptFile(pub(crate) TempPath);
 }
 
