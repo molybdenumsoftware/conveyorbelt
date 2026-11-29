@@ -37,7 +37,7 @@ async fn page_content_is_served() {
     let fixture = Fixture::init().unwrap();
 
     fixture
-        .write_source_file("foo.html", HtmlPage::new().title("some page"))
+        .write_source_file("foo.html", HtmlPage::new().title("some page").to_string())
         .unwrap();
 
     let mut subject = fixture.spawn_subject().unwrap();
@@ -133,7 +133,7 @@ async fn custom_404_page() {
     let fixture = Fixture::init().unwrap();
 
     fixture
-        .write_source_file("404.html", HtmlPage::new().title("ain't found"))
+        .write_source_file("404.html", HtmlPage::new().title("ain't found").to_string())
         .unwrap();
 
     let mut subject = fixture.spawn_subject().unwrap();
@@ -159,7 +159,10 @@ async fn html_extension_can_be_omitted() {
     let fixture = Fixture::init().unwrap();
 
     fixture
-        .write_source_file("foo.html", HtmlPage::new().title("I can haz pretty path"))
+        .write_source_file(
+            "foo.html",
+            HtmlPage::new().title("I can haz pretty path").to_string(),
+        )
         .unwrap();
 
     let mut subject = fixture.spawn_subject().unwrap();
@@ -186,7 +189,7 @@ async fn index_html() {
     let fixture = Fixture::init().unwrap();
 
     fixture
-        .write_source_file("index.html", HtmlPage::new().title("I am root"))
+        .write_source_file("index.html", HtmlPage::new().title("I am root").to_string())
         .unwrap();
 
     let mut subject = fixture.spawn_subject().unwrap();
@@ -213,11 +216,11 @@ async fn mime_types() {
     let fixture = Fixture::init().unwrap();
 
     fixture
-        .write_source_file("file.html", HtmlPage::new().title("I'm a page"))
+        .write_source_file("file.html", HtmlPage::new().title("I'm a page").to_string())
         .unwrap();
 
     fixture
-        .write_source_file("file.txt", HtmlPage::new().title("I am text"))
+        .write_source_file("file.txt", HtmlPage::new().title("I am text").to_string())
         .unwrap();
 
     let mut subject = fixture.spawn_subject().unwrap();
@@ -249,7 +252,10 @@ async fn ignore_hidden_files() {
     let fixture = Fixture::init().unwrap();
 
     fixture
-        .write_source_file(".file.html", HtmlPage::new().title("can't find me"))
+        .write_source_file(
+            ".file.html",
+            HtmlPage::new().title("can't find me").to_string(),
+        )
         .unwrap();
 
     let mut subject = fixture.spawn_subject().unwrap();
@@ -275,7 +281,7 @@ async fn forbid_symlinks() {
     let fixture = Fixture::init().unwrap();
 
     fixture
-        .write_source_file("real.html", HtmlPage::new().title("real page"))
+        .write_source_file("real.html", HtmlPage::new().title("real page").to_string())
         .unwrap();
 
     symlink("real.html", fixture.src_path().join("symlink.html")).unwrap();
@@ -725,7 +731,6 @@ mod fixture {
     use crate::SERVE_PATH;
     use crate::fixture::subject::Subject;
     use crate::script::{Script, ScriptFile};
-    use crate::to_bytes::ToBytes;
     use crate::{ENV_FILTER_VAR, HtmlPage, TEST_ENVIRONMENT};
 
     pub(super) struct Fixture {
@@ -785,7 +790,10 @@ mod fixture {
             info!("created fixture source dir {source_path:?}");
 
             fixture
-                .write_source_file("index.html", HtmlPage::new().title("Default fixture title"))
+                .write_source_file(
+                    "index.html",
+                    HtmlPage::new().title("Default fixture title").to_string(),
+                )
                 .context("write default index.html")?;
 
             Ok(fixture)
@@ -828,11 +836,10 @@ mod fixture {
         pub(crate) fn write_source_file(
             &self,
             path: impl AsRef<Path>,
-            content: impl ToBytes,
+            content: impl AsRef<[u8]>,
         ) -> anyhow::Result<()> {
             let path = path.as_ref();
-            fs::write(self.src_path().join(path), content.to_bytes())
-                .context("write source file")?;
+            fs::write(self.src_path().join(path), content).context("write source file")?;
             info!("wrote source file {path:?}");
             Ok(())
         }
@@ -1024,8 +1031,6 @@ mod fixture {
 mod html_page {
     use maud::{DOCTYPE, html};
 
-    use crate::to_bytes::ToBytes;
-
     #[derive(Debug, Clone)]
     pub(super) struct HtmlPage {
         title: Option<&'static str>,
@@ -1057,30 +1062,6 @@ mod html_page {
             };
 
             write!(f, "{}", html.into_string())
-        }
-    }
-
-    impl ToBytes for &HtmlPage {
-        fn to_bytes(self) -> Vec<u8> {
-            self.to_string().into_bytes()
-        }
-    }
-
-    impl ToBytes for HtmlPage {
-        fn to_bytes(self) -> Vec<u8> {
-            (&self).to_bytes()
-        }
-    }
-}
-
-mod to_bytes {
-    pub(super) trait ToBytes {
-        fn to_bytes(self) -> Vec<u8>;
-    }
-
-    impl ToBytes for &str {
-        fn to_bytes(self) -> Vec<u8> {
-            self.as_bytes().to_vec()
         }
     }
 }
