@@ -5,6 +5,9 @@ use indoc::formatdoc;
 use tempfile::TempPath;
 use tracing::info;
 
+use crate::SERVE_PATH;
+use crate::SRC_PATH;
+
 #[derive(Debug, Clone, derive_more::AsRef)]
 #[as_ref(forward)]
 pub(crate) struct Script(String);
@@ -31,6 +34,19 @@ impl Script {
         let temp_path = temp_file.into_temp_path();
         info!("wrote executable script {:?}", temp_path);
         Ok(ScriptFile(temp_path))
+    }
+
+    pub(crate) fn trivial_copying() -> Self {
+        Script::new(
+            env!("NU_EXECUTABLE"),
+            formatdoc! {r#"
+                if ("{SERVE_PATH}" | path exists) {{
+                    rm --recursive {SERVE_PATH}
+                }}
+                mkdir {SRC_PATH}
+                cp --verbose --recursive --preserve [mode, link] {SRC_PATH} {SERVE_PATH}
+            "#},
+        )
     }
 }
 

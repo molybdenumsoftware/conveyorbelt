@@ -6,7 +6,6 @@ use std::{env, fs};
 
 use anyhow::{Context as _, bail};
 use for_stdoutput_line::ForStdoutputLine as _;
-use indoc::formatdoc;
 use state_for_testing::TESTING_MODE;
 use tempfile::TempDir;
 use tracing::info;
@@ -34,18 +33,9 @@ impl Fixture {
         fs::write(root.path().join(".gitignore"), format!("{SERVE_PATH}\n"))
             .context("write .gitignore")?;
 
-        let build_command = Script::new(
-            env!("NU_EXECUTABLE"),
-            formatdoc! {r#"
-                if ("{SERVE_PATH}" | path exists) {{
-                    rm --recursive {SERVE_PATH}
-                }}
-                mkdir {SRC_PATH}
-                cp --verbose --recursive --preserve [mode, link] {SRC_PATH} {SERVE_PATH}
-            "#},
-        )
-        .into_executable()
-        .context("build command into executable")?;
+        let build_command = Script::trivial_copying()
+            .into_executable()
+            .context("build command into executable")?;
 
         info!("build command is {:?}", build_command);
 
