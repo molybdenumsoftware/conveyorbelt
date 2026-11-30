@@ -1,4 +1,5 @@
 use std::collections::BTreeSet;
+use std::ffi::OsStr;
 use std::path::{Path, PathBuf};
 use std::process::Stdio;
 use std::sync::{Arc, Mutex};
@@ -13,13 +14,12 @@ use tracing::info;
 use crate::ENV_FILTER_VAR;
 use crate::fixture::subject::Subject;
 use crate::html_page::HtmlPage;
-use crate::script::{Script, ScriptFile};
+use crate::script::Script;
 use crate::{SERVE_PATH, TEST_ENVIRONMENT};
 
 pub struct Fixture {
     root: TempDir,
     subject_path: &'static str,
-    build_command: ScriptFile,
     subject_path_env_var: BTreeSet<&'static str>,
 }
 
@@ -58,7 +58,6 @@ impl Fixture {
             root,
             subject_path,
             subject_path_env_var,
-            build_command,
         };
 
         let source_path = fixture.src_path();
@@ -81,30 +80,6 @@ impl Fixture {
         self.root.path()
     }
 
-    pub fn build_command(&self) -> &Path {
-        &self.build_command
-    }
-
-    pub fn set_build_command_nu(&mut self, script: impl Into<String>) -> anyhow::Result<()> {
-        fs::write(
-            &self.build_command,
-            Script::new(env!("NU_EXECUTABLE"), script.into()),
-        )
-        .context("write build command nu")?;
-        info!("wrote build command (nu)");
-        Ok(())
-    }
-
-    pub fn set_build_command_bash(&mut self, script: impl Into<String>) -> anyhow::Result<()> {
-        fs::write(
-            &self.build_command,
-            Script::new(env!("_BASH_EXECUTABLE"), script.into()),
-        )
-        .context("write build command bash")?;
-        info!("wrote build command (bash)");
-        Ok(())
-    }
-
     pub fn write_source_file(
         &self,
         path: impl AsRef<Path>,
@@ -116,7 +91,7 @@ impl Fixture {
         Ok(())
     }
 
-    pub fn spawn_subject(&self) -> anyhow::Result<Subject> {
+    pub fn spawn_subject(&self, build_command: impl AsRef<OsStr>) -> anyhow::Result<Subject> {
         let mut command = std::process::Command::new(self.subject_path);
 
         command
@@ -129,7 +104,8 @@ impl Fixture {
                 std::env::join_paths(&self.subject_path_env_var).unwrap(),
             )
             .env(ENV_FILTER_VAR, "warn,conveyorbelt=debug")
-            .args([self.build_command.as_os_str(), SERVE_PATH.as_ref()]);
+            .arg(build_command)
+            .arg(SERVE_PATH);
 
         match env::var(ENV_FILTER_VAR) {
             Ok(log_filter) => {

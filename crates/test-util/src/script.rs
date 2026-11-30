@@ -10,7 +10,7 @@ use crate::SRC_PATH;
 
 #[derive(Debug, Clone, derive_more::AsRef)]
 #[as_ref(forward)]
-pub(crate) struct Script(String);
+pub struct Script(String);
 
 impl Script {
     pub(crate) fn new(executable_path: &'static str, content: impl Into<String>) -> Self {
@@ -24,7 +24,15 @@ impl Script {
         Self(content)
     }
 
-    pub(crate) fn into_executable(self) -> anyhow::Result<ScriptFile> {
+    pub fn bash(content: impl Into<String>) -> Self {
+        Self::new(env!("_BASH_EXECUTABLE"), content)
+    }
+
+    pub fn nu(content: impl Into<String>) -> Self {
+        Self::new(env!("NU_EXECUTABLE"), content)
+    }
+
+    pub fn into_executable(self) -> anyhow::Result<ScriptFile> {
         let mut temp_file = tempfile::Builder::new()
             .permissions(Permissions::from_mode(0o755))
             .tempfile()
@@ -36,21 +44,18 @@ impl Script {
         Ok(ScriptFile(temp_path))
     }
 
-    pub(crate) fn trivial_copying() -> Self {
-        Script::new(
-            env!("NU_EXECUTABLE"),
-            formatdoc! {r#"
-                if ("{SERVE_PATH}" | path exists) {{
-                    rm --recursive {SERVE_PATH}
-                }}
-                mkdir {SRC_PATH}
-                cp --verbose --recursive --preserve [mode, link] {SRC_PATH} {SERVE_PATH}
-            "#},
-        )
+    pub fn trivial_copying() -> Self {
+        Script::nu(formatdoc! {r#"
+            if ("{SERVE_PATH}" | path exists) {{
+                rm --recursive {SERVE_PATH}
+            }}
+            mkdir {SRC_PATH}
+            cp --verbose --recursive --preserve [mode, link] {SRC_PATH} {SERVE_PATH}
+        "#})
     }
 }
 
 #[derive(Debug, derive_more::Deref, derive_more::AsRef)]
 #[deref(forward)]
 #[as_ref(forward)]
-pub(crate) struct ScriptFile(TempPath);
+pub struct ScriptFile(TempPath);

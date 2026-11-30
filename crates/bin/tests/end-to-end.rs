@@ -2,6 +2,7 @@ use std::{
     env,
     fs::{self, Permissions},
     os::unix::fs::{PermissionsExt, symlink},
+    path::PathBuf,
 };
 
 use chromiumoxide::cdp::browser_protocol::{
@@ -18,7 +19,7 @@ use nix::{
     },
     unistd::Pid,
 };
-use test_util::{Fixture, HtmlPage, SERVE_PATH, SRC_PATH};
+use test_util::{Fixture, HtmlPage, SERVE_PATH, SRC_PATH, Script};
 
 const LN_EXECUTABLE: &str = env!("LN_EXECUTABLE");
 
@@ -37,7 +38,8 @@ async fn page_content_is_served() {
         )
         .unwrap();
 
-    let mut subject = fixture.spawn_subject().unwrap();
+    let build_command = Script::trivial_copying().into_executable().unwrap();
+    let mut subject = fixture.spawn_subject(&build_command).unwrap();
     let browser = subject.connect_to_browser().await.unwrap();
     subject.wait_build_success().unwrap();
 
@@ -59,7 +61,8 @@ async fn page_content_is_served() {
 #[tokio::test]
 async fn default_404_page() {
     let fixture = fixture().unwrap();
-    let mut subject = fixture.spawn_subject().unwrap();
+    let build_command = Script::trivial_copying().into_executable().unwrap();
+    let mut subject = fixture.spawn_subject(&build_command).unwrap();
     let browser = subject.connect_to_browser().await.unwrap();
     let page = browser.new_page("about:blank").await.unwrap();
 
@@ -76,14 +79,16 @@ async fn default_404_page() {
 #[tokio::test]
 async fn browser_is_launched() {
     let fixture = fixture().unwrap();
-    let mut subject = fixture.spawn_subject().unwrap();
+    let build_command = Script::trivial_copying().into_executable().unwrap();
+    let mut subject = fixture.spawn_subject(&build_command).unwrap();
     subject.connect_to_browser().await.unwrap();
 }
 
 #[tokio::test]
 async fn browser_orphaned() {
     let fixture = fixture().unwrap();
-    let mut subject = fixture.spawn_subject().unwrap();
+    let build_command = Script::trivial_copying().into_executable().unwrap();
+    let mut subject = fixture.spawn_subject(&build_command).unwrap();
     let browser = subject.connect_to_browser().await.unwrap();
     kill(Pid::from_raw(subject.id() as i32), SIGTERM).unwrap();
     subject.wait().unwrap();
@@ -93,7 +98,8 @@ async fn browser_orphaned() {
 #[tokio::test]
 async fn launched_browser_has_one_page() {
     let fixture = fixture().unwrap();
-    let mut subject = fixture.spawn_subject().unwrap();
+    let build_command = Script::trivial_copying().into_executable().unwrap();
+    let mut subject = fixture.spawn_subject(&build_command).unwrap();
     let browser = subject.connect_to_browser().await.unwrap();
 
     let target_infos = browser
@@ -113,7 +119,8 @@ async fn launched_browser_has_one_page() {
 #[tokio::test]
 async fn launched_browser_has_head() {
     let fixture = fixture().unwrap();
-    let mut subject = fixture.spawn_subject().unwrap();
+    let build_command = Script::trivial_copying().into_executable().unwrap();
+    let mut subject = fixture.spawn_subject(&build_command).unwrap();
     let browser = subject.connect_to_browser().await.unwrap();
     let page = browser.new_page("about:blank").await.unwrap();
     let user_agent = page.evaluate("navigator.userAgent").await.unwrap();
@@ -136,7 +143,8 @@ async fn custom_404_page() {
         )
         .unwrap();
 
-    let mut subject = fixture.spawn_subject().unwrap();
+    let build_command = Script::trivial_copying().into_executable().unwrap();
+    let mut subject = fixture.spawn_subject(&build_command).unwrap();
     subject.wait_build_success().unwrap();
 
     let browser = subject.connect_to_browser().await.unwrap();
@@ -167,7 +175,8 @@ async fn html_extension_can_be_omitted() {
         )
         .unwrap();
 
-    let mut subject = fixture.spawn_subject().unwrap();
+    let build_command = Script::trivial_copying().into_executable().unwrap();
+    let mut subject = fixture.spawn_subject(&build_command).unwrap();
     subject.wait_build_success().unwrap();
     let browser = subject.connect_to_browser().await.unwrap();
 
@@ -197,7 +206,8 @@ async fn index_html() {
         )
         .unwrap();
 
-    let mut subject = fixture.spawn_subject().unwrap();
+    let build_command = Script::trivial_copying().into_executable().unwrap();
+    let mut subject = fixture.spawn_subject(&build_command).unwrap();
     subject.wait_build_success().unwrap();
     let browser = subject.connect_to_browser().await.unwrap();
 
@@ -234,7 +244,8 @@ async fn mime_types() {
         )
         .unwrap();
 
-    let mut subject = fixture.spawn_subject().unwrap();
+    let build_command = Script::trivial_copying().into_executable().unwrap();
+    let mut subject = fixture.spawn_subject(&build_command).unwrap();
     let browser = subject.connect_to_browser().await.unwrap();
     let page = browser.new_page("about:blank").await.unwrap();
 
@@ -269,7 +280,8 @@ async fn ignore_hidden_files() {
         )
         .unwrap();
 
-    let mut subject = fixture.spawn_subject().unwrap();
+    let build_command = Script::trivial_copying().into_executable().unwrap();
+    let mut subject = fixture.spawn_subject(&build_command).unwrap();
     subject.wait_build_success().unwrap();
     let browser = subject.connect_to_browser().await.unwrap();
     let page = browser.new_page("about:blank").await.unwrap();
@@ -299,7 +311,8 @@ async fn forbid_symlinks() {
         .unwrap();
 
     symlink("real.html", fixture.src_path().join("symlink.html")).unwrap();
-    let mut subject = fixture.spawn_subject().unwrap();
+    let build_command = Script::trivial_copying().into_executable().unwrap();
+    let mut subject = fixture.spawn_subject(&build_command).unwrap();
     let browser = subject.connect_to_browser().await.unwrap();
     let page = browser.new_page("about:blank").await.unwrap();
 
@@ -321,7 +334,8 @@ async fn forbid_symlinks() {
 #[test]
 fn sigint() {
     let fixture = fixture().unwrap();
-    let mut subject = fixture.spawn_subject().unwrap();
+    let build_command = Script::trivial_copying().into_executable().unwrap();
+    let mut subject = fixture.spawn_subject(&build_command).unwrap();
     subject.wait_stderr("handling SIGINT & SIGTERM").unwrap();
     kill(Pid::from_raw(subject.id() as i32), SIGINT).unwrap();
     subject.wait_stderr("received SIGINT").unwrap();
@@ -332,7 +346,8 @@ fn sigint() {
 #[test]
 fn sigterm() {
     let fixture = fixture().unwrap();
-    let mut subject = fixture.spawn_subject().unwrap();
+    let build_command = Script::trivial_copying().into_executable().unwrap();
+    let mut subject = fixture.spawn_subject(&build_command).unwrap();
     subject.wait_stderr("handling SIGINT & SIGTERM").unwrap();
     kill(Pid::from_raw(subject.id() as i32), SIGTERM).unwrap();
     subject.wait_stderr("received SIGTERM").unwrap();
@@ -344,7 +359,8 @@ fn sigterm() {
 fn cannot_find_browser_executable() {
     let mut fixture = fixture().unwrap();
     fixture.remove_browser();
-    let mut subject = fixture.spawn_subject().unwrap();
+    let build_command = Script::trivial_copying().into_executable().unwrap();
+    let mut subject = fixture.spawn_subject(&build_command).unwrap();
     subject.wait_stderr("Error: launch browser").unwrap();
     let status = subject.wait().unwrap();
     assert_eq!(status.code(), Some(1));
@@ -354,7 +370,8 @@ fn cannot_find_browser_executable() {
 fn not_inside_a_git_work_tree() {
     let fixture = fixture().unwrap();
     fs::remove_dir_all(fixture.root().join(".git")).unwrap();
-    let mut subject = fixture.spawn_subject().unwrap();
+    let build_command = Script::trivial_copying().into_executable().unwrap();
+    let mut subject = fixture.spawn_subject(&build_command).unwrap();
     subject.wait_stderr("Error: find git repo").unwrap();
     let status = subject.wait().unwrap();
     assert_eq!(status.code(), Some(1));
@@ -363,8 +380,9 @@ fn not_inside_a_git_work_tree() {
 #[test]
 fn build_command_not_found() {
     let fixture = fixture().unwrap();
-    fs::remove_file(fixture.build_command()).unwrap();
-    let mut subject = fixture.spawn_subject().unwrap();
+    let mut subject = fixture
+        .spawn_subject(["dev", "null", "nope"].into_iter().collect::<PathBuf>())
+        .unwrap();
     subject.wait_stderr("Error: spawn build").unwrap();
     let status = subject.wait().unwrap();
     assert_eq!(status.code(), Some(1));
@@ -373,9 +391,10 @@ fn build_command_not_found() {
 #[test]
 fn subsequent_build_failed_to_spawn() {
     let fixture = fixture().unwrap();
-    let mut subject = fixture.spawn_subject().unwrap();
+    let build_command = Script::trivial_copying().into_executable().unwrap();
+    let mut subject = fixture.spawn_subject(&build_command).unwrap();
     subject.wait_build_success().unwrap();
-    fs::set_permissions(fixture.build_command(), Permissions::from_mode(0o644)).unwrap();
+    fs::set_permissions(&build_command, Permissions::from_mode(0o644)).unwrap();
     fixture.write_source_file("trigger", "").unwrap();
     subject.wait_stderr("Error: build spawn").unwrap();
     let status = subject.wait().unwrap();
@@ -384,10 +403,11 @@ fn subsequent_build_failed_to_spawn() {
 
 #[test]
 fn subsequent_build_terminated_with_failure() {
-    let mut fixture = fixture().unwrap();
-    let mut subject = fixture.spawn_subject().unwrap();
+    let fixture = fixture().unwrap();
+    let build_command = Script::trivial_copying().into_executable().unwrap();
+    let mut subject = fixture.spawn_subject(&build_command).unwrap();
     subject.wait_build_success().unwrap();
-    fixture.set_build_command_nu("exit 1").unwrap();
+    fs::write(&build_command, Script::nu("exit 1")).unwrap();
     fixture.write_source_file("trigger", "").unwrap();
     subject.wait_stderr("exit with 1").unwrap();
     fixture.write_source_file("trigger", "").unwrap();
@@ -396,22 +416,25 @@ fn subsequent_build_terminated_with_failure() {
 
 #[test]
 fn build_process_restart() {
-    let mut fixture = fixture().unwrap();
-    let mut subject = fixture.spawn_subject().unwrap();
+    let fixture = fixture().unwrap();
+    let build_command = Script::trivial_copying().into_executable().unwrap();
+    let mut subject = fixture.spawn_subject(&build_command).unwrap();
     subject.wait_build_success().unwrap();
 
-    fixture
-        .set_build_command_nu(indoc! {"
+    fs::write(
+        &build_command,
+        Script::nu(indoc! {"
             loop {
                 print -e 'looping'
                 sleep 20sec
             }
-        "})
-        .unwrap();
+        "}),
+    )
+    .unwrap();
 
     fixture.write_source_file("trigger", "").unwrap();
     subject.wait_stderr("build: stderr: looping").unwrap();
-    fixture.set_build_command_nu("print -e hello").unwrap();
+    fs::write(&build_command, Script::nu("print -e hello")).unwrap();
     fixture.write_source_file("trigger-again", "").unwrap();
     subject.wait_stderr("build: SIGTERM ").unwrap();
     subject.wait_stderr(" exit without code").unwrap();
@@ -421,8 +444,9 @@ fn build_process_restart() {
 #[test]
 fn build_command_not_executable() {
     let fixture = fixture().unwrap();
-    fs::set_permissions(fixture.build_command(), Permissions::from_mode(0o644)).unwrap();
-    let mut subject = fixture.spawn_subject().unwrap();
+    let build_command = Script::nu("").into_executable().unwrap();
+    fs::set_permissions(&build_command, Permissions::from_mode(0o644)).unwrap();
+    let mut subject = fixture.spawn_subject(&build_command).unwrap();
     subject.wait_stderr("Error: spawn build").unwrap();
     let status = subject.wait().unwrap();
     assert_eq!(status.code(), Some(1));
@@ -430,37 +454,38 @@ fn build_command_not_executable() {
 
 #[test]
 fn initial_build_fail() {
-    let mut fixture = fixture().unwrap();
-    fixture.set_build_command_nu("exit 1").unwrap();
-    let mut subject = fixture.spawn_subject().unwrap();
+    let fixture = fixture().unwrap();
+    let build_command = Script::nu("exit 1").into_executable().unwrap();
+    let mut subject = fixture.spawn_subject(&build_command).unwrap();
     subject.wait_stderr("exit with 1").unwrap();
 }
 
 #[test]
 fn build_command_stderr() {
-    let mut fixture = fixture().unwrap();
-    fixture.set_build_command_nu("print -e '👋🏼'").unwrap();
-    let mut subject = fixture.spawn_subject().unwrap();
+    let fixture = fixture().unwrap();
+    let build_command = Script::nu("print -e '👋🏼'").into_executable().unwrap();
+    let mut subject = fixture.spawn_subject(&build_command).unwrap();
     subject.wait_stderr("build: stderr: 👋🏼").unwrap();
 }
 
 #[test]
 fn build_command_stdout() {
-    let mut fixture = fixture().unwrap();
-    fixture.set_build_command_nu("print '👋🏼'").unwrap();
-    let mut subject = fixture.spawn_subject().unwrap();
+    let fixture = fixture().unwrap();
+    let build_command = Script::nu("print '👋🏼'").into_executable().unwrap();
+    let mut subject = fixture.spawn_subject(&build_command).unwrap();
     subject.wait_stderr("build: stdout: 👋🏼").unwrap();
 }
 
 #[test]
 fn build_failure_followed_by_success() {
-    let mut fixture = fixture().unwrap();
-    let mut subject = fixture.spawn_subject().unwrap();
+    let fixture = fixture().unwrap();
+    let build_command = Script::trivial_copying().into_executable().unwrap();
+    let mut subject = fixture.spawn_subject(&build_command).unwrap();
     subject.wait_build_success().unwrap();
-    fixture.set_build_command_nu("exit 1").unwrap();
+    fs::write(&build_command, Script::nu("exit 1")).unwrap();
     fixture.write_source_file("trigger", "").unwrap();
     subject.wait_stderr(" exit with 1").unwrap();
-    fixture.set_build_command_nu("exit 0").unwrap();
+    fs::write(&build_command, Script::nu("exit 0")).unwrap();
     fixture.write_source_file("trigger", "").unwrap();
     subject.wait_build_success().unwrap();
     subject.wait_stderr("browser: reloaded page").unwrap();
@@ -469,7 +494,8 @@ fn build_failure_followed_by_success() {
 #[tokio::test]
 async fn browser_window_not_at_default_chromiumoxide_dimensions() {
     let fixture = fixture().unwrap();
-    let mut subject = fixture.spawn_subject().unwrap();
+    let build_command = Script::trivial_copying().into_executable().unwrap();
+    let mut subject = fixture.spawn_subject(&build_command).unwrap();
     let browser = subject.connect_to_browser().await.unwrap();
     let page = browser.new_page("about:blank").await.unwrap();
 
@@ -497,23 +523,28 @@ async fn browser_window_not_at_default_chromiumoxide_dimensions() {
 
 #[test]
 fn build_not_executed_on_git_ignored_file_create() {
-    let mut fixture = fixture().unwrap();
+    let fixture = fixture().unwrap();
     fixture.write_source_file(".gitignore", "/foo").unwrap();
-    let mut subject = fixture.spawn_subject().unwrap();
+    let build_command = Script::trivial_copying().into_executable().unwrap();
+    let mut subject = fixture.spawn_subject(&build_command).unwrap();
     subject.wait_build_success().unwrap();
 
-    fixture
-        .set_build_command_nu(format!("touch {SERVE_PATH}/foo-indicator"))
-        .unwrap();
+    fs::write(
+        &build_command,
+        Script::nu(format!("touch {SERVE_PATH}/foo-indicator")),
+    )
+    .unwrap();
 
     fixture.write_source_file("foo", "no trigger").unwrap();
     subject
         .wait_stderr("all event paths are git ignored")
         .unwrap();
 
-    fixture
-        .set_build_command_nu(format!("touch {SERVE_PATH}/bar-indicator"))
-        .unwrap();
+    fs::write(
+        &build_command,
+        Script::nu(format!("touch {SERVE_PATH}/bar-indicator")),
+    )
+    .unwrap();
 
     fixture.write_source_file("bar", "trigger").unwrap();
     subject.wait_stderr("/bar").unwrap();
@@ -524,24 +555,29 @@ fn build_not_executed_on_git_ignored_file_create() {
 
 #[test]
 fn build_not_executed_on_git_ignored_file_modify() {
-    let mut fixture = fixture().unwrap();
+    let fixture = fixture().unwrap();
     fixture.write_source_file(".gitignore", "/foo").unwrap();
     fixture.write_source_file("foo", "create").unwrap();
-    let mut subject = fixture.spawn_subject().unwrap();
+    let build_command = Script::trivial_copying().into_executable().unwrap();
+    let mut subject = fixture.spawn_subject(&build_command).unwrap();
     subject.wait_build_success().unwrap();
 
-    fixture
-        .set_build_command_nu(format!("touch {SERVE_PATH}/foo-indicator"))
-        .unwrap();
+    fs::write(
+        &build_command,
+        Script::nu(format!("touch {SERVE_PATH}/foo-indicator")),
+    )
+    .unwrap();
 
     fixture.write_source_file("foo", "no trigger").unwrap();
     subject
         .wait_stderr("all event paths are git ignored")
         .unwrap();
 
-    fixture
-        .set_build_command_nu(format!("touch {SERVE_PATH}/bar-indicator"))
-        .unwrap();
+    fs::write(
+        &build_command,
+        Script::nu(format!("touch {SERVE_PATH}/bar-indicator")),
+    )
+    .unwrap();
 
     fixture.write_source_file("bar", "trigger").unwrap();
     subject.wait_stderr("/bar").unwrap();
@@ -552,24 +588,29 @@ fn build_not_executed_on_git_ignored_file_modify() {
 
 #[test]
 fn build_not_executed_on_git_ignored_file_remove() {
-    let mut fixture = fixture().unwrap();
+    let fixture = fixture().unwrap();
     fixture.write_source_file(".gitignore", "/foo").unwrap();
     fixture.write_source_file("foo", "create").unwrap();
-    let mut subject = fixture.spawn_subject().unwrap();
+    let build_command = Script::trivial_copying().into_executable().unwrap();
+    let mut subject = fixture.spawn_subject(&build_command).unwrap();
     subject.wait_build_success().unwrap();
 
-    fixture
-        .set_build_command_nu(format!("touch {SERVE_PATH}/foo-indicator"))
-        .unwrap();
+    fs::write(
+        &build_command,
+        Script::nu(format!("touch {SERVE_PATH}/foo-indicator")),
+    )
+    .unwrap();
 
     fs::remove_file(fixture.src_path().join("foo")).unwrap();
     subject
         .wait_stderr("all event paths are git ignored")
         .unwrap();
 
-    fixture
-        .set_build_command_nu(format!("touch {SERVE_PATH}/bar-indicator"))
-        .unwrap();
+    fs::write(
+        &build_command,
+        Script::nu(format!("touch {SERVE_PATH}/bar-indicator")),
+    )
+    .unwrap();
 
     fixture.write_source_file("bar", "trigger").unwrap();
     subject.wait_stderr("/bar").unwrap();
@@ -581,7 +622,8 @@ fn build_not_executed_on_git_ignored_file_remove() {
 #[test]
 fn build_on_file_creation() {
     let fixture = fixture().unwrap();
-    let mut subject = fixture.spawn_subject().unwrap();
+    let build_command = Script::trivial_copying().into_executable().unwrap();
+    let mut subject = fixture.spawn_subject(&build_command).unwrap();
     subject.wait_build_success().unwrap();
     fixture.write_source_file("new_file", "").unwrap();
     subject.wait_stderr("build: spawned ").unwrap();
@@ -590,7 +632,8 @@ fn build_on_file_creation() {
 #[test]
 fn build_on_file_change() {
     let fixture = fixture().unwrap();
-    let mut subject = fixture.spawn_subject().unwrap();
+    let build_command = Script::trivial_copying().into_executable().unwrap();
+    let mut subject = fixture.spawn_subject(&build_command).unwrap();
     subject.wait_build_success().unwrap();
     fixture.write_source_file("file", "").unwrap();
     subject.wait_stderr("build: spawned ").unwrap();
@@ -601,7 +644,8 @@ fn build_on_file_change() {
 #[test]
 fn build_on_file_removal() {
     let fixture = fixture().unwrap();
-    let mut subject = fixture.spawn_subject().unwrap();
+    let build_command = Script::trivial_copying().into_executable().unwrap();
+    let mut subject = fixture.spawn_subject(&build_command).unwrap();
     subject.wait_build_success().unwrap();
     fixture.write_source_file("file", "").unwrap();
     subject.wait_stderr("build: spawned ").unwrap();
@@ -612,7 +656,8 @@ fn build_on_file_removal() {
 #[test]
 fn browser_reloads_following_build() {
     let fixture = fixture().unwrap();
-    let mut subject = fixture.spawn_subject().unwrap();
+    let build_command = Script::trivial_copying().into_executable().unwrap();
+    let mut subject = fixture.spawn_subject(&build_command).unwrap();
     subject.wait_browser_spawned().unwrap();
     subject.wait_build_success().unwrap();
     fixture.write_source_file("trigger", "").unwrap();
@@ -622,7 +667,8 @@ fn browser_reloads_following_build() {
 #[test]
 fn serve_dir_exists_after_termination() {
     let fixture = fixture().unwrap();
-    let mut subject = fixture.spawn_subject().unwrap();
+    let build_command = Script::trivial_copying().into_executable().unwrap();
+    let mut subject = fixture.spawn_subject(&build_command).unwrap();
     subject.wait_build_success().unwrap();
     kill(Pid::from_raw(subject.id() as i32), SIGTERM).unwrap();
     subject.wait().unwrap();
@@ -632,7 +678,8 @@ fn serve_dir_exists_after_termination() {
 #[test]
 fn cdp_errors_are_reported() {
     let fixture = fixture().unwrap();
-    let mut subject = fixture.spawn_subject().unwrap();
+    let build_command = Script::trivial_copying().into_executable().unwrap();
+    let mut subject = fixture.spawn_subject(&build_command).unwrap();
     subject.wait_browser_spawned().unwrap();
     let browser_pid = subject.state_for_testing().unwrap().browser_pid;
     let browser_pid = Pid::from_raw(browser_pid as i32);
@@ -642,24 +689,27 @@ fn cdp_errors_are_reported() {
 
 #[test]
 fn build_succeeds_while_being_terminated() {
-    let mut fixture = fixture().unwrap();
-    let mut subject = fixture.spawn_subject().unwrap();
+    let fixture = fixture().unwrap();
+    let build_command = Script::trivial_copying().into_executable().unwrap();
+    let mut subject = fixture.spawn_subject(&build_command).unwrap();
     subject.wait_build_success().unwrap();
 
-    fixture
-        .set_build_command_bash(formatdoc! {r#"
+    fs::write(
+        &build_command,
+        Script::bash(formatdoc! {r#"
             trap "exit 0" TERM
             echo "trap is set"
             while true; do
                 read -r _
             done
-        "#})
-        .unwrap();
+        "#}),
+    )
+    .unwrap();
 
     fixture.write_source_file("first trigger", "").unwrap();
     subject.wait_stderr("build: spawned ").unwrap();
     subject.wait_stderr("build: stdout: trap is set").unwrap();
-    fixture.set_build_command_nu("").unwrap();
+    fs::write(&build_command, Script::nu("")).unwrap();
     fixture.write_source_file("second trigger", "").unwrap();
     subject.wait_stderr("build: SIGTERM").unwrap();
     subject.wait_build_success().unwrap();
@@ -668,15 +718,15 @@ fn build_succeeds_while_being_terminated() {
 
 #[tokio::test]
 async fn symlink_serve_path() {
-    let mut fixture = fixture().unwrap();
+    let fixture = fixture().unwrap();
 
-    fixture
-        .set_build_command_nu(formatdoc! {"
+    let build_command = Script::nu(formatdoc! {"
             {LN_EXECUTABLE} -s {SRC_PATH} {SERVE_PATH}
         "})
-        .unwrap();
+    .into_executable()
+    .unwrap();
 
-    let mut subject = fixture.spawn_subject().unwrap();
+    let mut subject = fixture.spawn_subject(&build_command).unwrap();
     subject.wait_build_success().unwrap();
     let browser = subject.connect_to_browser().await.unwrap();
     let page = browser.new_page(subject.url("/").unwrap()).await.unwrap();
