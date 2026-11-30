@@ -91,7 +91,10 @@ impl Fixture {
         Ok(())
     }
 
-    pub fn spawn_subject(&self, build_command: impl AsRef<OsStr>) -> anyhow::Result<Subject> {
+    pub fn spawn_subject(
+        &self,
+        args: impl IntoIterator<Item = impl AsRef<OsStr>>,
+    ) -> anyhow::Result<Subject> {
         let mut command = std::process::Command::new(self.subject_path);
 
         command
@@ -104,8 +107,7 @@ impl Fixture {
                 std::env::join_paths(&self.subject_path_env_var).unwrap(),
             )
             .env(ENV_FILTER_VAR, "warn,conveyorbelt=debug")
-            .arg(build_command)
-            .arg(SERVE_PATH);
+            .args(args);
 
         match env::var(ENV_FILTER_VAR) {
             Ok(log_filter) => {
