@@ -14,7 +14,7 @@ use crate::{dbus::DBusSession, weston::Weston};
 pub use fixture::Fixture;
 pub use fixture::SRC_PATH;
 pub use html_page::HtmlPage;
-pub use script::Script;
+pub use script::{NOOP, Script};
 
 const ENV_FILTER_VAR: &str = "LOG";
 pub const SERVE_PATH: &str = "result";

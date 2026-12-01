@@ -12,6 +12,12 @@ use crate::SRC_PATH;
 #[as_ref(forward)]
 pub struct Script(String);
 
+#[static_init::dynamic(lazy, drop)]
+pub static mut NOOP: ScriptFile = Script::noop()
+    .into_executable()
+    .context("write noop script")
+    .unwrap();
+
 impl Script {
     pub(crate) fn new(executable_path: &'static str, content: impl Into<String>) -> Self {
         let content = content.into();
@@ -30,6 +36,10 @@ impl Script {
 
     pub fn nu(content: impl Into<String>) -> Self {
         Self::new(env!("NU_EXECUTABLE"), content)
+    }
+
+    pub fn noop() -> Self {
+        Self::nu("")
     }
 
     pub fn into_executable(self) -> anyhow::Result<ScriptFile> {

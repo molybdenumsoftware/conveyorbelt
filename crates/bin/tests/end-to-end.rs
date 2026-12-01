@@ -19,7 +19,7 @@ use nix::{
     },
     unistd::Pid,
 };
-use test_util::{Fixture, HtmlPage, SERVE_PATH, SRC_PATH, Script};
+use test_util::{Fixture, HtmlPage, NOOP, SERVE_PATH, SRC_PATH, Script};
 
 const LN_EXECUTABLE: &str = env!("LN_EXECUTABLE");
 
@@ -63,9 +63,10 @@ async fn page_content_is_served() {
 #[tokio::test]
 async fn default_404_page() {
     let fixture = fixture().unwrap();
-    let build_command = Script::trivial_copying().into_executable().unwrap();
+
+    let build_command = NOOP.read();
     let mut subject = fixture
-        .spawn_subject([build_command.as_os_str(), SERVE_PATH.as_ref()])
+        .spawn_subject([build_command.as_os_str(), "missing".as_ref()])
         .unwrap();
     let browser = subject.connect_to_browser().await.unwrap();
     let page = browser.new_page("about:blank").await.unwrap();
@@ -83,9 +84,9 @@ async fn default_404_page() {
 #[tokio::test]
 async fn browser_is_launched() {
     let fixture = fixture().unwrap();
-    let build_command = Script::trivial_copying().into_executable().unwrap();
+    let build_command = NOOP.read();
     let mut subject = fixture
-        .spawn_subject([build_command.as_os_str(), SERVE_PATH.as_ref()])
+        .spawn_subject([build_command.as_os_str(), "unused".as_ref()])
         .unwrap();
     subject.connect_to_browser().await.unwrap();
 }
@@ -93,9 +94,9 @@ async fn browser_is_launched() {
 #[tokio::test]
 async fn browser_orphaned() {
     let fixture = fixture().unwrap();
-    let build_command = Script::trivial_copying().into_executable().unwrap();
+    let build_command = NOOP.read();
     let mut subject = fixture
-        .spawn_subject([build_command.as_os_str(), SERVE_PATH.as_ref()])
+        .spawn_subject([build_command.as_os_str(), "unused".as_ref()])
         .unwrap();
     let browser = subject.connect_to_browser().await.unwrap();
     kill(Pid::from_raw(subject.id() as i32), SIGTERM).unwrap();
@@ -106,9 +107,9 @@ async fn browser_orphaned() {
 #[tokio::test]
 async fn launched_browser_has_one_page() {
     let fixture = fixture().unwrap();
-    let build_command = Script::trivial_copying().into_executable().unwrap();
+    let build_command = NOOP.read();
     let mut subject = fixture
-        .spawn_subject([build_command.as_os_str(), SERVE_PATH.as_ref()])
+        .spawn_subject([build_command.as_os_str(), "unused".as_ref()])
         .unwrap();
     let browser = subject.connect_to_browser().await.unwrap();
 
@@ -129,9 +130,9 @@ async fn launched_browser_has_one_page() {
 #[tokio::test]
 async fn launched_browser_has_head() {
     let fixture = fixture().unwrap();
-    let build_command = Script::trivial_copying().into_executable().unwrap();
+    let build_command = NOOP.read();
     let mut subject = fixture
-        .spawn_subject([build_command.as_os_str(), SERVE_PATH.as_ref()])
+        .spawn_subject([build_command.as_os_str(), "unused".as_ref()])
         .unwrap();
     let browser = subject.connect_to_browser().await.unwrap();
     let page = browser.new_page("about:blank").await.unwrap();
@@ -358,9 +359,9 @@ async fn forbid_symlinks() {
 #[test]
 fn sigint() {
     let fixture = fixture().unwrap();
-    let build_command = Script::trivial_copying().into_executable().unwrap();
+    let build_command = NOOP.read();
     let mut subject = fixture
-        .spawn_subject([build_command.as_os_str(), SERVE_PATH.as_ref()])
+        .spawn_subject([build_command.as_os_str(), "unused".as_ref()])
         .unwrap();
     subject.wait_stderr("handling SIGINT & SIGTERM").unwrap();
     kill(Pid::from_raw(subject.id() as i32), SIGINT).unwrap();
@@ -372,9 +373,9 @@ fn sigint() {
 #[test]
 fn sigterm() {
     let fixture = fixture().unwrap();
-    let build_command = Script::trivial_copying().into_executable().unwrap();
+    let build_command = NOOP.read();
     let mut subject = fixture
-        .spawn_subject([build_command.as_os_str(), SERVE_PATH.as_ref()])
+        .spawn_subject([build_command.as_os_str(), "unused".as_ref()])
         .unwrap();
     subject.wait_stderr("handling SIGINT & SIGTERM").unwrap();
     kill(Pid::from_raw(subject.id() as i32), SIGTERM).unwrap();
@@ -387,9 +388,9 @@ fn sigterm() {
 fn cannot_find_browser_executable() {
     let mut fixture = fixture().unwrap();
     fixture.remove_browser();
-    let build_command = Script::trivial_copying().into_executable().unwrap();
+    let build_command = NOOP.read();
     let mut subject = fixture
-        .spawn_subject([build_command.as_os_str(), SERVE_PATH.as_ref()])
+        .spawn_subject([build_command.as_os_str(), "unused".as_ref()])
         .unwrap();
     subject.wait_stderr("Error: launch browser").unwrap();
     let status = subject.wait().unwrap();
@@ -400,10 +401,7 @@ fn cannot_find_browser_executable() {
 fn not_inside_a_git_work_tree() {
     let fixture = fixture().unwrap();
     fs::remove_dir_all(fixture.root().join(".git")).unwrap();
-    let build_command = Script::trivial_copying().into_executable().unwrap();
-    let mut subject = fixture
-        .spawn_subject([build_command.as_os_str(), SERVE_PATH.as_ref()])
-        .unwrap();
+    let mut subject = fixture.spawn_subject(["unused", "unused"]).unwrap();
     subject.wait_stderr("Error: find git repo").unwrap();
     let status = subject.wait().unwrap();
     assert_eq!(status.code(), Some(1));
@@ -418,7 +416,7 @@ fn build_command_not_found() {
                 .into_iter()
                 .collect::<PathBuf>()
                 .as_os_str(),
-            SERVE_PATH.as_ref(),
+            "unused".as_ref(),
         ])
         .unwrap();
     subject.wait_stderr("Error: spawn build").unwrap();
@@ -429,9 +427,9 @@ fn build_command_not_found() {
 #[test]
 fn subsequent_build_failed_to_spawn() {
     let fixture = fixture().unwrap();
-    let build_command = Script::trivial_copying().into_executable().unwrap();
+    let build_command = Script::noop().into_executable().unwrap();
     let mut subject = fixture
-        .spawn_subject([build_command.as_os_str(), SERVE_PATH.as_ref()])
+        .spawn_subject([build_command.as_os_str(), "unused".as_ref()])
         .unwrap();
     subject.wait_build_success().unwrap();
     fs::set_permissions(&build_command, Permissions::from_mode(0o644)).unwrap();
@@ -444,9 +442,9 @@ fn subsequent_build_failed_to_spawn() {
 #[test]
 fn subsequent_build_terminated_with_failure() {
     let fixture = fixture().unwrap();
-    let build_command = Script::trivial_copying().into_executable().unwrap();
+    let build_command = Script::noop().into_executable().unwrap();
     let mut subject = fixture
-        .spawn_subject([build_command.as_os_str(), SERVE_PATH.as_ref()])
+        .spawn_subject([build_command.as_os_str(), "unused".as_ref()])
         .unwrap();
     subject.wait_build_success().unwrap();
     fs::write(&build_command, Script::nu("exit 1")).unwrap();
@@ -461,7 +459,7 @@ fn build_process_restart() {
     let fixture = fixture().unwrap();
     let build_command = Script::trivial_copying().into_executable().unwrap();
     let mut subject = fixture
-        .spawn_subject([build_command.as_os_str(), SERVE_PATH.as_ref()])
+        .spawn_subject([build_command.as_os_str(), "unused".as_ref()])
         .unwrap();
     subject.wait_build_success().unwrap();
 
@@ -488,10 +486,10 @@ fn build_process_restart() {
 #[test]
 fn build_command_not_executable() {
     let fixture = fixture().unwrap();
-    let build_command = Script::nu("").into_executable().unwrap();
+    let build_command = Script::noop().into_executable().unwrap();
     fs::set_permissions(&build_command, Permissions::from_mode(0o644)).unwrap();
     let mut subject = fixture
-        .spawn_subject([build_command.as_os_str(), SERVE_PATH.as_ref()])
+        .spawn_subject([build_command.as_os_str(), "unused".as_ref()])
         .unwrap();
     subject.wait_stderr("Error: spawn build").unwrap();
     let status = subject.wait().unwrap();
@@ -503,7 +501,7 @@ fn initial_build_fail() {
     let fixture = fixture().unwrap();
     let build_command = Script::nu("exit 1").into_executable().unwrap();
     let mut subject = fixture
-        .spawn_subject([build_command.as_os_str(), SERVE_PATH.as_ref()])
+        .spawn_subject([build_command.as_os_str(), "unused".as_ref()])
         .unwrap();
     subject.wait_stderr("exit with 1").unwrap();
 }
@@ -513,7 +511,7 @@ fn build_command_stderr() {
     let fixture = fixture().unwrap();
     let build_command = Script::nu("print -e '👋🏼'").into_executable().unwrap();
     let mut subject = fixture
-        .spawn_subject([build_command.as_os_str(), SERVE_PATH.as_ref()])
+        .spawn_subject([build_command.as_os_str(), "unused".as_ref()])
         .unwrap();
     subject.wait_stderr("build: stderr: 👋🏼").unwrap();
 }
@@ -523,7 +521,7 @@ fn build_command_stdout() {
     let fixture = fixture().unwrap();
     let build_command = Script::nu("print '👋🏼'").into_executable().unwrap();
     let mut subject = fixture
-        .spawn_subject([build_command.as_os_str(), SERVE_PATH.as_ref()])
+        .spawn_subject([build_command.as_os_str(), "unused".as_ref()])
         .unwrap();
     subject.wait_stderr("build: stdout: 👋🏼").unwrap();
 }
@@ -531,15 +529,15 @@ fn build_command_stdout() {
 #[test]
 fn build_failure_followed_by_success() {
     let fixture = fixture().unwrap();
-    let build_command = Script::trivial_copying().into_executable().unwrap();
+    let build_command = Script::noop().into_executable().unwrap();
     let mut subject = fixture
-        .spawn_subject([build_command.as_os_str(), SERVE_PATH.as_ref()])
+        .spawn_subject([build_command.as_os_str(), "unused".as_ref()])
         .unwrap();
     subject.wait_build_success().unwrap();
-    fs::write(&build_command, Script::nu("exit 1")).unwrap();
+    fs::write(build_command.as_os_str(), Script::nu("exit 1")).unwrap();
     fixture.write_source_file("trigger", "").unwrap();
     subject.wait_stderr(" exit with 1").unwrap();
-    fs::write(&build_command, Script::nu("exit 0")).unwrap();
+    fs::write(build_command.as_os_str(), Script::nu("exit 0")).unwrap();
     fixture.write_source_file("trigger", "").unwrap();
     subject.wait_build_success().unwrap();
     subject.wait_stderr("browser: reloaded page").unwrap();
@@ -548,9 +546,9 @@ fn build_failure_followed_by_success() {
 #[tokio::test]
 async fn browser_window_not_at_default_chromiumoxide_dimensions() {
     let fixture = fixture().unwrap();
-    let build_command = Script::trivial_copying().into_executable().unwrap();
+    let build_command = NOOP.read();
     let mut subject = fixture
-        .spawn_subject([build_command.as_os_str(), SERVE_PATH.as_ref()])
+        .spawn_subject([build_command.as_os_str(), "unused".as_ref()])
         .unwrap();
     let browser = subject.connect_to_browser().await.unwrap();
     let page = browser.new_page("about:blank").await.unwrap();
@@ -580,113 +578,107 @@ async fn browser_window_not_at_default_chromiumoxide_dimensions() {
 #[test]
 fn build_not_executed_on_git_ignored_file_create() {
     let fixture = fixture().unwrap();
-    fixture.write_source_file(".gitignore", "/foo").unwrap();
-    let build_command = Script::trivial_copying().into_executable().unwrap();
+
+    fs::write(
+        fixture.root().join(".gitignore"),
+        format!("/out\n/{SRC_PATH}/foo"),
+    )
+    .unwrap();
+
+    let build_command = Script::nu("mkdir out").into_executable().unwrap();
     let mut subject = fixture
-        .spawn_subject([build_command.as_os_str(), SERVE_PATH.as_ref()])
+        .spawn_subject([build_command.as_os_str(), "out".as_ref()])
         .unwrap();
     subject.wait_build_success().unwrap();
 
-    fs::write(
-        &build_command,
-        Script::nu(format!("touch {SERVE_PATH}/foo-indicator")),
-    )
-    .unwrap();
+    fs::write(&build_command, Script::nu("touch out/foo-indicator")).unwrap();
 
     fixture.write_source_file("foo", "no trigger").unwrap();
     subject
         .wait_stderr("all event paths are git ignored")
         .unwrap();
 
-    fs::write(
-        &build_command,
-        Script::nu(format!("touch {SERVE_PATH}/bar-indicator")),
-    )
-    .unwrap();
+    fs::write(&build_command, Script::nu("touch out/bar-indicator")).unwrap();
 
     fixture.write_source_file("bar", "trigger").unwrap();
     subject.wait_stderr("/bar").unwrap();
     subject.wait_build_success().unwrap();
-    assert!(!fs::exists(fixture.root().join(SERVE_PATH).join("foo-indicator")).unwrap());
-    assert!(fs::exists(fixture.root().join(SERVE_PATH).join("bar-indicator")).unwrap());
+    assert!(!fs::exists(fixture.root().join("out").join("foo-indicator")).unwrap());
+    assert!(fs::exists(fixture.root().join("out").join("bar-indicator")).unwrap());
 }
 
 #[test]
 fn build_not_executed_on_git_ignored_file_modify() {
     let fixture = fixture().unwrap();
-    fixture.write_source_file(".gitignore", "/foo").unwrap();
+
+    fs::write(
+        fixture.root().join(".gitignore"),
+        format!("/out\n/{SRC_PATH}/foo"),
+    )
+    .unwrap();
+
     fixture.write_source_file("foo", "create").unwrap();
-    let build_command = Script::trivial_copying().into_executable().unwrap();
+    let build_command = Script::nu("mkdir out").into_executable().unwrap();
     let mut subject = fixture
-        .spawn_subject([build_command.as_os_str(), SERVE_PATH.as_ref()])
+        .spawn_subject([build_command.as_os_str(), "out".as_ref()])
         .unwrap();
     subject.wait_build_success().unwrap();
 
-    fs::write(
-        &build_command,
-        Script::nu(format!("touch {SERVE_PATH}/foo-indicator")),
-    )
-    .unwrap();
+    fs::write(&build_command, Script::nu("touch out/foo-indicator")).unwrap();
 
     fixture.write_source_file("foo", "no trigger").unwrap();
     subject
         .wait_stderr("all event paths are git ignored")
         .unwrap();
 
-    fs::write(
-        &build_command,
-        Script::nu(format!("touch {SERVE_PATH}/bar-indicator")),
-    )
-    .unwrap();
+    fs::write(&build_command, Script::nu("touch out/bar-indicator")).unwrap();
 
     fixture.write_source_file("bar", "trigger").unwrap();
     subject.wait_stderr("/bar").unwrap();
     subject.wait_build_success().unwrap();
-    assert!(!fs::exists(fixture.root().join(SERVE_PATH).join("foo-indicator")).unwrap());
-    assert!(fs::exists(fixture.root().join(SERVE_PATH).join("bar-indicator")).unwrap());
+    assert!(!fs::exists(fixture.root().join("out").join("foo-indicator")).unwrap());
+    assert!(fs::exists(fixture.root().join("out").join("bar-indicator")).unwrap());
 }
 
 #[test]
 fn build_not_executed_on_git_ignored_file_remove() {
     let fixture = fixture().unwrap();
-    fixture.write_source_file(".gitignore", "/foo").unwrap();
+
+    fs::write(
+        fixture.root().join(".gitignore"),
+        format!("/out\n/{SRC_PATH}/foo"),
+    )
+    .unwrap();
+
     fixture.write_source_file("foo", "create").unwrap();
-    let build_command = Script::trivial_copying().into_executable().unwrap();
+    let build_command = Script::nu("mkdir out").into_executable().unwrap();
     let mut subject = fixture
-        .spawn_subject([build_command.as_os_str(), SERVE_PATH.as_ref()])
+        .spawn_subject([build_command.as_os_str(), "out".as_ref()])
         .unwrap();
     subject.wait_build_success().unwrap();
 
-    fs::write(
-        &build_command,
-        Script::nu(format!("touch {SERVE_PATH}/foo-indicator")),
-    )
-    .unwrap();
+    fs::write(&build_command, Script::nu("touch out/foo-indicator")).unwrap();
 
     fs::remove_file(fixture.src_path().join("foo")).unwrap();
     subject
         .wait_stderr("all event paths are git ignored")
         .unwrap();
 
-    fs::write(
-        &build_command,
-        Script::nu(format!("touch {SERVE_PATH}/bar-indicator")),
-    )
-    .unwrap();
+    fs::write(&build_command, Script::nu("touch out/bar-indicator")).unwrap();
 
     fixture.write_source_file("bar", "trigger").unwrap();
     subject.wait_stderr("/bar").unwrap();
     subject.wait_build_success().unwrap();
-    assert!(!fs::exists(fixture.root().join(SERVE_PATH).join("foo-indicator")).unwrap());
-    assert!(fs::exists(fixture.root().join(SERVE_PATH).join("bar-indicator")).unwrap());
+    assert!(!fs::exists(fixture.root().join("out").join("foo-indicator")).unwrap());
+    assert!(fs::exists(fixture.root().join("out").join("bar-indicator")).unwrap());
 }
 
 #[test]
 fn build_on_file_creation() {
     let fixture = fixture().unwrap();
-    let build_command = Script::trivial_copying().into_executable().unwrap();
+    let build_command = NOOP.read();
     let mut subject = fixture
-        .spawn_subject([build_command.as_os_str(), SERVE_PATH.as_ref()])
+        .spawn_subject([build_command.as_os_str(), "unused".as_ref()])
         .unwrap();
     subject.wait_build_success().unwrap();
     fixture.write_source_file("new_file", "").unwrap();
@@ -696,9 +688,9 @@ fn build_on_file_creation() {
 #[test]
 fn build_on_file_change() {
     let fixture = fixture().unwrap();
-    let build_command = Script::trivial_copying().into_executable().unwrap();
+    let build_command = NOOP.read();
     let mut subject = fixture
-        .spawn_subject([build_command.as_os_str(), SERVE_PATH.as_ref()])
+        .spawn_subject([build_command.as_os_str(), "unused".as_ref()])
         .unwrap();
     subject.wait_build_success().unwrap();
     fixture.write_source_file("file", "").unwrap();
@@ -710,9 +702,9 @@ fn build_on_file_change() {
 #[test]
 fn build_on_file_removal() {
     let fixture = fixture().unwrap();
-    let build_command = Script::trivial_copying().into_executable().unwrap();
+    let build_command = NOOP.read();
     let mut subject = fixture
-        .spawn_subject([build_command.as_os_str(), SERVE_PATH.as_ref()])
+        .spawn_subject([build_command.as_os_str(), "unused".as_ref()])
         .unwrap();
     subject.wait_build_success().unwrap();
     fixture.write_source_file("file", "").unwrap();
@@ -724,9 +716,9 @@ fn build_on_file_removal() {
 #[test]
 fn browser_reloads_following_build() {
     let fixture = fixture().unwrap();
-    let build_command = Script::trivial_copying().into_executable().unwrap();
+    let build_command = NOOP.read();
     let mut subject = fixture
-        .spawn_subject([build_command.as_os_str(), SERVE_PATH.as_ref()])
+        .spawn_subject([build_command.as_os_str(), "unused".as_ref()])
         .unwrap();
     subject.wait_browser_spawned().unwrap();
     subject.wait_build_success().unwrap();
@@ -737,22 +729,25 @@ fn browser_reloads_following_build() {
 #[test]
 fn serve_dir_exists_after_termination() {
     let fixture = fixture().unwrap();
-    let build_command = Script::trivial_copying().into_executable().unwrap();
+
+    fs::write(fixture.root().join(".gitignore"), "/out").unwrap();
+
+    let build_command = Script::nu("mkdir out").into_executable().unwrap();
     let mut subject = fixture
-        .spawn_subject([build_command.as_os_str(), SERVE_PATH.as_ref()])
+        .spawn_subject([build_command.as_os_str(), "out".as_ref()])
         .unwrap();
     subject.wait_build_success().unwrap();
     kill(Pid::from_raw(subject.id() as i32), SIGTERM).unwrap();
     subject.wait().unwrap();
-    assert!(std::fs::exists(fixture.root().join(SERVE_PATH)).unwrap())
+    assert!(std::fs::exists(fixture.root().join("out")).unwrap())
 }
 
 #[test]
 fn cdp_errors_are_reported() {
     let fixture = fixture().unwrap();
-    let build_command = Script::trivial_copying().into_executable().unwrap();
+    let build_command = NOOP.read();
     let mut subject = fixture
-        .spawn_subject([build_command.as_os_str(), SERVE_PATH.as_ref()])
+        .spawn_subject([build_command.as_os_str(), "unused".as_ref()])
         .unwrap();
     subject.wait_browser_spawned().unwrap();
     let browser_pid = subject.state_for_testing().unwrap().browser_pid;
@@ -764,9 +759,9 @@ fn cdp_errors_are_reported() {
 #[test]
 fn build_succeeds_while_being_terminated() {
     let fixture = fixture().unwrap();
-    let build_command = Script::trivial_copying().into_executable().unwrap();
+    let build_command = Script::noop().into_executable().unwrap();
     let mut subject = fixture
-        .spawn_subject([build_command.as_os_str(), SERVE_PATH.as_ref()])
+        .spawn_subject([build_command.as_os_str(), "unused".as_ref()])
         .unwrap();
     subject.wait_build_success().unwrap();
 
@@ -796,14 +791,16 @@ fn build_succeeds_while_being_terminated() {
 async fn symlink_serve_path() {
     let fixture = fixture().unwrap();
 
+    fs::write(fixture.root().join(".gitignore"), "/out").unwrap();
+
     let build_command = Script::nu(formatdoc! {"
-            {LN_EXECUTABLE} -s {SRC_PATH} {SERVE_PATH}
+            {LN_EXECUTABLE} -s {SRC_PATH} out
         "})
     .into_executable()
     .unwrap();
 
     let mut subject = fixture
-        .spawn_subject([build_command.as_os_str(), SERVE_PATH.as_ref()])
+        .spawn_subject([build_command.as_os_str(), "out".as_ref()])
         .unwrap();
     subject.wait_build_success().unwrap();
     let browser = subject.connect_to_browser().await.unwrap();
