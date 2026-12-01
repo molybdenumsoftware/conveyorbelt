@@ -791,6 +791,13 @@ fn build_succeeds_while_being_terminated() {
 async fn symlink_serve_path() {
     let fixture = fixture().unwrap();
 
+    fixture
+        .write_source_file(
+            "index.html",
+            HtmlPage::default().title("some title").to_string(),
+        )
+        .unwrap();
+
     fs::write(fixture.root().join(".gitignore"), "/out").unwrap();
 
     let build_command = Script::nu(formatdoc! {"
@@ -806,5 +813,5 @@ async fn symlink_serve_path() {
     let browser = subject.connect_to_browser().await.unwrap();
     let page = browser.new_page(subject.url("/").unwrap()).await.unwrap();
     let title = page.get_title().await.unwrap().unwrap();
-    assert_eq!(title, "Default fixture title");
+    assert_eq!(title, "some title");
 }

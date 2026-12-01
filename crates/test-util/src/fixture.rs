@@ -13,7 +13,6 @@ use tracing::info;
 
 use crate::ENV_FILTER_VAR;
 use crate::fixture::subject::Subject;
-use crate::html_page::HtmlPage;
 use crate::script::Script;
 use crate::{SERVE_PATH, TEST_ENVIRONMENT};
 
@@ -63,16 +62,6 @@ impl Fixture {
         let source_path = fixture.src_path();
         fs::create_dir(&source_path).context("create fixture source dir")?;
         info!("created fixture source dir {source_path:?}");
-
-        fixture
-            .write_source_file(
-                "index.html",
-                HtmlPage::default()
-                    .title("Default fixture title")
-                    .to_string(),
-            )
-            .context("write default index.html")?;
-
         Ok(fixture)
     }
 
