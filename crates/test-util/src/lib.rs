@@ -19,7 +19,7 @@ pub use script::{NOOP, Script};
 const ENV_FILTER_VAR: &str = "LOG";
 pub const SERVE_PATH: &str = "result";
 
-#[static_init::dynamic(lazy, drop)]
+#[static_init::dynamic(drop)]
 pub static mut TEST_ENVIRONMENT: TestEnvironment = TestEnvironment::init().unwrap();
 
 #[derive(Debug)]

@@ -522,10 +522,8 @@ dependencies = [
 name = "droppy-child"
 version = "0.0.0"
 dependencies = [
- "anyhow",
  "derive_more",
  "nix",
- "tracing",
 ]
 
 [[package]]
