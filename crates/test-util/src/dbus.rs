@@ -10,7 +10,7 @@ pub(crate) struct DBusSession(#[allow(dead_code)] DroppyChild);
 
 impl DBusSession {
     pub(crate) fn spawn() -> anyhow::Result<DBusSession> {
-        let mut command = std::process::Command::new(env!("DBUS_DAEMON_EXECUTABLE"));
+        let mut command = std::process::Command::new(env!("DBUS_DAEMON_EXE"));
 
         command
             .env_clear()

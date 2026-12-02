@@ -21,8 +21,8 @@ use nix::{
 };
 use test_util::{Fixture, HtmlPage, NOOP, Script};
 
-const LN_EXECUTABLE: &str = env!("LN_EXECUTABLE");
-const UNLINK_EXECUTABLE: &str = env!("UNLINK_EXECUTABLE");
+const LN_EXE: &str = env!("LN_EXE");
+const UNLINK_EXE: &str = env!("UNLINK_EXE");
 
 fn fixture() -> anyhow::Result<Fixture> {
     Fixture::init(env!("CARGO_BIN_EXE_conveyorbelt"))
@@ -791,7 +791,7 @@ async fn symlink_serve_path() {
 
     fs::write(fixture.root().join(".gitignore"), "/out").unwrap();
 
-    let build_command = Script::nu(format!("{LN_EXECUTABLE} -s src out"))
+    let build_command = Script::nu(format!("{LN_EXE} -s src out"))
         .into_executable()
         .unwrap();
 
@@ -817,7 +817,7 @@ async fn serve_path_resolved_at_request_time() {
         )
         .unwrap();
 
-    let build_command = Script::nu(format!("{LN_EXECUTABLE} -s a out"))
+    let build_command = Script::nu(format!("{LN_EXE} -s a out"))
         .into_executable()
         .unwrap();
 
@@ -833,7 +833,7 @@ async fn serve_path_resolved_at_request_time() {
 
     fs::write(
         &build_command,
-        Script::nu(format!("{UNLINK_EXECUTABLE} out; {LN_EXECUTABLE} -s b out")),
+        Script::nu(format!("{UNLINK_EXE} out; {LN_EXE} -s b out")),
     )
     .unwrap();
 

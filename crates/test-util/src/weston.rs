@@ -28,7 +28,7 @@ impl Weston {
             .context("socket path to str")?
             .to_string();
 
-        let mut command = std::process::Command::new(env!("WESTON_EXECUTABLE"));
+        let mut command = std::process::Command::new(env!("WESTON_EXE"));
 
         command
             .env_clear()

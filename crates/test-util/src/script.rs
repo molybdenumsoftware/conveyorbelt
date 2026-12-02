@@ -28,11 +28,11 @@ impl Script {
     }
 
     pub fn bash(content: impl Into<String>) -> Self {
-        Self::new(env!("_BASH_EXECUTABLE"), content)
+        Self::new(env!("_BASH_EXE"), content)
     }
 
     pub fn nu(content: impl Into<String>) -> Self {
-        Self::new(env!("NU_EXECUTABLE"), content)
+        Self::new(env!("NU_EXE"), content)
     }
 
     pub fn noop() -> Self {
