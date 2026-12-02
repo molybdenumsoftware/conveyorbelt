@@ -388,15 +388,7 @@ fn not_inside_a_git_work_tree() {
 #[test]
 fn build_command_not_found() {
     let fixture = fixture().unwrap();
-    let mut subject = fixture
-        .spawn_subject([
-            ["dev", "null", "nope"]
-                .into_iter()
-                .collect::<PathBuf>()
-                .as_os_str(),
-            "unused".as_ref(),
-        ])
-        .unwrap();
+    let mut subject = fixture.spawn_subject(["/dev/null/nope", "unused"]).unwrap();
     subject.wait_stderr("Error: spawn build").unwrap();
     let status = subject.wait().unwrap();
     assert_eq!(status.code(), Some(1));
