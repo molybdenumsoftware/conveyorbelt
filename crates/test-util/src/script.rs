@@ -61,7 +61,14 @@ impl Script {
     }
 }
 
-#[derive(Debug, derive_more::Deref, derive_more::AsRef)]
-#[deref(forward)]
+#[derive(Debug, derive_more::AsRef)]
 #[as_ref(forward)]
 pub struct ScriptFile(TempPath);
+
+impl std::ops::Deref for ScriptFile {
+    type Target = str;
+
+    fn deref(&self) -> &Self::Target {
+        self.0.to_str().expect("library guarantee")
+    }
+}
