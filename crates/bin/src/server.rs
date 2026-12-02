@@ -58,6 +58,7 @@ impl Server {
             include_hidden: false,
             follow_symlinks: false,
             shutting_down: Arc::new(AtomicBool::new(false)),
+            log_trace_context: false,
         };
 
         let address = SocketAddr::from((IpAddr::V4(Ipv4Addr::LOCALHOST), 0));
