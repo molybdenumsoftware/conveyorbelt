@@ -1,20 +1,20 @@
 use std::collections::BTreeSet;
+use std::env;
 use std::ffi::OsStr;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::process::Stdio;
 use std::sync::{Arc, Mutex};
-use std::{env, fs};
 
 use anyhow::{Context as _, bail};
 use for_stdoutput_line::ForStdoutputLine as _;
+use fsio::file::write_file;
 use state_for_testing::TESTING_MODE;
 use tempfile::TempDir;
 use tracing::info;
 
 use crate::ENV_FILTER_VAR;
+use crate::TEST_ENVIRONMENT;
 use crate::fixture::subject::Subject;
-use crate::script::Script;
-use crate::{SERVE_PATH, TEST_ENVIRONMENT};
 
 pub struct Fixture {
     root: TempDir,
@@ -22,21 +22,11 @@ pub struct Fixture {
     subject_path_env_var: BTreeSet<&'static str>,
 }
 
-pub const SRC_PATH: &str = "src";
-
 impl Fixture {
     pub fn init(subject_path: &'static str) -> anyhow::Result<Self> {
         let root = TempDir::new().context("create fixture dir")?;
         info!("fixture {:?}", root.path());
         let subject_path_env_var = BTreeSet::from_iter([env!("CHROMIUM_BIN_PATH")].to_vec());
-        fs::write(root.path().join(".gitignore"), format!("{SERVE_PATH}\n"))
-            .context("write .gitignore")?;
-
-        let build_command = Script::trivial_copying()
-            .into_executable()
-            .context("build command into executable")?;
-
-        info!("build command is {:?}", build_command);
 
         let mut git_init_command =
             std::process::Command::new(Path::new(env!("GIT_BIN_PATH")).join("git"));
@@ -59,9 +49,6 @@ impl Fixture {
             subject_path_env_var,
         };
 
-        let source_path = fixture.src_path();
-        fs::create_dir(&source_path).context("create fixture source dir")?;
-        info!("created fixture source dir {source_path:?}");
         Ok(fixture)
     }
 
@@ -69,14 +56,14 @@ impl Fixture {
         self.root.path()
     }
 
-    pub fn write_source_file(
+    pub fn write_file(
         &self,
         path: impl AsRef<Path>,
         content: impl AsRef<[u8]>,
     ) -> anyhow::Result<()> {
         let path = path.as_ref();
-        fs::write(self.src_path().join(path), content).context("write source file")?;
-        info!("wrote source file {path:?}");
+        write_file(&self.root().join(path), content.as_ref()).context("write file")?;
+        info!("wrote file {path:?}");
         Ok(())
     }
 
@@ -124,10 +111,6 @@ impl Fixture {
         });
 
         Ok(Subject::new(process, stderr))
-    }
-
-    pub fn src_path(&self) -> PathBuf {
-        self.root.path().join(SRC_PATH)
     }
 
     pub fn remove_browser(&mut self) {

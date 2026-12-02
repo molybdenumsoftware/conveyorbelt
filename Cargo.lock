@@ -590,6 +590,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "fsio"
+version = "0.4.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f4944f16eb6a05b4b2b79986b4786867bb275f52882adea798f17cc2588f25b2"
+dependencies = [
+ "dunce",
+]
+
+[[package]]
 name = "futures"
 version = "0.3.34"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2091,6 +2100,7 @@ dependencies = [
  "derive_more",
  "droppy-child",
  "for-stdoutput-line",
+ "fsio",
  "futures",
  "indoc",
  "maud",

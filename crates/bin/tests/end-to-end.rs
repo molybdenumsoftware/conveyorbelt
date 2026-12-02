@@ -19,7 +19,7 @@ use nix::{
     },
     unistd::Pid,
 };
-use test_util::{Fixture, HtmlPage, NOOP, SERVE_PATH, SRC_PATH, Script};
+use test_util::{Fixture, HtmlPage, NOOP, Script};
 
 const LN_EXECUTABLE: &str = env!("LN_EXECUTABLE");
 
@@ -31,16 +31,17 @@ fn fixture() -> anyhow::Result<Fixture> {
 async fn page_content_is_served() {
     let fixture = fixture().unwrap();
 
+    fixture.write_file(".gitignore", "/out").unwrap();
     fixture
-        .write_source_file(
-            "foo.html",
+        .write_file(
+            "src/foo.html",
             HtmlPage::default().title("some page").to_string(),
         )
         .unwrap();
 
-    let build_command = Script::trivial_copying().into_executable().unwrap();
+    let build_command = Script::copying("src", "out").into_executable().unwrap();
     let mut subject = fixture
-        .spawn_subject([build_command.as_os_str(), SERVE_PATH.as_ref()])
+        .spawn_subject([build_command.as_os_str(), "out".as_ref()])
         .unwrap();
     let browser = subject.connect_to_browser().await.unwrap();
     subject.wait_build_success().unwrap();
@@ -149,16 +150,17 @@ async fn launched_browser_has_head() {
 async fn custom_404_page() {
     let fixture = fixture().unwrap();
 
+    fixture.write_file(".gitignore", "/out").unwrap();
     fixture
-        .write_source_file(
-            "404.html",
+        .write_file(
+            "src/404.html",
             HtmlPage::default().title("ain't found").to_string(),
         )
         .unwrap();
 
-    let build_command = Script::trivial_copying().into_executable().unwrap();
+    let build_command = Script::copying("src", "out").into_executable().unwrap();
     let mut subject = fixture
-        .spawn_subject([build_command.as_os_str(), SERVE_PATH.as_ref()])
+        .spawn_subject([build_command.as_os_str(), "out".as_ref()])
         .unwrap();
     subject.wait_build_success().unwrap();
 
@@ -180,19 +182,20 @@ async fn custom_404_page() {
 #[tokio::test]
 async fn html_extension_can_be_omitted() {
     let fixture = fixture().unwrap();
+    fixture.write_file(".gitignore", "/out").unwrap();
 
     fixture
-        .write_source_file(
-            "foo.html",
+        .write_file(
+            "src/foo.html",
             HtmlPage::default()
                 .title("I can haz pretty path")
                 .to_string(),
         )
         .unwrap();
 
-    let build_command = Script::trivial_copying().into_executable().unwrap();
+    let build_command = Script::copying("src", "out").into_executable().unwrap();
     let mut subject = fixture
-        .spawn_subject([build_command.as_os_str(), SERVE_PATH.as_ref()])
+        .spawn_subject([build_command.as_os_str(), "out".as_ref()])
         .unwrap();
     subject.wait_build_success().unwrap();
     let browser = subject.connect_to_browser().await.unwrap();
@@ -215,17 +218,18 @@ async fn html_extension_can_be_omitted() {
 #[tokio::test]
 async fn index_html() {
     let fixture = fixture().unwrap();
+    fixture.write_file(".gitignore", "/out").unwrap();
 
     fixture
-        .write_source_file(
-            "index.html",
+        .write_file(
+            "src/index.html",
             HtmlPage::default().title("I am root").to_string(),
         )
         .unwrap();
 
-    let build_command = Script::trivial_copying().into_executable().unwrap();
+    let build_command = Script::copying("src", "out").into_executable().unwrap();
     let mut subject = fixture
-        .spawn_subject([build_command.as_os_str(), SERVE_PATH.as_ref()])
+        .spawn_subject([build_command.as_os_str(), "out".as_ref()])
         .unwrap();
     subject.wait_build_success().unwrap();
     let browser = subject.connect_to_browser().await.unwrap();
@@ -248,24 +252,25 @@ async fn index_html() {
 #[tokio::test]
 async fn mime_types() {
     let fixture = fixture().unwrap();
+    fixture.write_file(".gitignore", "/out").unwrap();
 
     fixture
-        .write_source_file(
-            "file.html",
+        .write_file(
+            "src/file.html",
             HtmlPage::default().title("I'm a page").to_string(),
         )
         .unwrap();
 
     fixture
-        .write_source_file(
-            "file.txt",
+        .write_file(
+            "src/file.txt",
             HtmlPage::default().title("I am text").to_string(),
         )
         .unwrap();
 
-    let build_command = Script::trivial_copying().into_executable().unwrap();
+    let build_command = Script::copying("src", "out").into_executable().unwrap();
     let mut subject = fixture
-        .spawn_subject([build_command.as_os_str(), SERVE_PATH.as_ref()])
+        .spawn_subject([build_command.as_os_str(), "out".as_ref()])
         .unwrap();
     let browser = subject.connect_to_browser().await.unwrap();
     let page = browser.new_page("about:blank").await.unwrap();
@@ -293,17 +298,18 @@ async fn mime_types() {
 #[tokio::test]
 async fn ignore_hidden_files() {
     let fixture = fixture().unwrap();
+    fixture.write_file(".gitignore", "/out").unwrap();
 
     fixture
-        .write_source_file(
-            ".file.html",
+        .write_file(
+            "src/.file.html",
             HtmlPage::default().title("can't find me").to_string(),
         )
         .unwrap();
 
-    let build_command = Script::trivial_copying().into_executable().unwrap();
+    let build_command = Script::copying("src", "out").into_executable().unwrap();
     let mut subject = fixture
-        .spawn_subject([build_command.as_os_str(), SERVE_PATH.as_ref()])
+        .spawn_subject([build_command.as_os_str(), "out".as_ref()])
         .unwrap();
     subject.wait_build_success().unwrap();
     let browser = subject.connect_to_browser().await.unwrap();
@@ -325,18 +331,19 @@ async fn ignore_hidden_files() {
 #[tokio::test]
 async fn forbid_symlinks() {
     let fixture = fixture().unwrap();
+    fixture.write_file(".gitignore", "/out").unwrap();
 
     fixture
-        .write_source_file(
-            "real.html",
+        .write_file(
+            "src/real.html",
             HtmlPage::default().title("real page").to_string(),
         )
         .unwrap();
 
-    symlink("real.html", fixture.src_path().join("symlink.html")).unwrap();
-    let build_command = Script::trivial_copying().into_executable().unwrap();
+    symlink("real.html", fixture.root().join("src/symlink.html")).unwrap();
+    let build_command = Script::copying("src", "out").into_executable().unwrap();
     let mut subject = fixture
-        .spawn_subject([build_command.as_os_str(), SERVE_PATH.as_ref()])
+        .spawn_subject([build_command.as_os_str(), "out".as_ref()])
         .unwrap();
     let browser = subject.connect_to_browser().await.unwrap();
     let page = browser.new_page("about:blank").await.unwrap();
@@ -433,7 +440,7 @@ fn subsequent_build_failed_to_spawn() {
         .unwrap();
     subject.wait_build_success().unwrap();
     fs::set_permissions(&build_command, Permissions::from_mode(0o644)).unwrap();
-    fixture.write_source_file("trigger", "").unwrap();
+    fixture.write_file("trigger", "").unwrap();
     subject.wait_stderr("Error: build spawn").unwrap();
     let status = subject.wait().unwrap();
     assert_eq!(status.code(), Some(1));
@@ -448,16 +455,17 @@ fn subsequent_build_terminated_with_failure() {
         .unwrap();
     subject.wait_build_success().unwrap();
     fs::write(&build_command, Script::nu("exit 1")).unwrap();
-    fixture.write_source_file("trigger", "").unwrap();
+    fixture.write_file("trigger", "").unwrap();
     subject.wait_stderr("exit with 1").unwrap();
-    fixture.write_source_file("trigger", "").unwrap();
+    fixture.write_file("trigger", "").unwrap();
     subject.wait_stderr("exit with 1").unwrap();
 }
 
 #[test]
 fn build_process_restart() {
     let fixture = fixture().unwrap();
-    let build_command = Script::trivial_copying().into_executable().unwrap();
+    fixture.write_file(".gitignore", "/out").unwrap();
+    let build_command = Script::noop().into_executable().unwrap();
     let mut subject = fixture
         .spawn_subject([build_command.as_os_str(), "unused".as_ref()])
         .unwrap();
@@ -474,10 +482,10 @@ fn build_process_restart() {
     )
     .unwrap();
 
-    fixture.write_source_file("trigger", "").unwrap();
+    fixture.write_file("trigger", "").unwrap();
     subject.wait_stderr("build: stderr: looping").unwrap();
     fs::write(&build_command, Script::nu("print -e hello")).unwrap();
-    fixture.write_source_file("trigger-again", "").unwrap();
+    fixture.write_file("trigger-again", "").unwrap();
     subject.wait_stderr("build: SIGTERM ").unwrap();
     subject.wait_stderr(" exit without code").unwrap();
     subject.wait_stderr("build: stderr: hello").unwrap();
@@ -535,10 +543,10 @@ fn build_failure_followed_by_success() {
         .unwrap();
     subject.wait_build_success().unwrap();
     fs::write(build_command.as_os_str(), Script::nu("exit 1")).unwrap();
-    fixture.write_source_file("trigger", "").unwrap();
+    fixture.write_file("trigger", "").unwrap();
     subject.wait_stderr(" exit with 1").unwrap();
     fs::write(build_command.as_os_str(), Script::nu("exit 0")).unwrap();
-    fixture.write_source_file("trigger", "").unwrap();
+    fixture.write_file("trigger", "").unwrap();
     subject.wait_build_success().unwrap();
     subject.wait_stderr("browser: reloaded page").unwrap();
 }
@@ -578,13 +586,7 @@ async fn browser_window_not_at_default_chromiumoxide_dimensions() {
 #[test]
 fn build_not_executed_on_git_ignored_file_create() {
     let fixture = fixture().unwrap();
-
-    fs::write(
-        fixture.root().join(".gitignore"),
-        format!("/out\n/{SRC_PATH}/foo"),
-    )
-    .unwrap();
-
+    fs::write(fixture.root().join(".gitignore"), "/out\n/foo").unwrap();
     let build_command = Script::nu("mkdir out").into_executable().unwrap();
     let mut subject = fixture
         .spawn_subject([build_command.as_os_str(), "out".as_ref()])
@@ -593,14 +595,14 @@ fn build_not_executed_on_git_ignored_file_create() {
 
     fs::write(&build_command, Script::nu("touch out/foo-indicator")).unwrap();
 
-    fixture.write_source_file("foo", "no trigger").unwrap();
+    fixture.write_file("foo", "no trigger").unwrap();
     subject
         .wait_stderr("all event paths are git ignored")
         .unwrap();
 
     fs::write(&build_command, Script::nu("touch out/bar-indicator")).unwrap();
 
-    fixture.write_source_file("bar", "trigger").unwrap();
+    fixture.write_file("bar", "trigger").unwrap();
     subject.wait_stderr("/bar").unwrap();
     subject.wait_build_success().unwrap();
     assert!(!fs::exists(fixture.root().join("out").join("foo-indicator")).unwrap());
@@ -610,14 +612,8 @@ fn build_not_executed_on_git_ignored_file_create() {
 #[test]
 fn build_not_executed_on_git_ignored_file_modify() {
     let fixture = fixture().unwrap();
-
-    fs::write(
-        fixture.root().join(".gitignore"),
-        format!("/out\n/{SRC_PATH}/foo"),
-    )
-    .unwrap();
-
-    fixture.write_source_file("foo", "create").unwrap();
+    fs::write(fixture.root().join(".gitignore"), "/out\n/foo").unwrap();
+    fixture.write_file("foo", "create").unwrap();
     let build_command = Script::nu("mkdir out").into_executable().unwrap();
     let mut subject = fixture
         .spawn_subject([build_command.as_os_str(), "out".as_ref()])
@@ -626,14 +622,14 @@ fn build_not_executed_on_git_ignored_file_modify() {
 
     fs::write(&build_command, Script::nu("touch out/foo-indicator")).unwrap();
 
-    fixture.write_source_file("foo", "no trigger").unwrap();
+    fixture.write_file("foo", "no trigger").unwrap();
     subject
         .wait_stderr("all event paths are git ignored")
         .unwrap();
 
     fs::write(&build_command, Script::nu("touch out/bar-indicator")).unwrap();
 
-    fixture.write_source_file("bar", "trigger").unwrap();
+    fixture.write_file("bar", "trigger").unwrap();
     subject.wait_stderr("/bar").unwrap();
     subject.wait_build_success().unwrap();
     assert!(!fs::exists(fixture.root().join("out").join("foo-indicator")).unwrap());
@@ -643,14 +639,8 @@ fn build_not_executed_on_git_ignored_file_modify() {
 #[test]
 fn build_not_executed_on_git_ignored_file_remove() {
     let fixture = fixture().unwrap();
-
-    fs::write(
-        fixture.root().join(".gitignore"),
-        format!("/out\n/{SRC_PATH}/foo"),
-    )
-    .unwrap();
-
-    fixture.write_source_file("foo", "create").unwrap();
+    fs::write(fixture.root().join(".gitignore"), "/out\n/foo").unwrap();
+    fixture.write_file("foo", "create").unwrap();
     let build_command = Script::nu("mkdir out").into_executable().unwrap();
     let mut subject = fixture
         .spawn_subject([build_command.as_os_str(), "out".as_ref()])
@@ -659,14 +649,14 @@ fn build_not_executed_on_git_ignored_file_remove() {
 
     fs::write(&build_command, Script::nu("touch out/foo-indicator")).unwrap();
 
-    fs::remove_file(fixture.src_path().join("foo")).unwrap();
+    fs::remove_file(fixture.root().join("foo")).unwrap();
     subject
         .wait_stderr("all event paths are git ignored")
         .unwrap();
 
     fs::write(&build_command, Script::nu("touch out/bar-indicator")).unwrap();
 
-    fixture.write_source_file("bar", "trigger").unwrap();
+    fixture.write_file("bar", "trigger").unwrap();
     subject.wait_stderr("/bar").unwrap();
     subject.wait_build_success().unwrap();
     assert!(!fs::exists(fixture.root().join("out").join("foo-indicator")).unwrap());
@@ -681,7 +671,7 @@ fn build_on_file_creation() {
         .spawn_subject([build_command.as_os_str(), "unused".as_ref()])
         .unwrap();
     subject.wait_build_success().unwrap();
-    fixture.write_source_file("new_file", "").unwrap();
+    fixture.write_file("new_file", "").unwrap();
     subject.wait_stderr("build: spawned ").unwrap();
 }
 
@@ -693,9 +683,9 @@ fn build_on_file_change() {
         .spawn_subject([build_command.as_os_str(), "unused".as_ref()])
         .unwrap();
     subject.wait_build_success().unwrap();
-    fixture.write_source_file("file", "").unwrap();
+    fixture.write_file("file", "").unwrap();
     subject.wait_stderr("build: spawned ").unwrap();
-    fixture.write_source_file("file", "").unwrap();
+    fixture.write_file("file", "").unwrap();
     subject.wait_stderr("build: spawned ").unwrap();
 }
 
@@ -707,9 +697,9 @@ fn build_on_file_removal() {
         .spawn_subject([build_command.as_os_str(), "unused".as_ref()])
         .unwrap();
     subject.wait_build_success().unwrap();
-    fixture.write_source_file("file", "").unwrap();
+    fixture.write_file("file", "").unwrap();
     subject.wait_stderr("build: spawned ").unwrap();
-    fs::remove_file(fixture.src_path().join("file")).unwrap();
+    fs::remove_file(fixture.root().join("file")).unwrap();
     subject.wait_stderr("build: spawned ").unwrap();
 }
 
@@ -722,7 +712,7 @@ fn browser_reloads_following_build() {
         .unwrap();
     subject.wait_browser_spawned().unwrap();
     subject.wait_build_success().unwrap();
-    fixture.write_source_file("trigger", "").unwrap();
+    fixture.write_file("trigger", "").unwrap();
     subject.wait_stderr("browser: reloaded").unwrap();
 }
 
@@ -777,11 +767,11 @@ fn build_succeeds_while_being_terminated() {
     )
     .unwrap();
 
-    fixture.write_source_file("first trigger", "").unwrap();
+    fixture.write_file("first trigger", "").unwrap();
     subject.wait_stderr("build: spawned ").unwrap();
     subject.wait_stderr("build: stdout: trap is set").unwrap();
     fs::write(&build_command, Script::nu("")).unwrap();
-    fixture.write_source_file("second trigger", "").unwrap();
+    fixture.write_file("second trigger", "").unwrap();
     subject.wait_stderr("build: SIGTERM").unwrap();
     subject.wait_build_success().unwrap();
     subject.wait_stderr("build: spawned ").unwrap();
@@ -792,8 +782,8 @@ async fn symlink_serve_path() {
     let fixture = fixture().unwrap();
 
     fixture
-        .write_source_file(
-            "index.html",
+        .write_file(
+            "src/index.html",
             HtmlPage::default().title("some title").to_string(),
         )
         .unwrap();
@@ -801,7 +791,7 @@ async fn symlink_serve_path() {
     fs::write(fixture.root().join(".gitignore"), "/out").unwrap();
 
     let build_command = Script::nu(formatdoc! {"
-            {LN_EXECUTABLE} -s {SRC_PATH} out
+            {LN_EXECUTABLE} -s src out
         "})
     .into_executable()
     .unwrap();

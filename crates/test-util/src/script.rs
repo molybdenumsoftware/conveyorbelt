@@ -5,9 +5,6 @@ use indoc::formatdoc;
 use tempfile::TempPath;
 use tracing::info;
 
-use crate::SERVE_PATH;
-use crate::SRC_PATH;
-
 #[derive(Debug, Clone, derive_more::AsRef)]
 #[as_ref(forward)]
 pub struct Script(String);
@@ -54,13 +51,12 @@ impl Script {
         Ok(ScriptFile(temp_path))
     }
 
-    pub fn trivial_copying() -> Self {
+    pub fn copying(src_dir: &'static str, out_dir: &'static str) -> Self {
         Script::nu(formatdoc! {r#"
-            if ("{SERVE_PATH}" | path exists) {{
-                rm --recursive {SERVE_PATH}
+            if (r#'{src_dir}'# | path exists) {{
+                rm --verbose --recursive r#'{out_dir}'#
             }}
-            mkdir {SRC_PATH}
-            cp --verbose --recursive --preserve [mode, link] {SRC_PATH} {SERVE_PATH}
+            cp --verbose --recursive --preserve [mode, link] r#'{src_dir}'# r#'{out_dir}'#
         "#})
     }
 }

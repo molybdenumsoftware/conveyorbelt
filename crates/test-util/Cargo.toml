@@ -12,6 +12,7 @@ chromiumoxide.workspace = true
 derive_more.workspace = true
 droppy-child.path = "../droppy-child"
 for-stdoutput-line.path = "../for-stdoutput-line"
+fsio.workspace = true
 futures.workspace = true
 indoc.workspace = true
 maud.workspace = true
