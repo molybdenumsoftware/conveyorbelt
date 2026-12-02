@@ -587,7 +587,7 @@ async fn browser_window_not_at_default_chromiumoxide_dimensions() {
 #[test]
 fn build_not_executed_on_git_ignored_file_create() {
     let fixture = fixture().unwrap();
-    fs::write(fixture.root().join(".gitignore"), "/out\n/foo").unwrap();
+    fixture.write_file(".gitignore", "/out\n/foo").unwrap();
     let build_command = Script::nu("mkdir out").into_executable().unwrap();
     let mut subject = fixture
         .spawn_subject([build_command.as_os_str(), "out".as_ref()])
@@ -613,7 +613,7 @@ fn build_not_executed_on_git_ignored_file_create() {
 #[test]
 fn build_not_executed_on_git_ignored_file_modify() {
     let fixture = fixture().unwrap();
-    fs::write(fixture.root().join(".gitignore"), "/out\n/foo").unwrap();
+    fixture.write_file(".gitignore", "/out\n/foo").unwrap();
     fixture.write_file("foo", "create").unwrap();
     let build_command = Script::nu("mkdir out").into_executable().unwrap();
     let mut subject = fixture
@@ -640,7 +640,7 @@ fn build_not_executed_on_git_ignored_file_modify() {
 #[test]
 fn build_not_executed_on_git_ignored_file_remove() {
     let fixture = fixture().unwrap();
-    fs::write(fixture.root().join(".gitignore"), "/out\n/foo").unwrap();
+    fixture.write_file(".gitignore", "/out\n/foo").unwrap();
     fixture.write_file("foo", "create").unwrap();
     let build_command = Script::nu("mkdir out").into_executable().unwrap();
     let mut subject = fixture
@@ -721,7 +721,7 @@ fn browser_reloads_following_build() {
 fn serve_dir_exists_after_termination() {
     let fixture = fixture().unwrap();
 
-    fs::write(fixture.root().join(".gitignore"), "/out").unwrap();
+    fixture.write_file(".gitignore", "/out").unwrap();
 
     let build_command = Script::nu("mkdir out").into_executable().unwrap();
     let mut subject = fixture
@@ -789,7 +789,7 @@ async fn symlink_serve_path() {
         )
         .unwrap();
 
-    fs::write(fixture.root().join(".gitignore"), "/out").unwrap();
+    fixture.write_file(".gitignore", "/out").unwrap();
 
     let build_command = Script::nu(format!("{LN_EXE} -s src out"))
         .into_executable()
@@ -808,7 +808,7 @@ async fn symlink_serve_path() {
 #[tokio::test]
 async fn serve_path_resolved_at_request_time() {
     let fixture = fixture().unwrap();
-    fs::write(fixture.root().join(".gitignore"), "/out").unwrap();
+    fixture.write_file(".gitignore", "/out").unwrap();
 
     fixture
         .write_file(
