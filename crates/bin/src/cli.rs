@@ -20,11 +20,15 @@ use crate::serve_path::ServePath;
     "}
 )]
 pub(crate) struct Args {
+    /// A path to statically serve
+    ///
     /// Statically served at `http://localhost:<available port>/`.
     /// Supposedly, this is where your build command writes to.
     /// It is resolved at request time, so it may be re-created and may be a symlink.
     /// A chromium browser is launched with that URL.
     pub(crate) serve_path: ServePath,
+    /// A build command to invoke on change
+    ///
     /// Project files, as determined by git, are watched for changes.
     /// On change, this command is invoked.
     /// If that process exits successfully, the browser page is reloaded.
