@@ -847,7 +847,6 @@ async fn serve_path_resolved_at_request_time() {
     subject.wait_stderr("/b").unwrap();
     subject.wait_build_success().unwrap();
     page.reload().await.unwrap();
-    page.wait_for_navigation().await.unwrap();
     let title = page.get_title().await.unwrap().unwrap();
     assert_eq!(title, "second title");
 }
