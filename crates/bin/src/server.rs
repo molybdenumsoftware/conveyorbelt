@@ -51,7 +51,7 @@ impl Server {
             maintenance_mode_file: PathBuf::new(),
             advanced_opts: None,
             text_charset: true,
-            use_relative_root: false, // TODO use this to support receiving serve dir as an argument
+            use_relative_root: false,
             hsts: false,
             etag: true,
             access_log_format: None,

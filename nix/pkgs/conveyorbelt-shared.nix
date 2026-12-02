@@ -10,6 +10,7 @@
 }: {
   check.env = {
     LN_EXECUTABLE = lib.getExe' coreutils "ln";
+    UNLINK_EXECUTABLE = lib.getExe' coreutils "unlink";
     NU_EXECUTABLE = lib.getExe nushell;
     _BASH_EXECUTABLE = lib.getExe bash;
     WESTON_EXECUTABLE = lib.getExe westonLite;

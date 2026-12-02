@@ -37,6 +37,7 @@ callPackage conveyorbeltCargoNix {
               inherit
                 (conveyorbeltShared.check.env)
                 LN_EXECUTABLE
+                UNLINK_EXECUTABLE
                 ;
             };
             dontStrip = true;

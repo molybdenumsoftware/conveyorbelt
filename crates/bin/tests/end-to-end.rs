@@ -22,6 +22,7 @@ use nix::{
 use test_util::{Fixture, HtmlPage, NOOP, Script};
 
 const LN_EXECUTABLE: &str = env!("LN_EXECUTABLE");
+const UNLINK_EXECUTABLE: &str = env!("UNLINK_EXECUTABLE");
 
 fn fixture() -> anyhow::Result<Fixture> {
     Fixture::init(env!("CARGO_BIN_EXE_conveyorbelt"))
@@ -802,4 +803,51 @@ async fn symlink_serve_path() {
     let page = browser.new_page(subject.url("/").unwrap()).await.unwrap();
     let title = page.get_title().await.unwrap().unwrap();
     assert_eq!(title, "some title");
+}
+
+#[tokio::test]
+async fn serve_path_resolved_at_request_time() {
+    let fixture = fixture().unwrap();
+    fs::write(fixture.root().join(".gitignore"), "/out").unwrap();
+
+    fixture
+        .write_file(
+            "a/index.html",
+            HtmlPage::default().title("first title").to_string(),
+        )
+        .unwrap();
+
+    let build_command = Script::nu(format!("{LN_EXECUTABLE} -s a out"))
+        .into_executable()
+        .unwrap();
+
+    let mut subject = fixture
+        .spawn_subject([build_command.as_os_str(), "out".as_ref()])
+        .unwrap();
+
+    subject.wait_build_success().unwrap();
+    let browser = subject.connect_to_browser().await.unwrap();
+    let page = browser.new_page(subject.url("/").unwrap()).await.unwrap();
+    let title = page.get_title().await.unwrap().unwrap();
+    assert_eq!(title, "first title");
+
+    fs::write(
+        &build_command,
+        Script::nu(format!("{UNLINK_EXECUTABLE} out; {LN_EXECUTABLE} -s b out")),
+    )
+    .unwrap();
+
+    fixture
+        .write_file(
+            "b/index.html",
+            HtmlPage::default().title("second title").to_string(),
+        )
+        .unwrap();
+
+    subject.wait_stderr("/b").unwrap();
+    subject.wait_build_success().unwrap();
+    page.reload().await.unwrap();
+    page.wait_for_navigation().await.unwrap();
+    let title = page.get_title().await.unwrap().unwrap();
+    assert_eq!(title, "second title");
 }
