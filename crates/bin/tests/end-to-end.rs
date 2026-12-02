@@ -2,7 +2,6 @@ use std::{
     env,
     fs::{self, Permissions},
     os::unix::fs::{PermissionsExt, symlink},
-    path::PathBuf,
 };
 
 use chromiumoxide::cdp::browser_protocol::{
