@@ -8,6 +8,8 @@ mod server;
 mod signal;
 mod trace;
 
+use std::ffi::OsString;
+
 use anyhow::Context;
 use futures::{
     FutureExt,
@@ -23,25 +25,23 @@ use tokio::task::JoinHandle;
 use tracing::{debug, warn};
 
 use crate::{
-    browser::Browser,
-    build::{Build, BuildCommandPath},
-    cli::Args,
-    fswatch::FsWatch,
-    git::GitRepo,
-    server::Server,
+    browser::Browser, build::Build, cli::Args, fswatch::FsWatch, git::GitRepo, server::Server,
 };
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
     let Args {
-        build_command,
         serve_path,
+        build_command,
     } = crate::cli::parse();
 
+    let mut argv = build_command.into_iter();
+    let build_command = argv.next().expect("guaranteed via arg parsing");
+    let build_args = argv.collect::<Vec<_>>();
     trace::init();
     let signal = signal::listen().context("listen on signals")?;
     let server = Server::start(serve_path).await.context("start server")?;
-    let main_loop = main_loop(server.port(), server.address(), build_command);
+    let main_loop = main_loop(server.port(), server.address(), build_command, build_args);
 
     let result = match select(Box::pin(signal), Box::pin(main_loop)).await {
         Left((_signal, _)) => Ok(()),
@@ -60,7 +60,8 @@ async fn main() -> anyhow::Result<()> {
 async fn main_loop(
     serve_port: u16,
     serve_address: String,
-    build_command: BuildCommandPath,
+    build_command: OsString,
+    build_args: Vec<OsString>,
 ) -> anyhow::Result<()> {
     let git_repo = GitRepo::resolve()?;
     let mut fs_watch = FsWatch::init(git_repo).context("init fs watch")?;
@@ -86,7 +87,7 @@ async fn main_loop(
     }
     use State::*;
 
-    let build = Build::spawn(build_command.clone())
+    let build = Build::spawn(&build_command, &build_args)
         .await
         .context("spawn build")?;
 
@@ -98,7 +99,7 @@ async fn main_loop(
         state = match state {
             Idle => {
                 fs_watch.recv().await;
-                let build = Build::spawn(build_command.clone())
+                let build = Build::spawn(&build_command, &build_args)
                     .await
                     .context("build spawn")?;
 
@@ -140,7 +141,7 @@ async fn main_loop(
                         Ok(Ok(false | true)) => {}
                     }
 
-                    let build = Build::spawn(build_command.clone())
+                    let build = Build::spawn(&build_command, &build_args)
                         .await
                         .context("build spawn")?;
 

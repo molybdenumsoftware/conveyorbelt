@@ -18,14 +18,14 @@ A CLI daemon that can:
 - politely report what it's doing
 
 
-Usage: conveyorbelt <BUILD_COMMAND> <SERVE_PATH>
+Usage: conveyorbelt <SERVE_PATH> -- <BUILD_COMMAND>...
 
 Arguments:
-  <BUILD_COMMAND>
-          Project files, as determined by git, are watched for changes. On change, this command is invoked. If that process exits successfully, the browser page is reloaded
-
   <SERVE_PATH>
           Statically served at `http://localhost:<available port>/`. Supposedly, this is where your build command writes to. It is resolved at request time, so it may be re-created and may be a symlink. A chromium browser is launched with that URL
+
+  <BUILD_COMMAND>...
+          Project files, as determined by git, are watched for changes. On change, this command is invoked. If that process exits successfully, the browser page is reloaded
 
 Options:
   -h, --help

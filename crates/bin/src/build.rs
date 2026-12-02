@@ -1,4 +1,7 @@
-use std::{path::PathBuf, process::Stdio};
+use std::{
+    ffi::{OsStr, OsString},
+    process::Stdio,
+};
 
 use anyhow::{Context, Ok};
 use for_stdoutput_line::ForStdoutputLine as _;
@@ -21,15 +24,14 @@ pub(crate) struct Build {
     stderr_join_handle: task::JoinHandle<()>,
 }
 
-#[derive(Clone, derive_more::FromStr, derive_more::Debug)]
-#[debug("{_0:?}")]
-pub(crate) struct BuildCommandPath(PathBuf);
-
 impl Build {
-    pub(crate) async fn spawn(command: BuildCommandPath) -> anyhow::Result<Self> {
+    pub(crate) async fn spawn(command: &OsStr, args: &[OsString]) -> anyhow::Result<Self> {
         debug!("spawning");
-        let mut command = Command::new(command.0);
-        command.stdout(Stdio::piped()).stderr(Stdio::piped());
+        let mut command = Command::new(command);
+        command
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .args(args);
         let mut child = command.spawn().context("spawn command")?;
         let id = Pid::from_raw(child.id().context("get id")? as i32);
 
