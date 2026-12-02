@@ -790,11 +790,9 @@ async fn symlink_serve_path() {
 
     fs::write(fixture.root().join(".gitignore"), "/out").unwrap();
 
-    let build_command = Script::nu(formatdoc! {"
-            {LN_EXECUTABLE} -s src out
-        "})
-    .into_executable()
-    .unwrap();
+    let build_command = Script::nu(format!("{LN_EXECUTABLE} -s src out"))
+        .into_executable()
+        .unwrap();
 
     let mut subject = fixture
         .spawn_subject([build_command.as_os_str(), "out".as_ref()])
