@@ -548,7 +548,7 @@ fn build_failure_followed_by_success() {
     fs::write(build_command.as_os_str(), Script::nu("exit 0")).unwrap();
     fixture.write_file("trigger", "").unwrap();
     subject.wait_build_success().unwrap();
-    subject.wait_stderr("browser: reloaded page").unwrap();
+    subject.wait_browser_reload().unwrap();
 }
 
 #[tokio::test]
@@ -713,7 +713,7 @@ fn browser_reloads_following_build() {
     subject.wait_browser_spawned().unwrap();
     subject.wait_build_success().unwrap();
     fixture.write_file("trigger", "").unwrap();
-    subject.wait_stderr("browser: reloaded").unwrap();
+    subject.wait_browser_reload().unwrap();
 }
 
 #[test]

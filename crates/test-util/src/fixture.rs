@@ -207,6 +207,12 @@ mod subject {
             Ok(())
         }
 
+        pub fn wait_browser_reload(&mut self) -> anyhow::Result<()> {
+            self.wait_stderr("browser: reloaded page")
+                .context("wait browser reloaded page")?;
+            Ok(())
+        }
+
         pub fn state_for_testing(&mut self) -> anyhow::Result<StateForTesting> {
             if let Some(state_for_testing) = &self.state_for_testing {
                 return Ok(state_for_testing.clone());
