@@ -10,13 +10,12 @@ use state_for_testing::TESTING_MODE;
 use tempfile::tempdir;
 use tracing::{debug, info};
 
-#[derive(Debug, derive_more::Display)]
-#[display("browser; pid: {pid}, websocket address: {websocket_address}")]
+#[derive(Debug)]
 pub(crate) struct Browser {
     pid: u32,
     websocket_address: String,
     page: Page,
-    inner: chromiumoxide::Browser,
+    _inner: chromiumoxide::Browser,
 }
 
 impl Browser {
@@ -86,7 +85,7 @@ impl Browser {
         let page = browser.new_page(url).await.context("create page")?;
 
         Ok(Browser {
-            inner: browser,
+            _inner: browser,
             pid,
             websocket_address,
             page,
