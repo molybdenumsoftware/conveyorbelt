@@ -5,7 +5,7 @@
   bash,
   westonLite,
   dbus,
-  ungoogled-chromium,
+  brave,
 }: {
   check.env = {
     LN_EXE = lib.getExe' coreutils "ln";
@@ -15,6 +15,6 @@
     WESTON_EXE = lib.getExe westonLite;
     DBUS_DAEMON_EXE = lib.getExe' dbus "dbus-daemon";
     DBUS_SESSION_CONFIG_FILE = "${dbus}/share/dbus-1/session.conf";
-    CHROMIUM_EXE = lib.getExe ungoogled-chromium;
+    CHROMIUM_EXE = lib.getExe brave;
   };
 }
