@@ -2,9 +2,6 @@
 
 Web dev workflow; stack-agnostic, hand-coded 🦀
 
-> [!CAUTION]
-> This software is not yet ready for use
-
 ## Usage
 
 ```

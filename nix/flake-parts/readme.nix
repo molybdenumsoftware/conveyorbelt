@@ -5,9 +5,6 @@
 
       ${pkgs.conveyorbelt.meta.description}
 
-      > [!CAUTION]
-      > This software is not yet ready for use
-
       ## Usage
 
       ```
