@@ -19,6 +19,7 @@ use nix::{
     unistd::Pid,
 };
 use test_util::{Fixture, HtmlPage, NOOP, Script};
+use tracing::info;
 
 const LN_EXE: &str = env!("LN_EXE");
 const UNLINK_EXE: &str = env!("UNLINK_EXE");
@@ -118,6 +119,8 @@ async fn launched_browser_has_one_page() {
         .execute(GetTargetsParams { filter: None })
         .await
         .unwrap();
+
+    info!("{:?}", target_infos.target_infos);
 
     let actual = target_infos
         .target_infos
