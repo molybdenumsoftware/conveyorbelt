@@ -21,7 +21,7 @@ callPackage conveyorbeltCargoNix {
               inherit
                 (conveyorbeltShared.check.env)
                 _BASH_EXE
-                CHROMIUM_BIN_PATH
+                CHROMIUM_EXE
                 DBUS_DAEMON_EXE
                 DBUS_SESSION_CONFIG_FILE
                 NU_EXE

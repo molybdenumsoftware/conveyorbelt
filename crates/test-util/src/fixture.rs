@@ -1,4 +1,3 @@
-use std::collections::BTreeSet;
 use std::env;
 use std::ffi::OsStr;
 use std::path::Path;
@@ -20,14 +19,14 @@ use crate::fixture::subject::Subject;
 pub struct Fixture {
     root: TempDir,
     subject_path: &'static str,
-    subject_path_env_var: BTreeSet<&'static str>,
+    browser: Option<&'static str>,
 }
 
 impl Fixture {
     pub fn init(subject_path: &'static str) -> anyhow::Result<Self> {
         let root = TempDir::new().context("create fixture dir")?;
         info!("fixture {:?}", root.path());
-        let subject_path_env_var = BTreeSet::from_iter([env!("CHROMIUM_BIN_PATH")].to_vec());
+        let browser = Some(env!("CHROMIUM_EXE"));
 
         Repository::init(&root).context("git init")?;
         info!("git init success");
@@ -35,7 +34,7 @@ impl Fixture {
         let fixture = Self {
             root,
             subject_path,
-            subject_path_env_var,
+            browser,
         };
 
         Ok(fixture)
@@ -67,12 +66,12 @@ impl Fixture {
             .env_clear()
             .env("WAYLAND_DISPLAY", TEST_ENVIRONMENT.read().weston().socket())
             .env(TESTING_MODE, "true")
-            .env(
-                "PATH",
-                std::env::join_paths(&self.subject_path_env_var).unwrap(),
-            )
             .env(ENV_FILTER_VAR, "warn,conveyorbelt=debug")
             .args(args);
+
+        if let Some(browser) = self.browser {
+            command.env("CHROME", browser);
+        }
 
         match env::var(ENV_FILTER_VAR) {
             Ok(log_filter) => {
@@ -103,7 +102,7 @@ impl Fixture {
     }
 
     pub fn remove_browser(&mut self) {
-        self.subject_path_env_var.remove(env!("CHROMIUM_BIN_PATH"));
+        self.browser = None;
     }
 }
 
