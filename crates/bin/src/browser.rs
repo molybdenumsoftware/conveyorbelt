@@ -16,6 +16,7 @@ pub(crate) struct Browser {
     pid: u32,
     websocket_address: String,
     page: Page,
+    inner: chromiumoxide::Browser,
 }
 
 impl Browser {
@@ -83,9 +84,9 @@ impl Browser {
         let websocket_address = browser.websocket_address().clone();
         info!("navigate {url}");
         let page = browser.new_page(url).await.context("create page")?;
-        Box::leak(Box::new(browser));
 
         Ok(Browser {
+            inner: browser,
             pid,
             websocket_address,
             page,

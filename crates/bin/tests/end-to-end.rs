@@ -94,19 +94,6 @@ async fn browser_is_launched() {
 }
 
 #[tokio::test]
-async fn browser_orphaned() {
-    let fixture = fixture().unwrap();
-    let build_command = NOOP.read();
-    let mut subject = fixture
-        .spawn_subject(["unused", "--", &build_command])
-        .unwrap();
-    let browser = subject.connect_to_browser().await.unwrap();
-    kill(Pid::from_raw(subject.id() as i32), SIGINT).unwrap();
-    subject.wait().unwrap();
-    browser.new_page("about:blank").await.unwrap();
-}
-
-#[tokio::test]
 async fn launched_browser_has_one_page() {
     let fixture = fixture().unwrap();
     let build_command = NOOP.read();
