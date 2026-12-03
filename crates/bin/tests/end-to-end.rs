@@ -101,7 +101,7 @@ async fn browser_orphaned() {
         .spawn_subject(["unused", "--", &build_command])
         .unwrap();
     let browser = subject.connect_to_browser().await.unwrap();
-    kill(Pid::from_raw(subject.id() as i32), SIGTERM).unwrap();
+    kill(Pid::from_raw(subject.id() as i32), SIGINT).unwrap();
     subject.wait().unwrap();
     browser.new_page("about:blank").await.unwrap();
 }
