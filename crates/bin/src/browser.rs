@@ -12,17 +12,12 @@ use tracing::{debug, info};
 
 #[derive(Debug)]
 pub(crate) struct Browser {
-    pid: u32,
     websocket_address: String,
     page: Page,
     _inner: chromiumoxide::Browser,
 }
 
 impl Browser {
-    pub(crate) fn pid(&self) -> u32 {
-        self.pid
-    }
-
     pub(crate) fn websocket_address(&self) -> &str {
         &self.websocket_address
     }
@@ -86,7 +81,6 @@ impl Browser {
 
         Ok(Browser {
             _inner: browser,
-            pid,
             websocket_address,
             page,
         })

@@ -7,6 +7,7 @@ use std::{
 use chromiumoxide::cdp::browser_protocol::{
     browser::{GetWindowBoundsParams, GetWindowForTargetParams},
     network::EventResponseReceived,
+    system_info::GetProcessInfoParams,
     target::GetTargetsParams,
 };
 use futures::StreamExt as _;
@@ -716,17 +717,26 @@ fn serve_dir_exists_after_termination() {
     assert!(std::fs::exists(fixture.root().join("out")).unwrap())
 }
 
-#[test]
-fn cdp_errors_are_reported() {
+#[tokio::test]
+async fn cdp_errors_are_reported() {
     let fixture = fixture().unwrap();
     let build_command = NOOP.read();
     let mut subject = fixture
         .spawn_subject(["unused", "--", &build_command])
         .unwrap();
     subject.wait_browser_spawned().unwrap();
-    let browser_pid = subject.state_for_testing().unwrap().browser_pid;
-    let browser_pid = Pid::from_raw(browser_pid as i32);
-    kill(browser_pid, SIGTERM).unwrap();
+    let browser = subject.connect_to_browser().await.unwrap();
+
+    let browser_pid = browser
+        .execute(GetProcessInfoParams {})
+        .await
+        .unwrap()
+        .process_info
+        .first()
+        .unwrap()
+        .id;
+
+    kill(Pid::from_raw(browser_pid as i32), SIGTERM).unwrap();
     subject.wait_stderr("WS Connection error:").unwrap();
 }
 

@@ -3,7 +3,6 @@ use serde::{Deserialize, Serialize};
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct StateForTesting {
     pub serve_port: u16,
-    pub browser_pid: u32,
     pub browser_debugging_address: String,
 }
 

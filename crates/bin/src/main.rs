@@ -74,7 +74,6 @@ async fn main_loop(
         let state_for_testing = StateForTesting {
             serve_port,
             browser_debugging_address: browser.websocket_address().to_owned(),
-            browser_pid: browser.pid(),
         };
         debug!("{state_for_testing:?}");
         println!("{state_for_testing}");
