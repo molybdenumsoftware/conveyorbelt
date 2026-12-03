@@ -1,6 +1,6 @@
 # conveyorbelt
 
-Web dev workflow; stack-agnostic, hand-coded 🦀
+Static server & watch➜exec➜reloader for web dev; stack-agnostic; hand coded 🦀
 
 ## Usage
 

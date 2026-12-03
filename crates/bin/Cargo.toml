@@ -51,7 +51,7 @@ path = "../test-util"
 [dev-dependencies.strip-ansi-escapes]
 workspace = true
 [package]
-description = "Web dev workflow; stack-agnostic, hand-coded 🦀"
+description = "Static server & watch➜exec➜reloader for web dev; stack-agnostic; hand coded 🦀"
 name = "conveyorbelt"
 [package.edition]
 workspace = true
