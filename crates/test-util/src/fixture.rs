@@ -8,6 +8,7 @@ use std::sync::{Arc, Mutex};
 use anyhow::{Context as _, bail};
 use for_stdoutput_line::ForStdoutputLine as _;
 use fsio::file::write_file;
+use git2::Repository;
 use state_for_testing::TESTING_MODE;
 use tempfile::TempDir;
 use tracing::info;
@@ -28,19 +29,7 @@ impl Fixture {
         info!("fixture {:?}", root.path());
         let subject_path_env_var = BTreeSet::from_iter([env!("CHROMIUM_BIN_PATH")].to_vec());
 
-        let mut git_init_command =
-            std::process::Command::new(Path::new(env!("GIT_BIN_PATH")).join("git"));
-
-        git_init_command
-            .current_dir(&root)
-            .args(["init", "--quiet"]);
-
-        info!("{git_init_command:?}");
-        let git_init_exit_status = git_init_command.status().context("spawn git init")?;
-
-        if !git_init_exit_status.success() {
-            bail!("exited with {git_init_exit_status}: {git_init_command:?}");
-        }
+        Repository::init(&root).context("git init")?;
         info!("git init success");
 
         let fixture = Self {

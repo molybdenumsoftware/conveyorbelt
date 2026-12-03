@@ -5,7 +5,6 @@
   bash,
   westonLite,
   dbus,
-  gitMinimal,
   ungoogled-chromium,
 }: {
   check.env = {
@@ -16,7 +15,6 @@
     WESTON_EXE = lib.getExe westonLite;
     DBUS_DAEMON_EXE = lib.getExe' dbus "dbus-daemon";
     DBUS_SESSION_CONFIG_FILE = "${dbus}/share/dbus-1/session.conf";
-    GIT_BIN_PATH = "${gitMinimal}/bin";
     CHROMIUM_BIN_PATH = "${ungoogled-chromium}/bin";
   };
 }

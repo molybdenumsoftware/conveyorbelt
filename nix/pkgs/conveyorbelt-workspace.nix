@@ -24,7 +24,6 @@ callPackage conveyorbeltCargoNix {
                 CHROMIUM_BIN_PATH
                 DBUS_DAEMON_EXE
                 DBUS_SESSION_CONFIG_FILE
-                GIT_BIN_PATH
                 NU_EXE
                 WESTON_EXE
                 ;

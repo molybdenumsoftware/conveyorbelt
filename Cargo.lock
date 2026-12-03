@@ -2081,6 +2081,7 @@ dependencies = [
  "for-stdoutput-line",
  "fsio",
  "futures",
+ "git2 0.20.4",
  "indoc",
  "maud",
  "serde_json",

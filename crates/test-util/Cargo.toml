@@ -14,6 +14,7 @@ droppy-child.path = "../droppy-child"
 for-stdoutput-line.path = "../for-stdoutput-line"
 fsio.workspace = true
 futures.workspace = true
+git2.workspace = true
 indoc.workspace = true
 maud.workspace = true
 serde_json.workspace = true
