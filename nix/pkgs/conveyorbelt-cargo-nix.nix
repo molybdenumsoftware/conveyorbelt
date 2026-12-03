@@ -5,7 +5,7 @@
   root = ../..;
 in
   crate2nix-tools.generatedCargoNix {
-    name = "conveyorbelt";
+    inherit (builtins.readFile (root + "/crates/bin/Cargo.toml") |> fromTOML |> lib.getAttr "package") name;
     src = lib.fileset.toSource {
       inherit root;
       fileset = lib.fileset.unions [
