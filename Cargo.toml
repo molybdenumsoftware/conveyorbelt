@@ -45,14 +45,6 @@ version = "*"
 default-features = false
 features = ["macos_fsevent", "tokio"]
 version = "*"
-[workspace.dependencies.process-wrap]
-default-features = false
-features = ["tokio1"]
-version = "*"
-[workspace.dependencies.replace_with]
-default-features = false
-features = ["std"]
-version = "*"
 [workspace.dependencies.serde]
 default-features = false
 version = "*"
