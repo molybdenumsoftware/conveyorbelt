@@ -5,7 +5,7 @@ Static server & watch➜exec➜reloader for web dev; stack-agnostic; hand coded 
 
 - statically serves 🫴🏼
 - launches browser 🌐
-- watches source 🔍
+- watches (git) source 🔍
 - invokes your build command ⚡
 - reloads page 🔃
 - logs everything 📜
@@ -15,14 +15,16 @@ Usage: conveyorbelt <SERVE_PATH> -- <BUILD_COMMAND>...
 
 Arguments:
   <SERVE_PATH>
-          A path to statically serve
+          Path to serve
           
-          Statically served at `http://localhost:<available port>/`. Supposedly, this is where your build command writes to. It is resolved at request time, so it may be re-created and may be a symlink. A chromium browser is launched with that URL.
+          Presumably, this is where your build command writes to.
+          
+          Resolved at request time, so it may be re-created. May be a symlink.
 
   <BUILD_COMMAND>...
-          A build command to invoke on change
+          Build command to invoke on change
           
-          Project files, as determined by git, are watched for changes. On change, this command is invoked. If that process exits successfully, the browser page is reloaded.
+          On success, page reloads.
 
 Options:
   -h, --help
