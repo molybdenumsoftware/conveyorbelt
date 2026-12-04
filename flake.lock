@@ -50,6 +50,7 @@
       }
     },
     "import-tree": {
+      "flake": false,
       "locked": {
         "lastModified": 1788467110,
         "narHash": "sha256-ljEMTXP/rH0tOvDzc9gzwww6KcHRPRnEHzd9lK48V7s=",
