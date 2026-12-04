@@ -26,7 +26,10 @@
         prettier.enable = true;
         nixf-diagnose.enable = true;
       };
-      settings.on-unmatched = "fatal";
+      settings = {
+        on-unmatched = "fatal";
+        global.excludes = ["logo.svg"];
+      };
     };
   };
 }
