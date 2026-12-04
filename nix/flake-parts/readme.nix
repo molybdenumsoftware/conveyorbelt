@@ -1,6 +1,8 @@
 {
   perSystem = {pkgs, ...}: let
     template = ''
+      ![logo](logo.svg)
+
       # ${pkgs.conveyorbelt.crateName}
 
       ```

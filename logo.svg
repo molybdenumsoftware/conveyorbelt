@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 205" width="240" height="205">
+  <defs>
+    <linearGradient id="beltGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8b99ab" />
+      <stop offset="50%" stop-color="#768496" />
+      <stop offset="100%" stop-color="#606e80" />
+    </linearGradient>
+    <linearGradient id="railTopGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffe799" />
+      <stop offset="100%" stop-color="#ffbc57" />
+    </linearGradient>
+    <linearGradient id="leftWallGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6b7a8f" />
+      <stop offset="100%" stop-color="#4e5c70" />
+    </linearGradient>
+    <linearGradient id="rightWallGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffbc57" />
+      <stop offset="100%" stop-color="#f5843d" />
+    </linearGradient>
+    <linearGradient id="legLeftGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#606e82" />
+      <stop offset="100%" stop-color="#485566" />
+    </linearGradient>
+    <linearGradient id="legRightGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#7c8b9e" />
+      <stop offset="100%" stop-color="#5d6b7d" />
+    </linearGradient>
+  </defs>
+
+  
+  <path d="M 114,98 Q 120,95 126,98 L 196,133 Q 202,136 196,139 L 126,174 Q 120,177 114,174 L 44,139 Q 38,136 44,133 Z" fill="#3d3547" opacity="0.12" />
+
+  
+  
+  <g stroke="#3d3547" stroke-width="2.6" stroke-linejoin="round">
+    <polygon points="40,130 48,126 56,130 48,134" fill="#ffbc57" />
+    <path d="M 40,130 L 48,134 L 48,138 L 40,134 Z" fill="#e87a38" />
+    <path d="M 48,134 L 56,130 L 56,134 L 48,138 Z" fill="#f5843d" />
+    <polygon points="44,104 49,106.5 49,131 44,128.5" fill="url(#legLeftGrad)" />
+    <polygon points="49,106.5 54,104 54,128.5 49,131" fill="url(#legRightGrad)" />
+  </g>
+
+  
+  <g stroke="#3d3547" stroke-width="2.6" stroke-linejoin="round">
+    <polygon points="184,130 192,126 200,130 192,134" fill="#ffbc57" />
+    <path d="M 184,130 L 192,134 L 192,138 L 184,134 Z" fill="#e87a38" />
+    <path d="M 192,134 L 200,130 L 200,134 L 192,138 Z" fill="#f5843d" />
+    <polygon points="186,104 191,106.5 191,131 186,128.5" fill="url(#legLeftGrad)" />
+    <polygon points="191,106.5 196,104 196,128.5 191,131" fill="url(#legRightGrad)" />
+  </g>
+
+  
+  <polygon points="49,118 115,151 115,155 49,122" fill="#536275" stroke="#3d3547" stroke-width="2.2" stroke-linejoin="round" />
+  <polygon points="125,151 191,118 191,122 125,155" fill="#6b7a8f" stroke="#3d3547" stroke-width="2.2" stroke-linejoin="round" />
+
+  
+  <g stroke="#3d3547" stroke-width="2.8" stroke-linejoin="round">
+    <polygon points="112,167 120,163 128,167 120,171" fill="#ffe799" />
+    <path d="M 112,167 L 120,171 L 120,175.5 L 112,171.5 Z" fill="#e87a38" />
+    <path d="M 120,171 L 128,167 L 128,171.5 L 120,175.5 Z" fill="#ffad42" />
+    <polygon points="114.5,137 120,139.8 120,168.5 114.5,165.7" fill="url(#legLeftGrad)" />
+    <polygon points="120,139.8 125.5,137 125.5,165.7 120,168.5" fill="url(#legRightGrad)" />
+    <polygon points="113.5,136 120,139.2 120,144 113.5,140.8" fill="#ffad42" />
+    <polygon points="120,139.2 126.5,136 126.5,140.8 120,144" fill="#f5843d" />
+  </g>
+
+  
+  
+  <path d="M 44,86 L 120,124 L 120,136 Q 120,141 115,138.5 L 49,105.5 Q 44,103 44,98 Z" fill="url(#rightWallGrad)" stroke="#3d3547" stroke-width="3.2" stroke-linejoin="round" />
+
+  
+  <path d="M 56,97.5 L 108,123.5 A 4,4 0 0 1 108,130.5 L 56,104.5 A 4,4 0 0 1 56,97.5 Z" fill="#d96b2b" stroke="#3d3547" stroke-width="2" stroke-linejoin="round" />
+  
+  <g stroke="#3d3547" stroke-width="1.8">
+    <ellipse cx="64" cy="105" rx="3" ry="3.8" fill="#fffcf5" />
+    <ellipse cx="82" cy="114" rx="3" ry="3.8" fill="#fffcf5" />
+    <ellipse cx="100" cy="123" rx="3" ry="3.8" fill="#fffcf5" />
+  </g>
+
+  
+  <path d="M 120,124 L 196,86 L 196,98 Q 196,103 191,105.5 L 125,138.5 Q 120,141 120,136 Z" fill="url(#leftWallGrad)" stroke="#3d3547" stroke-width="3.2" stroke-linejoin="round" />
+
+  
+  <path d="M 134,122.5 L 182,98.5 A 4.5,4.5 0 0 1 182,107.5 L 134,131.5 A 4.5,4.5 0 0 1 134,122.5 Z" fill="#394454" stroke="#3d3547" stroke-width="2" stroke-linejoin="round" />
+  
+  <g stroke="#3d3547" stroke-width="1.8">
+    <ellipse cx="147" cy="120.5" rx="4.2" ry="5.2" transform="rotate(26.57 147 120.5)" fill="#ced7e3" />
+    <circle cx="147" cy="120.5" r="1.4" fill="#ffbc57" stroke="none" />
+
+    <ellipse cx="169" cy="109.5" rx="4.2" ry="5.2" transform="rotate(26.57 169 109.5)" fill="#ced7e3" />
+    <circle cx="169" cy="109.5" r="1.4" fill="#ffbc57" stroke="none" />
+  </g>
+
+  
+  <path d="M 106,48 L 117,42.5 Q 120,41 123,42.5 L 193,77.5 Q 196,79 193,80.5 L 182,86 Z" fill="url(#railTopGrad)" stroke="#3d3547" stroke-width="3" stroke-linejoin="round" />
+  <polygon points="106,48 182,86 182,93 106,55" fill="#e87a38" stroke="#3d3547" stroke-width="2.6" stroke-linejoin="round" />
+  <polygon points="182,86 196,79 196,86 182,93" fill="#f5843d" stroke="#3d3547" stroke-width="2.6" stroke-linejoin="round" />
+
+  
+  <polygon points="58,79 106,55 182,93 134,117" fill="url(#beltGrad)" stroke="#3d3547" stroke-width="3.2" stroke-linejoin="round" />
+
+  <line x1="62" y1="80" x2="104" y2="59" stroke="#bcc7d6" stroke-width="2" stroke-linecap="round" opacity="0.75" />
+
+  
+  <g stroke="#4b5769" stroke-width="2.8" stroke-linecap="round">
+    <line x1="72" y1="86" x2="120" y2="62" />
+    <line x1="88" y1="94" x2="136" y2="70" />
+    <line x1="104" y1="102" x2="152" y2="78" />
+    <line x1="120" y1="110" x2="168" y2="86" />
+  </g>
+  <g stroke="#bcc7d6" stroke-width="1.4" stroke-linecap="round">
+    <line x1="74" y1="87" x2="119" y2="64.5" />
+    <line x1="90" y1="95" x2="135" y2="72.5" />
+    <line x1="106" y1="103" x2="151" y2="80.5" />
+    <line x1="122" y1="111" x2="167" y2="88.5" />
+  </g>
+
+  
+  <g fill="none" stroke="#dce4ee" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.75">
+    <polyline points="92,74 104,74 104,68" />
+    <polyline points="124,90 136,90 136,84" />
+  </g>
+
+  
+  <path d="M 58,72 L 134,110 L 123,115.5 Q 120,117 117,115.5 L 47,80.5 Q 44,79 47,77.5 Z" fill="url(#railTopGrad)" stroke="#3d3547" stroke-width="3" stroke-linejoin="round" />
+  <polygon points="44,79 120,117 120,124 44,86" fill="#ffad42" stroke="#3d3547" stroke-width="3" stroke-linejoin="round" />
+  <polygon points="120,117 134,110 134,117 120,124" fill="#e87a38" stroke="#3d3547" stroke-width="2.6" stroke-linejoin="round" />
+</svg>
