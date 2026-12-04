@@ -1,4 +1,8 @@
-{inputs,lib ,...}: {
+{
+  inputs,
+  lib,
+  ...
+}: {
   flake-file.inputs.make-shell = {
     url = "github:nicknovitski/make-shell";
     flake = false;
