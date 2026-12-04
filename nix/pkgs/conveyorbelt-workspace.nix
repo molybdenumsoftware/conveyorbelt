@@ -30,9 +30,13 @@ callPackage conveyorbeltCargoNix {
             };
           };
 
-          conveyorbelt = attrs: {
+          conveyorbelt = attrs: let
+            meta = import ../meta.nix lib;
+          in {
             env = {
               CARGO_CRATE_NAME = attrs.crateName;
+              # TODO a more recent version of crate2nix provides these
+              _CARGO_PKG_DESCRIPTION = meta.description;
               inherit
                 (conveyorbeltShared.check.env)
                 LN_EXE
@@ -41,7 +45,7 @@ callPackage conveyorbeltCargoNix {
             };
             dontStrip = true;
             extraRustcOpts = ["-Dwarnings" "-Wclippy::all"];
-            meta = import ../meta.nix lib;
+            inherit meta;
           };
         };
     };

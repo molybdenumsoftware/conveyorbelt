@@ -8,7 +8,9 @@ use crate::serve_path::ServePath;
 
 #[derive(Debug, Clone, clap::Parser)]
 #[clap(
-    long_about=concatdoc! {"
+    long_about=concatdoc! {
+        env!("_CARGO_PKG_DESCRIPTION"),"
+
         A CLI daemon that can:
 
         - watch source

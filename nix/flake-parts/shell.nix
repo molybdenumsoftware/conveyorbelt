@@ -1,4 +1,4 @@
-{inputs, ...}: {
+{inputs,lib ,...}: {
   flake-file.inputs.make-shell = {
     url = "github:nicknovitski/make-shell";
     flake = false;
@@ -12,6 +12,8 @@
         pkgs.conveyorbeltShared.check.env
         // {
           RUST_SRC_PATH = "${pkgs.rustPlatform.rustLibSrc}";
+          # TODO remove this, more recent crate2nix allowing
+          _CARGO_PKG_DESCRIPTION = (import ../meta.nix lib).description;
         };
 
       packages = with pkgs; [

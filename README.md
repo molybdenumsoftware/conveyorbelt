@@ -1,10 +1,8 @@
 # conveyorbelt
 
+```
 Static server & watch➜exec➜reloader for web dev; stack-agnostic; hand coded 🦀
 
-## Usage
-
-```
 A CLI daemon that can:
 
 - watch source

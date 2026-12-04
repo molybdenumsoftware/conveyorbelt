@@ -3,10 +3,6 @@
     template = ''
       # ${pkgs.conveyorbelt.crateName}
 
-      ${pkgs.conveyorbelt.meta.description}
-
-      ## Usage
-
       ```
       @cli_help@
       ```
