@@ -393,7 +393,7 @@ dependencies = [
 
 [[package]]
 name = "conveyorbelt"
-version = "0.0.0"
+version = "1.0.0"
 dependencies = [
  "anyhow",
  "chromiumoxide",
@@ -520,7 +520,7 @@ dependencies = [
 
 [[package]]
 name = "droppy-child"
-version = "0.0.0"
+version = "1.0.0"
 dependencies = [
  "derive_more",
  "nix",
@@ -574,7 +574,7 @@ checksum = "3f9eec918d3f24069decb9af1554cad7c880e2da24a9afd88aca000531ab82c1"
 
 [[package]]
 name = "for-stdoutput-line"
-version = "0.0.0"
+version = "1.0.0"
 dependencies = [
  "futures",
  "tokio",
@@ -1891,7 +1891,7 @@ checksum = "6ce2be8dc25455e1f91df71bfa12ad37d7af1092ae736f3a6cd0e37bc7810596"
 
 [[package]]
 name = "state-for-testing"
-version = "0.0.0"
+version = "1.0.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -2060,7 +2060,7 @@ dependencies = [
 
 [[package]]
 name = "test-util"
-version = "0.0.0"
+version = "1.0.0"
 dependencies = [
  "anyhow",
  "chromiumoxide",
