@@ -402,7 +402,7 @@ dependencies = [
  "droppy-child",
  "for-stdoutput-line",
  "futures",
- "git2 0.21.0",
+ "git2",
  "http",
  "hyper-util",
  "indoc",
@@ -736,18 +736,6 @@ dependencies = [
  "libgit2-sys",
  "log",
  "url",
-]
-
-[[package]]
-name = "git2"
-version = "0.21.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ddddbf932745a6be37109b6112d3ee09696106f848449069d3a57bba937ab82e"
-dependencies = [
- "bitflags 2.13.2",
- "libc",
- "libgit2-sys",
- "log",
 ]
 
 [[package]]
@@ -1819,7 +1807,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3c798acfc78a69c7b038adde44084d8df875555b091da42c90ae46257cdcc41a"
 dependencies = [
  "const_format",
- "git2 0.20.4",
+ "git2",
  "is_debug",
  "time",
  "tzdb",
@@ -2081,7 +2069,7 @@ dependencies = [
  "for-stdoutput-line",
  "fsio",
  "futures",
- "git2 0.21.0",
+ "git2",
  "indoc",
  "maud",
  "serde_json",
