@@ -3,14 +3,12 @@
 ```
 Static server & watch➜exec➜reloader for web dev; stack-agnostic; hand coded 🦀
 
-A CLI daemon that can:
-
-- watch source
-- invoke arbitrary build command
-- statically serve
-- launch browser
-- trigger page reload
-- politely report what it's doing
+- statically serves 🫴🏼
+- launches browser 🌐
+- watches source 🔍
+- invokes your build command ⚡
+- reloads page 🔃
+- logs everything 📜
 
 
 Usage: conveyorbelt <SERVE_PATH> -- <BUILD_COMMAND>...

@@ -11,14 +11,12 @@ use crate::serve_path::ServePath;
     long_about=concatdoc! {
         env!("_CARGO_PKG_DESCRIPTION"),"
 
-        A CLI daemon that can:
-
-        - watch source
-        - invoke arbitrary build command
-        - statically serve
-        - launch browser
-        - trigger page reload
-        - politely report what it's doing
+        - statically serves 🫴🏼
+        - launches browser 🌐
+        - watches source 🔍
+        - invokes your build command ⚡
+        - reloads page 🔃
+        - logs everything 📜
     "}
 )]
 pub(crate) struct Args {
