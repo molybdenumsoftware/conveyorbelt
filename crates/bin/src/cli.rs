@@ -11,12 +11,18 @@ use crate::serve_path::ServePath;
     long_about=concatdoc! {
         env!("_CARGO_PKG_DESCRIPTION"),"
 
-        - statically serves 🫴🏼
+        - statically serves (Static Web Server¹) 🫴🏼
         - launches browser 🌐
         - watches (git) source 🔍
-        - invokes your build command ⚡
-        - reloads page 🔃
-        - logs everything 📜
+        - invokes your arbitrary build command ⚡
+        - reloads page (via Chrome DevTools Protocol²) 🔃
+        - logs (configurable³) 📜
+
+        ---
+
+        1. https://static-web-server.net/
+        2. https://chromedevtools.github.io/devtools-protocol/
+        3. See Rust item `tracing_subscriber::EnvFilter`
     "}
 )]
 pub(crate) struct Args {

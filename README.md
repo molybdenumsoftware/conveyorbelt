@@ -3,12 +3,18 @@
 ```
 Static server & watch➜exec➜reloader for web dev; stack-agnostic; hand coded 🦀
 
-- statically serves 🫴🏼
+- statically serves (Static Web Server¹) 🫴🏼
 - launches browser 🌐
 - watches (git) source 🔍
-- invokes your build command ⚡
-- reloads page 🔃
-- logs everything 📜
+- invokes your arbitrary build command ⚡
+- reloads page (via Chrome DevTools Protocol²) 🔃
+- logs (configurable³) 📜
+
+---
+
+1. https://static-web-server.net/
+2. https://chromedevtools.github.io/devtools-protocol/
+3. See Rust item `tracing_subscriber::EnvFilter`
 
 
 Usage: conveyorbelt <SERVE_PATH> -- <BUILD_COMMAND>...
@@ -36,11 +42,12 @@ Options:
 - [tapio/live-server](https://github.com/tapio/live-server)
 - [lomirus/live-server](https://github.com/lomirus/live-server)
 
-Both suffer the same design problem; they watch the same directory that they serve.
-That results in the browser being instructed to reload on each file change,
-without regard to whether a build process had completed or merely made its first change.
-That design also lacks the convenience of automatic build command invocation.
+They watch the same directory that they serve,
+disregarding whether a build process had completed or merely made its first change.
+This project watches source files, as determined by git.
+  
+They don't invoke your build command. This project does.
 
-Another difference is that conveyorbelt controls the browser
-using [Chrome DevTools Protocol](https://chromedevtools.github.io/devtools-protocol/)
-while the projects mentioned above use a WebSocket and JavaScript that is injected into the served page.
+They inject served pages with JavaScript and use a WebSocket to trigger reload.
+This project uses [Chrome DevTools Protocol](https://chromedevtools.github.io/devtools-protocol/).
+
