@@ -12,6 +12,10 @@
 
   perSystem = {pkgs, ...}: {
     make-shells.default = {
+      shellHook = ''
+        export SHELL="${pkgs.bashInteractive}/bin/bash"
+      '';
+
       env =
         pkgs.conveyorbeltShared.check.env
         // {
