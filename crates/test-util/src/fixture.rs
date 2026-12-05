@@ -64,10 +64,12 @@ impl Fixture {
         command
             .current_dir(&self.root)
             .env_clear()
-            .env("WAYLAND_DISPLAY", TEST_ENVIRONMENT.read().weston().socket())
             .env(TESTING_MODE, "true")
             .env(ENV_FILTER_VAR, "warn,conveyorbelt=debug")
             .args(args);
+
+        #[cfg(target_os = "linux")]
+        command.env("WAYLAND_DISPLAY", TEST_ENVIRONMENT.read().weston().socket());
 
         if let Some(browser) = self.browser {
             command.env("CHROME", browser);

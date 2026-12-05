@@ -5,7 +5,7 @@ in {
   license = lib.licenses.mit;
   platforms = lib.concatLists [
     lib.platforms.linux
-    # lib.platforms.darwin # pull request welcome!
+    lib.platforms.darwin
   ];
   mainProgram = manifest.package.name;
 }

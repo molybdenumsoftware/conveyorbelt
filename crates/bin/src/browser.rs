@@ -28,6 +28,8 @@ impl Browser {
 
         let mut config = BrowserConfig::builder()
             .with_head()
+            .arg(("--enable-logging", "stdout"))
+            .arg(("--v", "1"))
             .viewport(None)
             .user_data_dir(dir.path())
             .port(0);

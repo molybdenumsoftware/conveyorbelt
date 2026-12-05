@@ -9,7 +9,9 @@ use tempfile::TempDir;
 use tracing::info;
 use tracing_subscriber::fmt::time::UtcTime;
 
-use crate::{dbus::DBusSession, weston::Weston};
+use crate::dbus::DBusSession;
+#[cfg(target_os = "linux")]
+use crate::weston::Weston;
 
 pub use fixture::Fixture;
 pub use html_page::HtmlPage;
@@ -22,6 +24,7 @@ pub static mut TEST_ENVIRONMENT: TestEnvironment = TestEnvironment::init().unwra
 
 #[derive(Debug)]
 pub struct TestEnvironment {
+    #[cfg(target_os = "linux")]
     weston: Weston,
     _dbus: DBusSession,
     _home: TempDir,
@@ -42,6 +45,7 @@ impl TestEnvironment {
         let home = TempDir::new().context("create temp home")?;
 
         let shared_environment = Self {
+            #[cfg(target_os = "linux")]
             weston: Weston::spawn(&home)?,
             _dbus: DBusSession::spawn()?,
             _home: home,
@@ -50,6 +54,8 @@ impl TestEnvironment {
         info!("shared environment initialized");
         Ok(shared_environment)
     }
+
+    #[cfg(target_os = "linux")]
     pub fn weston(&self) -> &Weston {
         &self.weston
     }
