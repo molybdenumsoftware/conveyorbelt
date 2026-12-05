@@ -13,11 +13,11 @@
   perSystem = {pkgs, ...}: {
     make-shells.default = {
       env =
-        pkgs.conveyorbeltShared.check.env
-        // {
+        pkgs.conveyorbeltWorkspace.workspaceMembers
+        |> lib.concatMapAttrs (_: member: member.build.passthru.env or {})
+        |> lib.filterAttrs (n: _: !(lib.hasPrefix "CARGO_" n))
+        |> lib.mergeAttrs {
           RUST_SRC_PATH = "${pkgs.rustPlatform.rustLibSrc}";
-          # TODO remove this, more recent crate2nix allowing
-          _CARGO_PKG_DESCRIPTION = (import ../meta.nix lib).description;
         };
 
       packages = with pkgs; [

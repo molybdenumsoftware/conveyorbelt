@@ -2,7 +2,6 @@
   lib,
   callPackage,
   conveyorbeltCargoNix,
-  conveyorbeltShared,
 }:
 # IFD
 callPackage conveyorbeltCargoNix {
@@ -16,36 +15,34 @@ callPackage conveyorbeltCargoNix {
             env.CARGO_NET_OFFLINE = true;
           };
 
-          test-util = attrs: {
+          test-util = attrs: let
             env = {
-              inherit
-                (conveyorbeltShared.check.env)
-                _BASH_EXE
-                CHROMIUM_EXE
-                DBUS_DAEMON_EXE
-                DBUS_SESSION_CONFIG_FILE
-                NU_EXE
-                WESTON_EXE
-                ;
+              NU_EXE = lib.getExe pkgs.nushell;
+              _BASH_EXE = lib.getExe pkgs.bash;
+              WESTON_EXE = lib.getExe pkgs.westonLite;
+              DBUS_DAEMON_EXE = lib.getExe' pkgs.dbus "dbus-daemon";
+              DBUS_SESSION_CONFIG_FILE = "${pkgs.dbus}/share/dbus-1/session.conf";
+              CHROMIUM_EXE = lib.getExe pkgs.brave;
             };
+          in {
+            inherit env;
+            passthru = {inherit env;};
           };
 
           conveyorbelt = attrs: let
             meta = import ../meta.nix lib;
-          in {
             env = {
               CARGO_CRATE_NAME = attrs.crateName;
               # TODO a more recent version of crate2nix provides these
               _CARGO_PKG_DESCRIPTION = meta.description;
-              inherit
-                (conveyorbeltShared.check.env)
-                LN_EXE
-                UNLINK_EXE
-                ;
+              LN_EXE = lib.getExe' pkgs.coreutils "ln";
+              UNLINK_EXE = lib.getExe' pkgs.coreutils "unlink";
             };
+          in {
             dontStrip = true;
             extraRustcOpts = ["-Dwarnings" "-Wclippy::all"];
-            inherit meta;
+            inherit meta env;
+            passthru = {inherit env;};
           };
         };
     };
