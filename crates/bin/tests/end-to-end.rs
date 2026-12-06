@@ -354,8 +354,8 @@ async fn forbid_symlinks() {
     assert_eq!(response.status, 403);
 }
 
-#[test]
-fn sigint() {
+#[tokio::test]
+async fn sigint() {
     let fixture = fixture().unwrap();
     let build_command = NOOP.read();
     let mut subject = fixture
@@ -368,8 +368,8 @@ fn sigint() {
     assert_eq!(status.code(), Some(0));
 }
 
-#[test]
-fn sigterm() {
+#[tokio::test]
+async fn sigterm() {
     let fixture = fixture().unwrap();
     let build_command = NOOP.read();
     let mut subject = fixture
@@ -382,8 +382,8 @@ fn sigterm() {
     assert_eq!(status.code(), Some(0));
 }
 
-#[test]
-fn cannot_find_browser_executable() {
+#[tokio::test]
+async fn cannot_find_browser_executable() {
     let mut fixture = fixture().unwrap();
     fixture.remove_browser();
     let build_command = NOOP.read();
@@ -395,8 +395,8 @@ fn cannot_find_browser_executable() {
     assert_eq!(status.code(), Some(1));
 }
 
-#[test]
-fn not_inside_a_git_work_tree() {
+#[tokio::test]
+async fn not_inside_a_git_work_tree() {
     let fixture = fixture().unwrap();
     fs::remove_dir_all(fixture.root().join(".git")).unwrap();
     let mut subject = fixture.spawn_subject(["unused", "--", "unused"]).unwrap();
@@ -405,8 +405,8 @@ fn not_inside_a_git_work_tree() {
     assert_eq!(status.code(), Some(1));
 }
 
-#[test]
-fn build_command_not_found() {
+#[tokio::test]
+async fn build_command_not_found() {
     let fixture = fixture().unwrap();
     let mut subject = fixture
         .spawn_subject(["unused", "--", "/dev/null/nope"])
@@ -416,8 +416,8 @@ fn build_command_not_found() {
     assert_eq!(status.code(), Some(1));
 }
 
-#[test]
-fn subsequent_build_failed_to_spawn() {
+#[tokio::test]
+async fn subsequent_build_failed_to_spawn() {
     let fixture = fixture().unwrap();
     let build_command = Script::noop().into_executable().unwrap();
     let mut subject = fixture
@@ -431,8 +431,8 @@ fn subsequent_build_failed_to_spawn() {
     assert_eq!(status.code(), Some(1));
 }
 
-#[test]
-fn subsequent_build_terminated_with_failure() {
+#[tokio::test]
+async fn subsequent_build_terminated_with_failure() {
     let fixture = fixture().unwrap();
     let build_command = Script::noop().into_executable().unwrap();
     let mut subject = fixture
@@ -446,8 +446,8 @@ fn subsequent_build_terminated_with_failure() {
     subject.wait_stderr("exit with 1").unwrap();
 }
 
-#[test]
-fn build_process_restart() {
+#[tokio::test]
+async fn build_process_restart() {
     let fixture = fixture().unwrap();
     fixture.write_file(".gitignore", "/out").unwrap();
     let build_command = Script::noop().into_executable().unwrap();
@@ -476,8 +476,8 @@ fn build_process_restart() {
     subject.wait_stderr("build: stderr: hello").unwrap();
 }
 
-#[test]
-fn build_command_not_executable() {
+#[tokio::test]
+async fn build_command_not_executable() {
     let fixture = fixture().unwrap();
     let build_command = Script::noop().into_executable().unwrap();
     fs::set_permissions(&build_command, Permissions::from_mode(0o644)).unwrap();
@@ -489,8 +489,8 @@ fn build_command_not_executable() {
     assert_eq!(status.code(), Some(1));
 }
 
-#[test]
-fn initial_build_fail() {
+#[tokio::test]
+async fn initial_build_fail() {
     let fixture = fixture().unwrap();
     let build_command = Script::nu("exit 1").into_executable().unwrap();
     let mut subject = fixture
@@ -499,8 +499,8 @@ fn initial_build_fail() {
     subject.wait_stderr("exit with 1").unwrap();
 }
 
-#[test]
-fn build_command_stderr() {
+#[tokio::test]
+async fn build_command_stderr() {
     let fixture = fixture().unwrap();
     let build_command = Script::nu("print -e '👋🏼'").into_executable().unwrap();
     let mut subject = fixture
@@ -509,8 +509,8 @@ fn build_command_stderr() {
     subject.wait_stderr("build: stderr: 👋🏼").unwrap();
 }
 
-#[test]
-fn build_command_stdout() {
+#[tokio::test]
+async fn build_command_stdout() {
     let fixture = fixture().unwrap();
     let build_command = Script::nu("print '👋🏼'").into_executable().unwrap();
     let mut subject = fixture
@@ -519,8 +519,8 @@ fn build_command_stdout() {
     subject.wait_stderr("build: stdout: 👋🏼").unwrap();
 }
 
-#[test]
-fn build_failure_followed_by_success() {
+#[tokio::test]
+async fn build_failure_followed_by_success() {
     let fixture = fixture().unwrap();
     let build_command = Script::noop().into_executable().unwrap();
     let mut subject = fixture
@@ -568,8 +568,8 @@ async fn browser_window_not_at_default_chromiumoxide_dimensions() {
     assert!(window_bounds.height.unwrap() > 600);
 }
 
-#[test]
-fn build_not_executed_on_git_ignored_file_create() {
+#[tokio::test]
+async fn build_not_executed_on_git_ignored_file_create() {
     let fixture = fixture().unwrap();
     fixture.write_file(".gitignore", "/out\n/foo").unwrap();
     let build_command = Script::nu("mkdir out").into_executable().unwrap();
@@ -594,8 +594,8 @@ fn build_not_executed_on_git_ignored_file_create() {
     assert!(fs::exists(fixture.root().join("out").join("bar-indicator")).unwrap());
 }
 
-#[test]
-fn build_not_executed_on_git_ignored_file_modify() {
+#[tokio::test]
+async fn build_not_executed_on_git_ignored_file_modify() {
     let fixture = fixture().unwrap();
     fixture.write_file(".gitignore", "/out\n/foo").unwrap();
     fixture.write_file("foo", "create").unwrap();
@@ -621,8 +621,8 @@ fn build_not_executed_on_git_ignored_file_modify() {
     assert!(fs::exists(fixture.root().join("out").join("bar-indicator")).unwrap());
 }
 
-#[test]
-fn build_not_executed_on_git_ignored_file_remove() {
+#[tokio::test]
+async fn build_not_executed_on_git_ignored_file_remove() {
     let fixture = fixture().unwrap();
     fixture.write_file(".gitignore", "/out\n/foo").unwrap();
     fixture.write_file("foo", "create").unwrap();
@@ -648,8 +648,8 @@ fn build_not_executed_on_git_ignored_file_remove() {
     assert!(fs::exists(fixture.root().join("out").join("bar-indicator")).unwrap());
 }
 
-#[test]
-fn build_on_file_creation() {
+#[tokio::test]
+async fn build_on_file_creation() {
     let fixture = fixture().unwrap();
     let build_command = NOOP.read();
     let mut subject = fixture
@@ -660,8 +660,8 @@ fn build_on_file_creation() {
     subject.wait_stderr("build: spawned ").unwrap();
 }
 
-#[test]
-fn build_on_file_change() {
+#[tokio::test]
+async fn build_on_file_change() {
     let fixture = fixture().unwrap();
     let build_command = NOOP.read();
     let mut subject = fixture
@@ -674,8 +674,8 @@ fn build_on_file_change() {
     subject.wait_stderr("build: spawned ").unwrap();
 }
 
-#[test]
-fn build_on_file_removal() {
+#[tokio::test]
+async fn build_on_file_removal() {
     let fixture = fixture().unwrap();
     let build_command = NOOP.read();
     let mut subject = fixture
@@ -688,8 +688,8 @@ fn build_on_file_removal() {
     subject.wait_stderr("build: spawned ").unwrap();
 }
 
-#[test]
-fn browser_reloads_following_build() {
+#[tokio::test]
+async fn browser_reloads_following_build() {
     let fixture = fixture().unwrap();
     let build_command = NOOP.read();
     let mut subject = fixture
@@ -701,8 +701,8 @@ fn browser_reloads_following_build() {
     subject.wait_browser_reload().unwrap();
 }
 
-#[test]
-fn serve_dir_exists_after_termination() {
+#[tokio::test]
+async fn serve_dir_exists_after_termination() {
     let fixture = fixture().unwrap();
 
     fixture.write_file(".gitignore", "/out").unwrap();
@@ -740,8 +740,8 @@ async fn cdp_errors_are_reported() {
     subject.wait_stderr("WS Connection error:").unwrap();
 }
 
-#[test]
-fn build_succeeds_while_being_terminated() {
+#[tokio::test]
+async fn build_succeeds_while_being_terminated() {
     let fixture = fixture().unwrap();
     let build_command = Script::noop().into_executable().unwrap();
     let mut subject = fixture
