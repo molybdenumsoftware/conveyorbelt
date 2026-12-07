@@ -44,12 +44,13 @@ async fn page_content_is_served() {
     let build_command = Script::copying("src", "out").into_executable().unwrap();
     let mut subject = fixture
         .spawn_subject(["out", "--", &build_command])
+        .await
         .unwrap();
     let browser = subject.connect_to_browser().await.unwrap();
-    subject.wait_build_success().unwrap();
+    subject.wait_build_success().await.unwrap();
 
     let title = browser
-        .new_page(subject.url("/foo.html").unwrap())
+        .new_page(subject.url("/foo.html").await.unwrap())
         .await
         .unwrap()
         .wait_for_navigation()
@@ -70,6 +71,7 @@ async fn default_404_page() {
     let build_command = NOOP.read();
     let mut subject = fixture
         .spawn_subject(["missing", "--", &build_command])
+        .await
         .unwrap();
     let browser = subject.connect_to_browser().await.unwrap();
     let page = browser.new_page("about:blank").await.unwrap();
@@ -79,7 +81,9 @@ async fn default_404_page() {
         .await
         .unwrap();
 
-    page.goto(subject.url("/nope.html").unwrap()).await.unwrap();
+    page.goto(subject.url("/nope.html").await.unwrap())
+        .await
+        .unwrap();
     let response_status = responses.next().await.unwrap().response.status;
     assert_eq!(response_status, 404);
 }
@@ -90,6 +94,7 @@ async fn browser_is_launched() {
     let build_command = NOOP.read();
     let mut subject = fixture
         .spawn_subject(["unused", "--", &build_command])
+        .await
         .unwrap();
     subject.connect_to_browser().await.unwrap();
 }
@@ -100,6 +105,7 @@ async fn launched_browser_has_one_page() {
     let build_command = NOOP.read();
     let mut subject = fixture
         .spawn_subject(["unused", "--", &build_command])
+        .await
         .unwrap();
     let browser = subject.connect_to_browser().await.unwrap();
 
@@ -125,6 +131,7 @@ async fn launched_browser_has_head() {
     let build_command = NOOP.read();
     let mut subject = fixture
         .spawn_subject(["unused", "--", &build_command])
+        .await
         .unwrap();
     let browser = subject.connect_to_browser().await.unwrap();
     let page = browser.new_page("about:blank").await.unwrap();
@@ -152,8 +159,9 @@ async fn custom_404_page() {
     let build_command = Script::copying("src", "out").into_executable().unwrap();
     let mut subject = fixture
         .spawn_subject(["out", "--", &build_command])
+        .await
         .unwrap();
-    subject.wait_build_success().unwrap();
+    subject.wait_build_success().await.unwrap();
 
     let browser = subject.connect_to_browser().await.unwrap();
     let page = browser.new_page("about:blank").await.unwrap();
@@ -163,7 +171,9 @@ async fn custom_404_page() {
         .await
         .unwrap();
 
-    page.goto(subject.url("/nope.html").unwrap()).await.unwrap();
+    page.goto(subject.url("/nope.html").await.unwrap())
+        .await
+        .unwrap();
     let response_status = responses.next().await.unwrap().response.status;
     assert_eq!(response_status, 404);
     let title = page.get_title().await.unwrap().unwrap();
@@ -187,12 +197,13 @@ async fn html_extension_can_be_omitted() {
     let build_command = Script::copying("src", "out").into_executable().unwrap();
     let mut subject = fixture
         .spawn_subject(["out", "--", &build_command])
+        .await
         .unwrap();
-    subject.wait_build_success().unwrap();
+    subject.wait_build_success().await.unwrap();
     let browser = subject.connect_to_browser().await.unwrap();
 
     let title = browser
-        .new_page(subject.url("/foo").unwrap())
+        .new_page(subject.url("/foo").await.unwrap())
         .await
         .unwrap()
         .wait_for_navigation()
@@ -221,12 +232,13 @@ async fn index_html() {
     let build_command = Script::copying("src", "out").into_executable().unwrap();
     let mut subject = fixture
         .spawn_subject(["out", "--", &build_command])
+        .await
         .unwrap();
-    subject.wait_build_success().unwrap();
+    subject.wait_build_success().await.unwrap();
     let browser = subject.connect_to_browser().await.unwrap();
 
     let title = browser
-        .new_page(subject.url("/").unwrap())
+        .new_page(subject.url("/").await.unwrap())
         .await
         .unwrap()
         .wait_for_navigation()
@@ -262,6 +274,7 @@ async fn mime_types() {
     let build_command = Script::copying("src", "out").into_executable().unwrap();
     let mut subject = fixture
         .spawn_subject(["out", "--", &build_command])
+        .await
         .unwrap();
     let browser = subject.connect_to_browser().await.unwrap();
     let page = browser.new_page("about:blank").await.unwrap();
@@ -271,14 +284,18 @@ async fn mime_types() {
         .await
         .unwrap();
 
-    subject.wait_build_success().unwrap();
-    page.goto(subject.url("/file.html").unwrap()).await.unwrap();
+    subject.wait_build_success().await.unwrap();
+    page.goto(subject.url("/file.html").await.unwrap())
+        .await
+        .unwrap();
     let response = &responses.next().await.unwrap().response;
     assert_eq!(response.status, 200);
     assert_eq!(response.mime_type, "text/html");
     let title = page.get_title().await.unwrap().unwrap();
     assert_eq!(title, "I'm a page");
-    page.goto(subject.url("/file.txt").unwrap()).await.unwrap();
+    page.goto(subject.url("/file.txt").await.unwrap())
+        .await
+        .unwrap();
     let response = &responses.next().await.unwrap().response;
     assert_eq!(response.status, 200);
     assert_eq!(response.mime_type, "text/plain");
@@ -301,8 +318,9 @@ async fn ignore_hidden_files() {
     let build_command = Script::copying("src", "out").into_executable().unwrap();
     let mut subject = fixture
         .spawn_subject(["out", "--", &build_command])
+        .await
         .unwrap();
-    subject.wait_build_success().unwrap();
+    subject.wait_build_success().await.unwrap();
     let browser = subject.connect_to_browser().await.unwrap();
     let page = browser.new_page("about:blank").await.unwrap();
 
@@ -311,7 +329,7 @@ async fn ignore_hidden_files() {
         .await
         .unwrap();
 
-    page.goto(subject.url("/.file.html").unwrap())
+    page.goto(subject.url("/.file.html").await.unwrap())
         .await
         .unwrap();
 
@@ -335,6 +353,7 @@ async fn forbid_symlinks() {
     let build_command = Script::copying("src", "out").into_executable().unwrap();
     let mut subject = fixture
         .spawn_subject(["out", "--", &build_command])
+        .await
         .unwrap();
     let browser = subject.connect_to_browser().await.unwrap();
     let page = browser.new_page("about:blank").await.unwrap();
@@ -344,9 +363,9 @@ async fn forbid_symlinks() {
         .await
         .unwrap();
 
-    subject.wait_build_success().unwrap();
+    subject.wait_build_success().await.unwrap();
 
-    page.goto(subject.url("/symlink.html").unwrap())
+    page.goto(subject.url("/symlink.html").await.unwrap())
         .await
         .unwrap();
 
@@ -360,11 +379,15 @@ async fn sigint() {
     let build_command = NOOP.read();
     let mut subject = fixture
         .spawn_subject(["unused", "--", &build_command])
+        .await
         .unwrap();
-    subject.wait_stderr("handling SIGINT & SIGTERM").unwrap();
-    kill(Pid::from_raw(subject.id() as i32), SIGINT).unwrap();
-    subject.wait_stderr("received SIGINT").unwrap();
-    let status = subject.wait().unwrap();
+    subject
+        .wait_stderr("handling SIGINT & SIGTERM")
+        .await
+        .unwrap();
+    kill(Pid::from_raw(subject.id().unwrap() as i32), SIGINT).unwrap();
+    subject.wait_stderr("received SIGINT").await.unwrap();
+    let status = subject.wait().await.unwrap();
     assert_eq!(status.code(), Some(0));
 }
 
@@ -374,11 +397,15 @@ async fn sigterm() {
     let build_command = NOOP.read();
     let mut subject = fixture
         .spawn_subject(["unused", "--", &build_command])
+        .await
         .unwrap();
-    subject.wait_stderr("handling SIGINT & SIGTERM").unwrap();
-    kill(Pid::from_raw(subject.id() as i32), SIGTERM).unwrap();
-    subject.wait_stderr("received SIGTERM").unwrap();
-    let status = subject.wait().unwrap();
+    subject
+        .wait_stderr("handling SIGINT & SIGTERM")
+        .await
+        .unwrap();
+    kill(Pid::from_raw(subject.id().unwrap() as i32), SIGTERM).unwrap();
+    subject.wait_stderr("received SIGTERM").await.unwrap();
+    let status = subject.wait().await.unwrap();
     assert_eq!(status.code(), Some(0));
 }
 
@@ -389,9 +416,10 @@ async fn cannot_find_browser_executable() {
     let build_command = NOOP.read();
     let mut subject = fixture
         .spawn_subject(["unused", "--", &build_command])
+        .await
         .unwrap();
-    subject.wait_stderr("Error: launch browser").unwrap();
-    let status = subject.wait().unwrap();
+    subject.wait_stderr("Error: launch browser").await.unwrap();
+    let status = subject.wait().await.unwrap();
     assert_eq!(status.code(), Some(1));
 }
 
@@ -399,9 +427,12 @@ async fn cannot_find_browser_executable() {
 async fn not_inside_a_git_work_tree() {
     let fixture = fixture().unwrap();
     fs::remove_dir_all(fixture.root().join(".git")).unwrap();
-    let mut subject = fixture.spawn_subject(["unused", "--", "unused"]).unwrap();
-    subject.wait_stderr("Error: find git repo").unwrap();
-    let status = subject.wait().unwrap();
+    let mut subject = fixture
+        .spawn_subject(["unused", "--", "unused"])
+        .await
+        .unwrap();
+    subject.wait_stderr("Error: find git repo").await.unwrap();
+    let status = subject.wait().await.unwrap();
     assert_eq!(status.code(), Some(1));
 }
 
@@ -410,9 +441,10 @@ async fn build_command_not_found() {
     let fixture = fixture().unwrap();
     let mut subject = fixture
         .spawn_subject(["unused", "--", "/dev/null/nope"])
+        .await
         .unwrap();
-    subject.wait_stderr("Error: spawn build").unwrap();
-    let status = subject.wait().unwrap();
+    subject.wait_stderr("Error: spawn build").await.unwrap();
+    let status = subject.wait().await.unwrap();
     assert_eq!(status.code(), Some(1));
 }
 
@@ -422,12 +454,13 @@ async fn subsequent_build_failed_to_spawn() {
     let build_command = Script::noop().into_executable().unwrap();
     let mut subject = fixture
         .spawn_subject(["unused", "--", &build_command])
+        .await
         .unwrap();
-    subject.wait_build_success().unwrap();
+    subject.wait_build_success().await.unwrap();
     fs::set_permissions(&build_command, Permissions::from_mode(0o644)).unwrap();
     fixture.write_file("trigger", "").unwrap();
-    subject.wait_stderr("Error: build spawn").unwrap();
-    let status = subject.wait().unwrap();
+    subject.wait_stderr("Error: build spawn").await.unwrap();
+    let status = subject.wait().await.unwrap();
     assert_eq!(status.code(), Some(1));
 }
 
@@ -437,13 +470,14 @@ async fn subsequent_build_terminated_with_failure() {
     let build_command = Script::noop().into_executable().unwrap();
     let mut subject = fixture
         .spawn_subject(["unused", "--", &build_command])
+        .await
         .unwrap();
-    subject.wait_build_success().unwrap();
+    subject.wait_build_success().await.unwrap();
     fs::write(&build_command, Script::nu("exit 1")).unwrap();
     fixture.write_file("trigger", "").unwrap();
-    subject.wait_stderr("exit with 1").unwrap();
+    subject.wait_stderr("exit with 1").await.unwrap();
     fixture.write_file("trigger", "").unwrap();
-    subject.wait_stderr("exit with 1").unwrap();
+    subject.wait_stderr("exit with 1").await.unwrap();
 }
 
 #[tokio::test]
@@ -453,8 +487,9 @@ async fn build_process_restart() {
     let build_command = Script::noop().into_executable().unwrap();
     let mut subject = fixture
         .spawn_subject(["unused", "--", &build_command])
+        .await
         .unwrap();
-    subject.wait_build_success().unwrap();
+    subject.wait_build_success().await.unwrap();
 
     fs::write(
         &build_command,
@@ -468,12 +503,12 @@ async fn build_process_restart() {
     .unwrap();
 
     fixture.write_file("trigger", "").unwrap();
-    subject.wait_stderr("build: stderr: looping").unwrap();
+    subject.wait_stderr("build: stderr: looping").await.unwrap();
     fs::write(&build_command, Script::nu("print -e hello")).unwrap();
     fixture.write_file("trigger-again", "").unwrap();
-    subject.wait_stderr("build: SIGTERM ").unwrap();
-    subject.wait_stderr(" exit without code").unwrap();
-    subject.wait_stderr("build: stderr: hello").unwrap();
+    subject.wait_stderr("build: SIGTERM ").await.unwrap();
+    subject.wait_stderr(" exit without code").await.unwrap();
+    subject.wait_stderr("build: stderr: hello").await.unwrap();
 }
 
 #[tokio::test]
@@ -483,9 +518,10 @@ async fn build_command_not_executable() {
     fs::set_permissions(&build_command, Permissions::from_mode(0o644)).unwrap();
     let mut subject = fixture
         .spawn_subject(["unused", "--", &build_command])
+        .await
         .unwrap();
-    subject.wait_stderr("Error: spawn build").unwrap();
-    let status = subject.wait().unwrap();
+    subject.wait_stderr("Error: spawn build").await.unwrap();
+    let status = subject.wait().await.unwrap();
     assert_eq!(status.code(), Some(1));
 }
 
@@ -495,8 +531,9 @@ async fn initial_build_fail() {
     let build_command = Script::nu("exit 1").into_executable().unwrap();
     let mut subject = fixture
         .spawn_subject(["unused", "--", &build_command])
+        .await
         .unwrap();
-    subject.wait_stderr("exit with 1").unwrap();
+    subject.wait_stderr("exit with 1").await.unwrap();
 }
 
 #[tokio::test]
@@ -505,8 +542,9 @@ async fn build_command_stderr() {
     let build_command = Script::nu("print -e '👋🏼'").into_executable().unwrap();
     let mut subject = fixture
         .spawn_subject(["unused", "--", &build_command])
+        .await
         .unwrap();
-    subject.wait_stderr("build: stderr: 👋🏼").unwrap();
+    subject.wait_stderr("build: stderr: 👋🏼").await.unwrap();
 }
 
 #[tokio::test]
@@ -515,8 +553,9 @@ async fn build_command_stdout() {
     let build_command = Script::nu("print '👋🏼'").into_executable().unwrap();
     let mut subject = fixture
         .spawn_subject(["unused", "--", &build_command])
+        .await
         .unwrap();
-    subject.wait_stderr("build: stdout: 👋🏼").unwrap();
+    subject.wait_stderr("build: stdout: 👋🏼").await.unwrap();
 }
 
 #[tokio::test]
@@ -525,15 +564,16 @@ async fn build_failure_followed_by_success() {
     let build_command = Script::noop().into_executable().unwrap();
     let mut subject = fixture
         .spawn_subject(["unused", "--", &build_command])
+        .await
         .unwrap();
-    subject.wait_build_success().unwrap();
+    subject.wait_build_success().await.unwrap();
     fs::write(&build_command, Script::nu("exit 1")).unwrap();
     fixture.write_file("trigger", "").unwrap();
-    subject.wait_stderr(" exit with 1").unwrap();
+    subject.wait_stderr(" exit with 1").await.unwrap();
     fs::write(&build_command, Script::nu("exit 0")).unwrap();
     fixture.write_file("trigger", "").unwrap();
-    subject.wait_build_success().unwrap();
-    subject.wait_browser_reload().unwrap();
+    subject.wait_build_success().await.unwrap();
+    subject.wait_browser_reload().await.unwrap();
 }
 
 #[tokio::test]
@@ -542,6 +582,7 @@ async fn browser_window_not_at_default_chromiumoxide_dimensions() {
     let build_command = NOOP.read();
     let mut subject = fixture
         .spawn_subject(["unused", "--", &build_command])
+        .await
         .unwrap();
     let browser = subject.connect_to_browser().await.unwrap();
     let page = browser.new_page("about:blank").await.unwrap();
@@ -575,21 +616,23 @@ async fn build_not_executed_on_git_ignored_file_create() {
     let build_command = Script::nu("mkdir out").into_executable().unwrap();
     let mut subject = fixture
         .spawn_subject(["out", "--", &build_command])
+        .await
         .unwrap();
-    subject.wait_build_success().unwrap();
+    subject.wait_build_success().await.unwrap();
 
     fs::write(&build_command, Script::nu("touch out/foo-indicator")).unwrap();
 
     fixture.write_file("foo", "no trigger").unwrap();
     subject
         .wait_stderr("all event paths are git ignored")
+        .await
         .unwrap();
 
     fs::write(&build_command, Script::nu("touch out/bar-indicator")).unwrap();
 
     fixture.write_file("bar", "trigger").unwrap();
-    subject.wait_stderr("/bar").unwrap();
-    subject.wait_build_success().unwrap();
+    subject.wait_stderr("/bar").await.unwrap();
+    subject.wait_build_success().await.unwrap();
     assert!(!fs::exists(fixture.root().join("out").join("foo-indicator")).unwrap());
     assert!(fs::exists(fixture.root().join("out").join("bar-indicator")).unwrap());
 }
@@ -602,21 +645,23 @@ async fn build_not_executed_on_git_ignored_file_modify() {
     let build_command = Script::nu("mkdir out").into_executable().unwrap();
     let mut subject = fixture
         .spawn_subject(["out", "--", &build_command])
+        .await
         .unwrap();
-    subject.wait_build_success().unwrap();
+    subject.wait_build_success().await.unwrap();
 
     fs::write(&build_command, Script::nu("touch out/foo-indicator")).unwrap();
 
     fixture.write_file("foo", "no trigger").unwrap();
     subject
         .wait_stderr("all event paths are git ignored")
+        .await
         .unwrap();
 
     fs::write(&build_command, Script::nu("touch out/bar-indicator")).unwrap();
 
     fixture.write_file("bar", "trigger").unwrap();
-    subject.wait_stderr("/bar").unwrap();
-    subject.wait_build_success().unwrap();
+    subject.wait_stderr("/bar").await.unwrap();
+    subject.wait_build_success().await.unwrap();
     assert!(!fs::exists(fixture.root().join("out").join("foo-indicator")).unwrap());
     assert!(fs::exists(fixture.root().join("out").join("bar-indicator")).unwrap());
 }
@@ -629,21 +674,23 @@ async fn build_not_executed_on_git_ignored_file_remove() {
     let build_command = Script::nu("mkdir out").into_executable().unwrap();
     let mut subject = fixture
         .spawn_subject(["out", "--", &build_command])
+        .await
         .unwrap();
-    subject.wait_build_success().unwrap();
+    subject.wait_build_success().await.unwrap();
 
     fs::write(&build_command, Script::nu("touch out/foo-indicator")).unwrap();
 
     fs::remove_file(fixture.root().join("foo")).unwrap();
     subject
         .wait_stderr("all event paths are git ignored")
+        .await
         .unwrap();
 
     fs::write(&build_command, Script::nu("touch out/bar-indicator")).unwrap();
 
     fixture.write_file("bar", "trigger").unwrap();
-    subject.wait_stderr("/bar").unwrap();
-    subject.wait_build_success().unwrap();
+    subject.wait_stderr("/bar").await.unwrap();
+    subject.wait_build_success().await.unwrap();
     assert!(!fs::exists(fixture.root().join("out").join("foo-indicator")).unwrap());
     assert!(fs::exists(fixture.root().join("out").join("bar-indicator")).unwrap());
 }
@@ -654,10 +701,11 @@ async fn build_on_file_creation() {
     let build_command = NOOP.read();
     let mut subject = fixture
         .spawn_subject(["unused", "--", &build_command])
+        .await
         .unwrap();
-    subject.wait_build_success().unwrap();
+    subject.wait_build_success().await.unwrap();
     fixture.write_file("new_file", "").unwrap();
-    subject.wait_stderr("build: spawned ").unwrap();
+    subject.wait_stderr("build: spawned ").await.unwrap();
 }
 
 #[tokio::test]
@@ -666,12 +714,13 @@ async fn build_on_file_change() {
     let build_command = NOOP.read();
     let mut subject = fixture
         .spawn_subject(["unused", "--", &build_command])
+        .await
         .unwrap();
-    subject.wait_build_success().unwrap();
+    subject.wait_build_success().await.unwrap();
     fixture.write_file("file", "").unwrap();
-    subject.wait_stderr("build: spawned ").unwrap();
+    subject.wait_stderr("build: spawned ").await.unwrap();
     fixture.write_file("file", "").unwrap();
-    subject.wait_stderr("build: spawned ").unwrap();
+    subject.wait_stderr("build: spawned ").await.unwrap();
 }
 
 #[tokio::test]
@@ -680,12 +729,13 @@ async fn build_on_file_removal() {
     let build_command = NOOP.read();
     let mut subject = fixture
         .spawn_subject(["unused", "--", &build_command])
+        .await
         .unwrap();
-    subject.wait_build_success().unwrap();
+    subject.wait_build_success().await.unwrap();
     fixture.write_file("file", "").unwrap();
-    subject.wait_stderr("build: spawned ").unwrap();
+    subject.wait_stderr("build: spawned ").await.unwrap();
     fs::remove_file(fixture.root().join("file")).unwrap();
-    subject.wait_stderr("build: spawned ").unwrap();
+    subject.wait_stderr("build: spawned ").await.unwrap();
 }
 
 #[tokio::test]
@@ -694,11 +744,12 @@ async fn browser_reloads_following_build() {
     let build_command = NOOP.read();
     let mut subject = fixture
         .spawn_subject(["unused", "--", &build_command])
+        .await
         .unwrap();
-    subject.wait_browser_spawned().unwrap();
-    subject.wait_build_success().unwrap();
+    subject.wait_browser_spawned().await.unwrap();
+    subject.wait_build_success().await.unwrap();
     fixture.write_file("trigger", "").unwrap();
-    subject.wait_browser_reload().unwrap();
+    subject.wait_browser_reload().await.unwrap();
 }
 
 #[tokio::test]
@@ -710,10 +761,11 @@ async fn serve_dir_exists_after_termination() {
     let build_command = Script::nu("mkdir out").into_executable().unwrap();
     let mut subject = fixture
         .spawn_subject(["out", "--", &build_command])
+        .await
         .unwrap();
-    subject.wait_build_success().unwrap();
-    kill(Pid::from_raw(subject.id() as i32), SIGTERM).unwrap();
-    subject.wait().unwrap();
+    subject.wait_build_success().await.unwrap();
+    kill(Pid::from_raw(subject.id().unwrap() as i32), SIGTERM).unwrap();
+    subject.wait().await.unwrap();
     assert!(std::fs::exists(fixture.root().join("out")).unwrap())
 }
 
@@ -723,8 +775,9 @@ async fn cdp_errors_are_reported() {
     let build_command = NOOP.read();
     let mut subject = fixture
         .spawn_subject(["unused", "--", &build_command])
+        .await
         .unwrap();
-    subject.wait_browser_spawned().unwrap();
+    subject.wait_browser_spawned().await.unwrap();
     let browser = subject.connect_to_browser().await.unwrap();
 
     let browser_pid = browser
@@ -737,7 +790,7 @@ async fn cdp_errors_are_reported() {
         .id;
 
     kill(Pid::from_raw(browser_pid as i32), SIGTERM).unwrap();
-    subject.wait_stderr("WS Connection error:").unwrap();
+    subject.wait_stderr("WS Connection error:").await.unwrap();
 }
 
 #[tokio::test]
@@ -746,8 +799,9 @@ async fn build_succeeds_while_being_terminated() {
     let build_command = Script::noop().into_executable().unwrap();
     let mut subject = fixture
         .spawn_subject(["unused", "--", &build_command])
+        .await
         .unwrap();
-    subject.wait_build_success().unwrap();
+    subject.wait_build_success().await.unwrap();
 
     fs::write(
         &build_command,
@@ -762,13 +816,16 @@ async fn build_succeeds_while_being_terminated() {
     .unwrap();
 
     fixture.write_file("first trigger", "").unwrap();
-    subject.wait_stderr("build: spawned ").unwrap();
-    subject.wait_stderr("build: stdout: trap is set").unwrap();
+    subject.wait_stderr("build: spawned ").await.unwrap();
+    subject
+        .wait_stderr("build: stdout: trap is set")
+        .await
+        .unwrap();
     fs::write(&build_command, Script::nu("")).unwrap();
     fixture.write_file("second trigger", "").unwrap();
-    subject.wait_stderr("build: SIGTERM").unwrap();
-    subject.wait_build_success().unwrap();
-    subject.wait_stderr("build: spawned ").unwrap();
+    subject.wait_stderr("build: SIGTERM").await.unwrap();
+    subject.wait_build_success().await.unwrap();
+    subject.wait_stderr("build: spawned ").await.unwrap();
 }
 
 #[tokio::test]
@@ -790,10 +847,14 @@ async fn symlink_serve_path() {
 
     let mut subject = fixture
         .spawn_subject(["out", "--", &build_command])
+        .await
         .unwrap();
-    subject.wait_build_success().unwrap();
+    subject.wait_build_success().await.unwrap();
     let browser = subject.connect_to_browser().await.unwrap();
-    let page = browser.new_page(subject.url("/").unwrap()).await.unwrap();
+    let page = browser
+        .new_page(subject.url("/").await.unwrap())
+        .await
+        .unwrap();
     let title = page.get_title().await.unwrap().unwrap();
     assert_eq!(title, "some title");
 }
@@ -816,11 +877,15 @@ async fn serve_path_resolved_at_request_time() {
 
     let mut subject = fixture
         .spawn_subject(["out", "--", &build_command])
+        .await
         .unwrap();
 
-    subject.wait_build_success().unwrap();
+    subject.wait_build_success().await.unwrap();
     let browser = subject.connect_to_browser().await.unwrap();
-    let page = browser.new_page(subject.url("/").unwrap()).await.unwrap();
+    let page = browser
+        .new_page(subject.url("/").await.unwrap())
+        .await
+        .unwrap();
     let title = page.get_title().await.unwrap().unwrap();
     assert_eq!(title, "first title");
 
@@ -837,8 +902,8 @@ async fn serve_path_resolved_at_request_time() {
         )
         .unwrap();
 
-    subject.wait_stderr("/b").unwrap();
-    subject.wait_build_success().unwrap();
+    subject.wait_stderr("/b").await.unwrap();
+    subject.wait_build_success().await.unwrap();
     page.reload().await.unwrap();
     let title = page.get_title().await.unwrap().unwrap();
     assert_eq!(title, "second title");
@@ -859,13 +924,14 @@ async fn build_command_arg_is_invocation_with_arguments() {
 
     let mut subject = fixture
         .spawn_subject(["out", "--", &build_command, "555"])
+        .await
         .unwrap();
 
-    subject.wait_build_success().unwrap();
+    subject.wait_build_success().await.unwrap();
     let browser = subject.connect_to_browser().await.unwrap();
 
     let page = browser
-        .new_page(subject.url("/file.txt").unwrap())
+        .new_page(subject.url("/file.txt").await.unwrap())
         .await
         .unwrap();
 
