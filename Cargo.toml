@@ -19,9 +19,6 @@ version = "*"
 [workspace.dependencies.futures]
 default-features = false
 version = "*"
-[workspace.dependencies.fsio]
-default-features = false
-version = "*"
 [workspace.dependencies.git2]
 default-features = false
 version = "*"

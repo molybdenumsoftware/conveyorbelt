@@ -35,12 +35,13 @@ mod for_macro {
     async fn page_content_is_served() {
         let fixture = fixture().unwrap();
 
-        fixture.write_file(".gitignore", "/out").unwrap();
+        fixture.write_file(".gitignore", "/out").await.unwrap();
         fixture
             .write_file(
                 "src/foo.html",
                 HtmlPage::default().title("some page").to_string(),
             )
+            .await
             .unwrap();
 
         let build_command = Script::copying("src", "out").into_executable().unwrap();
@@ -150,12 +151,13 @@ mod for_macro {
     async fn custom_404_page() {
         let fixture = fixture().unwrap();
 
-        fixture.write_file(".gitignore", "/out").unwrap();
+        fixture.write_file(".gitignore", "/out").await.unwrap();
         fixture
             .write_file(
                 "src/404.html",
                 HtmlPage::default().title("ain't found").to_string(),
             )
+            .await
             .unwrap();
 
         let build_command = Script::copying("src", "out").into_executable().unwrap();
@@ -185,7 +187,7 @@ mod for_macro {
     #[tokio::test]
     async fn html_extension_can_be_omitted() {
         let fixture = fixture().unwrap();
-        fixture.write_file(".gitignore", "/out").unwrap();
+        fixture.write_file(".gitignore", "/out").await.unwrap();
 
         fixture
             .write_file(
@@ -194,6 +196,7 @@ mod for_macro {
                     .title("I can haz pretty path")
                     .to_string(),
             )
+            .await
             .unwrap();
 
         let build_command = Script::copying("src", "out").into_executable().unwrap();
@@ -222,13 +225,14 @@ mod for_macro {
     #[tokio::test]
     async fn index_html() {
         let fixture = fixture().unwrap();
-        fixture.write_file(".gitignore", "/out").unwrap();
+        fixture.write_file(".gitignore", "/out").await.unwrap();
 
         fixture
             .write_file(
                 "src/index.html",
                 HtmlPage::default().title("I am root").to_string(),
             )
+            .await
             .unwrap();
 
         let build_command = Script::copying("src", "out").into_executable().unwrap();
@@ -257,13 +261,14 @@ mod for_macro {
     #[tokio::test]
     async fn mime_types() {
         let fixture = fixture().unwrap();
-        fixture.write_file(".gitignore", "/out").unwrap();
+        fixture.write_file(".gitignore", "/out").await.unwrap();
 
         fixture
             .write_file(
                 "src/file.html",
                 HtmlPage::default().title("I'm a page").to_string(),
             )
+            .await
             .unwrap();
 
         fixture
@@ -271,6 +276,7 @@ mod for_macro {
                 "src/file.txt",
                 HtmlPage::default().title("I am text").to_string(),
             )
+            .await
             .unwrap();
 
         let build_command = Script::copying("src", "out").into_executable().unwrap();
@@ -308,13 +314,14 @@ mod for_macro {
     #[tokio::test]
     async fn ignore_hidden_files() {
         let fixture = fixture().unwrap();
-        fixture.write_file(".gitignore", "/out").unwrap();
+        fixture.write_file(".gitignore", "/out").await.unwrap();
 
         fixture
             .write_file(
                 "src/.file.html",
                 HtmlPage::default().title("can't find me").to_string(),
             )
+            .await
             .unwrap();
 
         let build_command = Script::copying("src", "out").into_executable().unwrap();
@@ -342,13 +349,14 @@ mod for_macro {
     #[tokio::test]
     async fn forbid_symlinks() {
         let fixture = fixture().unwrap();
-        fixture.write_file(".gitignore", "/out").unwrap();
+        fixture.write_file(".gitignore", "/out").await.unwrap();
 
         fixture
             .write_file(
                 "src/real.html",
                 HtmlPage::default().title("real page").to_string(),
             )
+            .await
             .unwrap();
 
         symlink("real.html", fixture.root().join("src/symlink.html")).unwrap();
@@ -460,7 +468,7 @@ mod for_macro {
             .unwrap();
         subject.wait_build_success().await.unwrap();
         fs::set_permissions(&build_command, Permissions::from_mode(0o644)).unwrap();
-        fixture.write_file("trigger", "").unwrap();
+        fixture.write_file("trigger", "").await.unwrap();
         subject.wait_stderr("Error: build spawn").await.unwrap();
         let status = subject.wait().await.unwrap();
         assert_eq!(status.code(), Some(1));
@@ -476,16 +484,16 @@ mod for_macro {
             .unwrap();
         subject.wait_build_success().await.unwrap();
         fs::write(&build_command, Script::nu("exit 1")).unwrap();
-        fixture.write_file("trigger", "").unwrap();
+        fixture.write_file("trigger", "").await.unwrap();
         subject.wait_stderr("exit with 1").await.unwrap();
-        fixture.write_file("trigger", "").unwrap();
+        fixture.write_file("trigger", "").await.unwrap();
         subject.wait_stderr("exit with 1").await.unwrap();
     }
 
     #[tokio::test]
     async fn build_process_restart() {
         let fixture = fixture().unwrap();
-        fixture.write_file(".gitignore", "/out").unwrap();
+        fixture.write_file(".gitignore", "/out").await.unwrap();
         let build_command = Script::noop().into_executable().unwrap();
         let mut subject = fixture
             .spawn_subject(["unused", "--", &build_command])
@@ -504,10 +512,10 @@ mod for_macro {
         )
         .unwrap();
 
-        fixture.write_file("trigger", "").unwrap();
+        fixture.write_file("trigger", "").await.unwrap();
         subject.wait_stderr("build: stderr: looping").await.unwrap();
         fs::write(&build_command, Script::nu("print -e hello")).unwrap();
-        fixture.write_file("trigger-again", "").unwrap();
+        fixture.write_file("trigger-again", "").await.unwrap();
         subject.wait_stderr("build: SIGTERM ").await.unwrap();
         subject.wait_stderr(" exit without code").await.unwrap();
         subject.wait_stderr("build: stderr: hello").await.unwrap();
@@ -570,10 +578,10 @@ mod for_macro {
             .unwrap();
         subject.wait_build_success().await.unwrap();
         fs::write(&build_command, Script::nu("exit 1")).unwrap();
-        fixture.write_file("trigger", "").unwrap();
+        fixture.write_file("trigger", "").await.unwrap();
         subject.wait_stderr(" exit with 1").await.unwrap();
         fs::write(&build_command, Script::nu("exit 0")).unwrap();
-        fixture.write_file("trigger", "").unwrap();
+        fixture.write_file("trigger", "").await.unwrap();
         subject.wait_build_success().await.unwrap();
         subject.wait_browser_reload().await.unwrap();
     }
@@ -614,7 +622,10 @@ mod for_macro {
     #[tokio::test]
     async fn build_not_executed_on_git_ignored_file_create() {
         let fixture = fixture().unwrap();
-        fixture.write_file(".gitignore", "/out\n/foo").unwrap();
+        fixture
+            .write_file(".gitignore", "/out\n/foo")
+            .await
+            .unwrap();
         let build_command = Script::nu("mkdir out").into_executable().unwrap();
         let mut subject = fixture
             .spawn_subject(["out", "--", &build_command])
@@ -624,7 +635,7 @@ mod for_macro {
 
         fs::write(&build_command, Script::nu("touch out/foo-indicator")).unwrap();
 
-        fixture.write_file("foo", "no trigger").unwrap();
+        fixture.write_file("foo", "no trigger").await.unwrap();
         subject
             .wait_stderr("all event paths are git ignored")
             .await
@@ -632,7 +643,7 @@ mod for_macro {
 
         fs::write(&build_command, Script::nu("touch out/bar-indicator")).unwrap();
 
-        fixture.write_file("bar", "trigger").unwrap();
+        fixture.write_file("bar", "trigger").await.unwrap();
         subject.wait_stderr("/bar").await.unwrap();
         subject.wait_build_success().await.unwrap();
         assert!(!fs::exists(fixture.root().join("out").join("foo-indicator")).unwrap());
@@ -642,8 +653,11 @@ mod for_macro {
     #[tokio::test]
     async fn build_not_executed_on_git_ignored_file_modify() {
         let fixture = fixture().unwrap();
-        fixture.write_file(".gitignore", "/out\n/foo").unwrap();
-        fixture.write_file("foo", "create").unwrap();
+        fixture
+            .write_file(".gitignore", "/out\n/foo")
+            .await
+            .unwrap();
+        fixture.write_file("foo", "create").await.unwrap();
         let build_command = Script::nu("mkdir out").into_executable().unwrap();
         let mut subject = fixture
             .spawn_subject(["out", "--", &build_command])
@@ -653,7 +667,7 @@ mod for_macro {
 
         fs::write(&build_command, Script::nu("touch out/foo-indicator")).unwrap();
 
-        fixture.write_file("foo", "no trigger").unwrap();
+        fixture.write_file("foo", "no trigger").await.unwrap();
         subject
             .wait_stderr("all event paths are git ignored")
             .await
@@ -661,7 +675,7 @@ mod for_macro {
 
         fs::write(&build_command, Script::nu("touch out/bar-indicator")).unwrap();
 
-        fixture.write_file("bar", "trigger").unwrap();
+        fixture.write_file("bar", "trigger").await.unwrap();
         subject.wait_stderr("/bar").await.unwrap();
         subject.wait_build_success().await.unwrap();
         assert!(!fs::exists(fixture.root().join("out").join("foo-indicator")).unwrap());
@@ -671,8 +685,11 @@ mod for_macro {
     #[tokio::test]
     async fn build_not_executed_on_git_ignored_file_remove() {
         let fixture = fixture().unwrap();
-        fixture.write_file(".gitignore", "/out\n/foo").unwrap();
-        fixture.write_file("foo", "create").unwrap();
+        fixture
+            .write_file(".gitignore", "/out\n/foo")
+            .await
+            .unwrap();
+        fixture.write_file("foo", "create").await.unwrap();
         let build_command = Script::nu("mkdir out").into_executable().unwrap();
         let mut subject = fixture
             .spawn_subject(["out", "--", &build_command])
@@ -690,7 +707,7 @@ mod for_macro {
 
         fs::write(&build_command, Script::nu("touch out/bar-indicator")).unwrap();
 
-        fixture.write_file("bar", "trigger").unwrap();
+        fixture.write_file("bar", "trigger").await.unwrap();
         subject.wait_stderr("/bar").await.unwrap();
         subject.wait_build_success().await.unwrap();
         assert!(!fs::exists(fixture.root().join("out").join("foo-indicator")).unwrap());
@@ -706,7 +723,7 @@ mod for_macro {
             .await
             .unwrap();
         subject.wait_build_success().await.unwrap();
-        fixture.write_file("new_file", "").unwrap();
+        fixture.write_file("new_file", "").await.unwrap();
         subject.wait_stderr("build: spawned ").await.unwrap();
     }
 
@@ -719,9 +736,9 @@ mod for_macro {
             .await
             .unwrap();
         subject.wait_build_success().await.unwrap();
-        fixture.write_file("file", "").unwrap();
+        fixture.write_file("file", "").await.unwrap();
         subject.wait_stderr("build: spawned ").await.unwrap();
-        fixture.write_file("file", "").unwrap();
+        fixture.write_file("file", "").await.unwrap();
         subject.wait_stderr("build: spawned ").await.unwrap();
     }
 
@@ -734,7 +751,7 @@ mod for_macro {
             .await
             .unwrap();
         subject.wait_build_success().await.unwrap();
-        fixture.write_file("file", "").unwrap();
+        fixture.write_file("file", "").await.unwrap();
         subject.wait_stderr("build: spawned ").await.unwrap();
         fs::remove_file(fixture.root().join("file")).unwrap();
         subject.wait_stderr("build: spawned ").await.unwrap();
@@ -750,7 +767,7 @@ mod for_macro {
             .unwrap();
         subject.wait_browser_spawned().await.unwrap();
         subject.wait_build_success().await.unwrap();
-        fixture.write_file("trigger", "").unwrap();
+        fixture.write_file("trigger", "").await.unwrap();
         subject.wait_browser_reload().await.unwrap();
     }
 
@@ -758,7 +775,7 @@ mod for_macro {
     async fn serve_dir_exists_after_termination() {
         let fixture = fixture().unwrap();
 
-        fixture.write_file(".gitignore", "/out").unwrap();
+        fixture.write_file(".gitignore", "/out").await.unwrap();
 
         let build_command = Script::nu("mkdir out").into_executable().unwrap();
         let mut subject = fixture
@@ -817,14 +834,14 @@ mod for_macro {
         )
         .unwrap();
 
-        fixture.write_file("first trigger", "").unwrap();
+        fixture.write_file("first trigger", "").await.unwrap();
         subject.wait_stderr("build: spawned ").await.unwrap();
         subject
             .wait_stderr("build: stdout: trap is set")
             .await
             .unwrap();
         fs::write(&build_command, Script::nu("")).unwrap();
-        fixture.write_file("second trigger", "").unwrap();
+        fixture.write_file("second trigger", "").await.unwrap();
         subject.wait_stderr("build: SIGTERM").await.unwrap();
         subject.wait_build_success().await.unwrap();
         subject.wait_stderr("build: spawned ").await.unwrap();
@@ -839,9 +856,10 @@ mod for_macro {
                 "src/index.html",
                 HtmlPage::default().title("some title").to_string(),
             )
+            .await
             .unwrap();
 
-        fixture.write_file(".gitignore", "/out").unwrap();
+        fixture.write_file(".gitignore", "/out").await.unwrap();
 
         let build_command = Script::nu(format!("{LN_EXE} -s src out"))
             .into_executable()
@@ -864,13 +882,14 @@ mod for_macro {
     #[tokio::test]
     async fn serve_path_resolved_at_request_time() {
         let fixture = fixture().unwrap();
-        fixture.write_file(".gitignore", "/out").unwrap();
+        fixture.write_file(".gitignore", "/out").await.unwrap();
 
         fixture
             .write_file(
                 "a/index.html",
                 HtmlPage::default().title("first title").to_string(),
             )
+            .await
             .unwrap();
 
         let build_command = Script::nu(format!("{LN_EXE} -s a out"))
@@ -902,6 +921,7 @@ mod for_macro {
                 "b/index.html",
                 HtmlPage::default().title("second title").to_string(),
             )
+            .await
             .unwrap();
 
         subject.wait_stderr("/b").await.unwrap();
@@ -914,7 +934,7 @@ mod for_macro {
     #[tokio::test]
     async fn build_command_arg_is_invocation_with_arguments() {
         let fixture = fixture().unwrap();
-        fixture.write_file(".gitignore", "/out").unwrap();
+        fixture.write_file(".gitignore", "/out").await.unwrap();
 
         let build_command = Script::nu(indoc! {"
         def main (content: string) {

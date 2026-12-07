@@ -6,11 +6,12 @@ use std::sync::Arc;
 
 use anyhow::{Context as _, bail};
 use for_stdoutput_line::ForStdoutputLine as _;
-use fsio::file::write_file;
 use futures::FutureExt as _;
 use git2::Repository;
 use state_for_testing::TESTING_MODE;
 use tempfile::TempDir;
+use tokio::fs;
+use tokio::fs::create_dir_all;
 use tokio::process::Command;
 use tokio::sync::Mutex;
 use tracing::info;
@@ -47,13 +48,17 @@ impl Fixture {
         self.root.path()
     }
 
-    pub fn write_file(
+    pub async fn write_file(
         &self,
         path: impl AsRef<Path>,
         content: impl AsRef<[u8]>,
     ) -> anyhow::Result<()> {
-        let path = path.as_ref();
-        write_file(&self.root().join(path), content.as_ref()).context("write file")?;
+        let path = self.root().join(path);
+        create_dir_all(path.parent().context("path parent")?)
+            .await
+            .context("create dir all")?;
+
+        fs::write(&path, content).await.context("write file")?;
         info!("wrote file {path:?}");
         Ok(())
     }
