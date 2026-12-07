@@ -32,6 +32,8 @@ path = "../state-for-testing"
 workspace = true
 [dependencies.tempfile]
 workspace = true
+[dependencies.test-macro]
+path = "../test-macro"
 [dependencies.time]
 workspace = true
 [dependencies.tokio]

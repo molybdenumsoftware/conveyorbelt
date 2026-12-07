@@ -415,6 +415,7 @@ dependencies = [
  "static-web-server",
  "strip-ansi-escapes",
  "tempfile",
+ "test-macro",
  "test-util",
  "time",
  "tokio",
@@ -2056,6 +2057,15 @@ dependencies = [
  "once_cell",
  "rustix",
  "windows-sys",
+]
+
+[[package]]
+name = "test-macro"
+version = "1.0.0"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 1.0.109",
 ]
 
 [[package]]

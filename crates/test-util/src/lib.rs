@@ -2,6 +2,7 @@ mod dbus;
 mod fixture;
 mod html_page;
 mod script;
+mod timeout;
 mod weston;
 
 use anyhow::Context as _;
@@ -14,6 +15,7 @@ use crate::{dbus::DBusSession, weston::Weston};
 pub use fixture::Fixture;
 pub use html_page::HtmlPage;
 pub use script::{NOOP, Script};
+pub use timeout::timeout;
 
 const ENV_FILTER_VAR: &str = "LOG";
 
