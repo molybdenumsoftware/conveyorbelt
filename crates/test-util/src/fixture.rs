@@ -5,7 +5,7 @@ use std::process::Stdio;
 use std::sync::{Arc, Mutex};
 
 use anyhow::{Context as _, bail};
-use for_stdoutput_line::ForStdoutputLine as _;
+use for_stdoutput_line::ForStdoutputLineStd as _;
 use fsio::file::write_file;
 use git2::Repository;
 use state_for_testing::TESTING_MODE;

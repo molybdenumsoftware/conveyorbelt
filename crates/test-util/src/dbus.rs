@@ -2,7 +2,7 @@ use std::process::Stdio;
 
 use anyhow::Context as _;
 use droppy_child::DroppyChild;
-use for_stdoutput_line::ForStdoutputLine as _;
+use for_stdoutput_line::ForStdoutputLineStd as _;
 use tracing::info;
 
 #[derive(Debug)]
