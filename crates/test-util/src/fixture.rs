@@ -127,6 +127,7 @@ mod subject {
         io::{AsyncBufReadExt as _, BufReader},
         process::Child,
         sync::Mutex,
+        task::yield_now,
     };
     use tracing::{info, warn};
 
@@ -181,6 +182,7 @@ mod subject {
             info!("wait stderr line with: {pat}");
 
             loop {
+                yield_now().await;
                 let mut stderr_lock = self.stderr.lock().await;
 
                 let Some(line_feed_index) = stderr_lock
