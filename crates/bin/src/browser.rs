@@ -3,7 +3,7 @@ use std::time::Duration;
 use anyhow::{Context as _, anyhow};
 use chromiumoxide::{
     BrowserConfig, Page,
-    cdp::browser_protocol::target::{CloseTargetParams, GetTargetsParams},
+    cdp::browser_protocol::target::{CloseTargetParams, EventTargetDestroyed, GetTargetsParams},
 };
 use futures::StreamExt as _;
 use state_for_testing::TESTING_MODE;
@@ -67,6 +67,20 @@ impl Browser {
             if target.url != "chrome://newtab/" {
                 continue;
             }
+
+            let mut destroyed = browser
+                .event_listener::<EventTargetDestroyed>()
+                .await
+                .context("listen target destroyed")?;
+
+            tokio::spawn(async move {
+                if let Some(destroyed) = destroyed.next().await {
+                    debug!("{destroyed:?}");
+                }
+            });
+
+            debug!("destroying {target:?}");
+
             browser
                 .execute(CloseTargetParams {
                     target_id: target.target_id.clone(),
