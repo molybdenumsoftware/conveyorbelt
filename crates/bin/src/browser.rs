@@ -3,7 +3,9 @@ use std::time::Duration;
 use anyhow::{Context as _, anyhow};
 use chromiumoxide::{
     BrowserConfig, Page,
-    cdp::browser_protocol::target::{CloseTargetParams, EventTargetDestroyed, GetTargetsParams},
+    cdp::browser_protocol::target::{
+        CloseTargetParams, EventTargetCreated, EventTargetDestroyed, GetTargetsParams,
+    },
 };
 use futures::StreamExt as _;
 use state_for_testing::TESTING_MODE;
@@ -47,6 +49,11 @@ impl Browser {
             .await
             .context("launch")?;
 
+        let mut target_created = browser
+            .event_listener::<EventTargetCreated>()
+            .await
+            .context("listen target created")?;
+
         let pid = browser
             .get_mut_child()
             .context("get child")?
@@ -57,6 +64,10 @@ impl Browser {
         info!("launched {pid}");
 
         tokio::spawn(async move { while handler.next().await.is_some() {} });
+
+        if let Some(target_created) = target_created.next().await {
+            debug!("{target_created:?}")
+        }
 
         let targets = browser
             .execute(GetTargetsParams { filter: None })
