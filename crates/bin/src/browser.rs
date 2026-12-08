@@ -1,5 +1,3 @@
-use std::time::Duration;
-
 use anyhow::{Context as _, anyhow};
 use chromiumoxide::{
     BrowserConfig, Page,
@@ -8,7 +6,6 @@ use chromiumoxide::{
     },
 };
 use futures::StreamExt as _;
-use state_for_testing::TESTING_MODE;
 use tempfile::tempdir;
 use tracing::{debug, info};
 
@@ -28,15 +25,11 @@ impl Browser {
         let dir = tempdir().context("create data dir")?;
         debug!("data dir {:?}", dir.path());
 
-        let mut config = BrowserConfig::builder()
+        let config = BrowserConfig::builder()
             .with_head()
             .viewport(None)
             .user_data_dir(dir.path())
             .port(0);
-
-        if std::env::var(TESTING_MODE).is_ok() {
-            config = config.launch_timeout(Duration::from_mins(2)).no_sandbox();
-        }
 
         let config = config
             .build()
