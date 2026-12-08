@@ -33,5 +33,7 @@ jobs:
       - name: Set up Nix cache
         uses: nix-community/cache-nix-action@v7
         with:
-          primary-key: nix-${{ runner.os }}
+          primary-key: nix-${{ runner.os }}-${{ github.workflow }}-${{ github.run_number }}
+          restore-prefixes-first-match: |
+            nix-${{ runner.os }}
       - run: ${{ matrix.task.command }}
