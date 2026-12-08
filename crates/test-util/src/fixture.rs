@@ -182,7 +182,7 @@ mod subject {
             ))
         }
 
-        pub async fn wait_stderr(&mut self, pat: impl AsRef<str>) -> anyhow::Result<String> {
+        pub async fn wait_stderr(&mut self, pat: impl AsRef<str>) -> anyhow::Result<()> {
             let pat = pat.as_ref();
             info!("wait stderr line with: {pat}");
 
@@ -205,7 +205,7 @@ mod subject {
                 let line = strip_ansi_escapes::strip_str(&line);
 
                 if line.contains(pat) {
-                    return Ok(line);
+                    return Ok(());
                 }
             }
         }
