@@ -5,6 +5,8 @@ mod script;
 mod timeout;
 mod weston;
 
+use std::sync::LazyLock;
+
 use anyhow::Context as _;
 use tempfile::TempDir;
 use tracing::info;
@@ -19,8 +21,8 @@ pub use timeout::timeout;
 
 const ENV_FILTER_VAR: &str = "LOG";
 
-#[static_init::dynamic(drop)]
-pub static mut TEST_ENVIRONMENT: TestEnvironment = TestEnvironment::init().unwrap();
+pub static TEST_ENVIRONMENT: LazyLock<TestEnvironment> =
+    LazyLock::new(|| TestEnvironment::init().unwrap());
 
 #[derive(Debug)]
 pub struct TestEnvironment {

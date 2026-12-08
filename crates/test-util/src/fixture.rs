@@ -72,7 +72,7 @@ impl Fixture {
         command
             .current_dir(&self.root)
             .env_clear()
-            .env("WAYLAND_DISPLAY", TEST_ENVIRONMENT.read().weston().socket())
+            .env("WAYLAND_DISPLAY", TEST_ENVIRONMENT.weston().socket())
             .env(TESTING_MODE, "true")
             .env(ENV_FILTER_VAR, "warn,conveyorbelt=debug")
             .args(args)

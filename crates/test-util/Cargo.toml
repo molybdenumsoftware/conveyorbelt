@@ -18,7 +18,6 @@ indoc.workspace = true
 maud.workspace = true
 serde_json.workspace = true
 state-for-testing.path = "../state-for-testing"
-static_init.workspace = true
 strip-ansi-escapes.workspace = true
 tempfile.workspace = true
 time.workspace = true

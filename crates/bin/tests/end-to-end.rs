@@ -71,9 +71,8 @@ mod for_macro {
     async fn default_404_page() {
         let fixture = fixture().unwrap();
 
-        let build_command = NOOP.read();
         let mut subject = fixture
-            .spawn_subject(["missing", "--", &build_command])
+            .spawn_subject(["missing", "--", &NOOP])
             .await
             .unwrap();
         let browser = subject.connect_to_browser().await.unwrap();
@@ -94,9 +93,8 @@ mod for_macro {
     #[tokio::test]
     async fn browser_is_launched() {
         let fixture = fixture().unwrap();
-        let build_command = NOOP.read();
         let mut subject = fixture
-            .spawn_subject(["unused", "--", &build_command])
+            .spawn_subject(["unused", "--", &NOOP])
             .await
             .unwrap();
         subject.connect_to_browser().await.unwrap();
@@ -105,9 +103,8 @@ mod for_macro {
     #[tokio::test]
     async fn launched_browser_has_one_page() {
         let fixture = fixture().unwrap();
-        let build_command = NOOP.read();
         let mut subject = fixture
-            .spawn_subject(["unused", "--", &build_command])
+            .spawn_subject(["unused", "--", &NOOP])
             .await
             .unwrap();
         let browser = subject.connect_to_browser().await.unwrap();
@@ -131,9 +128,8 @@ mod for_macro {
     #[tokio::test]
     async fn launched_browser_has_head() {
         let fixture = fixture().unwrap();
-        let build_command = NOOP.read();
         let mut subject = fixture
-            .spawn_subject(["unused", "--", &build_command])
+            .spawn_subject(["unused", "--", &NOOP])
             .await
             .unwrap();
         let browser = subject.connect_to_browser().await.unwrap();
@@ -386,9 +382,8 @@ mod for_macro {
     #[tokio::test]
     async fn sigint() {
         let fixture = fixture().unwrap();
-        let build_command = NOOP.read();
         let mut subject = fixture
-            .spawn_subject(["unused", "--", &build_command])
+            .spawn_subject(["unused", "--", &NOOP])
             .await
             .unwrap();
         subject
@@ -404,9 +399,8 @@ mod for_macro {
     #[tokio::test]
     async fn sigterm() {
         let fixture = fixture().unwrap();
-        let build_command = NOOP.read();
         let mut subject = fixture
-            .spawn_subject(["unused", "--", &build_command])
+            .spawn_subject(["unused", "--", &NOOP])
             .await
             .unwrap();
         subject
@@ -423,9 +417,8 @@ mod for_macro {
     async fn cannot_find_browser_executable() {
         let mut fixture = fixture().unwrap();
         fixture.remove_browser();
-        let build_command = NOOP.read();
         let mut subject = fixture
-            .spawn_subject(["unused", "--", &build_command])
+            .spawn_subject(["unused", "--", &NOOP])
             .await
             .unwrap();
         subject.wait_stderr("Error: launch browser").await.unwrap();
@@ -589,9 +582,8 @@ mod for_macro {
     #[tokio::test]
     async fn browser_window_not_at_default_chromiumoxide_dimensions() {
         let fixture = fixture().unwrap();
-        let build_command = NOOP.read();
         let mut subject = fixture
-            .spawn_subject(["unused", "--", &build_command])
+            .spawn_subject(["unused", "--", &NOOP])
             .await
             .unwrap();
         let browser = subject.connect_to_browser().await.unwrap();
@@ -717,9 +709,8 @@ mod for_macro {
     #[tokio::test]
     async fn build_on_file_creation() {
         let fixture = fixture().unwrap();
-        let build_command = NOOP.read();
         let mut subject = fixture
-            .spawn_subject(["unused", "--", &build_command])
+            .spawn_subject(["unused", "--", &NOOP])
             .await
             .unwrap();
         subject.wait_build_success().await.unwrap();
@@ -730,9 +721,8 @@ mod for_macro {
     #[tokio::test]
     async fn build_on_file_change() {
         let fixture = fixture().unwrap();
-        let build_command = NOOP.read();
         let mut subject = fixture
-            .spawn_subject(["unused", "--", &build_command])
+            .spawn_subject(["unused", "--", &NOOP])
             .await
             .unwrap();
         subject.wait_build_success().await.unwrap();
@@ -745,9 +735,8 @@ mod for_macro {
     #[tokio::test]
     async fn build_on_file_removal() {
         let fixture = fixture().unwrap();
-        let build_command = NOOP.read();
         let mut subject = fixture
-            .spawn_subject(["unused", "--", &build_command])
+            .spawn_subject(["unused", "--", &NOOP])
             .await
             .unwrap();
         subject.wait_build_success().await.unwrap();
@@ -760,9 +749,8 @@ mod for_macro {
     #[tokio::test]
     async fn browser_reloads_following_build() {
         let fixture = fixture().unwrap();
-        let build_command = NOOP.read();
         let mut subject = fixture
-            .spawn_subject(["unused", "--", &build_command])
+            .spawn_subject(["unused", "--", &NOOP])
             .await
             .unwrap();
         subject.wait_browser_spawned().await.unwrap();
@@ -791,9 +779,8 @@ mod for_macro {
     #[tokio::test]
     async fn cdp_errors_are_reported() {
         let fixture = fixture().unwrap();
-        let build_command = NOOP.read();
         let mut subject = fixture
-            .spawn_subject(["unused", "--", &build_command])
+            .spawn_subject(["unused", "--", &NOOP])
             .await
             .unwrap();
         subject.wait_browser_spawned().await.unwrap();
