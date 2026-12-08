@@ -12,8 +12,6 @@ use tempfile::TempDir;
 use tracing::info;
 use tracing_subscriber::fmt::time::UtcTime;
 
-use crate::dbus::DBusSession;
-
 pub use fixture::Fixture;
 pub use html_page::HtmlPage;
 pub use script::{NOOP, Script};
@@ -28,7 +26,8 @@ pub static TEST_ENVIRONMENT: LazyLock<TestEnvironment> =
 pub struct TestEnvironment {
     #[cfg(target_os = "linux")]
     weston: weston::Weston,
-    _dbus: DBusSession,
+    #[cfg(target_os = "linux")]
+    _dbus: crate::dbus::DBusSession,
     _home: TempDir,
 }
 
@@ -49,7 +48,8 @@ impl TestEnvironment {
         let shared_environment = Self {
             #[cfg(target_os = "linux")]
             weston: weston::Weston::spawn(&home)?,
-            _dbus: DBusSession::spawn()?,
+            #[cfg(target_os = "linux")]
+            _dbus: crate::dbus::DBusSession::spawn()?,
             _home: home,
         };
 

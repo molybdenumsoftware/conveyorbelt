@@ -1,3 +1,5 @@
+#![cfg(target_os = "linux")]
+
 use std::process::Stdio;
 
 use anyhow::Context as _;
