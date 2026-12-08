@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  nix-flake-check:
+  checks:
     strategy:
       matrix:
         runner:
