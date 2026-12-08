@@ -392,8 +392,10 @@ mod for_macro {
             .await
             .unwrap();
         kill(Pid::from_raw(subject.id().unwrap()), SIGINT).unwrap();
-        subject.wait_stderr("received SIGINT").await.unwrap();
-        let status = subject.wait().await.unwrap();
+        let status = subject
+            .wait_stderr_and_exit("received SIGINT")
+            .await
+            .unwrap();
         assert_eq!(status.code(), Some(0));
     }
 
@@ -409,8 +411,10 @@ mod for_macro {
             .await
             .unwrap();
         kill(Pid::from_raw(subject.id().unwrap()), SIGTERM).unwrap();
-        subject.wait_stderr("received SIGTERM").await.unwrap();
-        let status = subject.wait().await.unwrap();
+        let status = subject
+            .wait_stderr_and_exit("received SIGTERM")
+            .await
+            .unwrap();
         assert_eq!(status.code(), Some(0));
     }
 
@@ -422,8 +426,10 @@ mod for_macro {
             .spawn_subject(["unused", "--", &NOOP])
             .await
             .unwrap();
-        subject.wait_stderr("Error: launch browser").await.unwrap();
-        let status = subject.wait().await.unwrap();
+        let status = subject
+            .wait_stderr_and_exit("Error: launch browser")
+            .await
+            .unwrap();
         assert_eq!(status.code(), Some(1));
     }
 
@@ -435,8 +441,10 @@ mod for_macro {
             .spawn_subject(["unused", "--", "unused"])
             .await
             .unwrap();
-        subject.wait_stderr("Error: find git repo").await.unwrap();
-        let status = subject.wait().await.unwrap();
+        let status = subject
+            .wait_stderr_and_exit("Error: find git repo")
+            .await
+            .unwrap();
         assert_eq!(status.code(), Some(1));
     }
 
@@ -447,8 +455,10 @@ mod for_macro {
             .spawn_subject(["unused", "--", "/dev/null/nope"])
             .await
             .unwrap();
-        subject.wait_stderr("Error: spawn build").await.unwrap();
-        let status = subject.wait().await.unwrap();
+        let status = subject
+            .wait_stderr_and_exit("Error: spawn build")
+            .await
+            .unwrap();
         assert_eq!(status.code(), Some(1));
     }
 
@@ -463,8 +473,10 @@ mod for_macro {
         subject.wait_build_success().await.unwrap();
         fs::set_permissions(&build_command, Permissions::from_mode(0o644)).unwrap();
         fixture.write_file("trigger", "").await.unwrap();
-        subject.wait_stderr("Error: build spawn").await.unwrap();
-        let status = subject.wait().await.unwrap();
+        let status = subject
+            .wait_stderr_and_exit("Error: build spawn")
+            .await
+            .unwrap();
         assert_eq!(status.code(), Some(1));
     }
 
@@ -524,8 +536,10 @@ mod for_macro {
             .spawn_subject(["unused", "--", &build_command])
             .await
             .unwrap();
-        subject.wait_stderr("Error: spawn build").await.unwrap();
-        let status = subject.wait().await.unwrap();
+        let status = subject
+            .wait_stderr_and_exit("Error: spawn build")
+            .await
+            .unwrap();
         assert_eq!(status.code(), Some(1));
     }
 

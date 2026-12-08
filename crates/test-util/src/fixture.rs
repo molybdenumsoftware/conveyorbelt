@@ -122,11 +122,14 @@ impl Fixture {
 }
 
 mod subject {
-    use std::{net::Ipv4Addr, sync::Arc};
+    use std::{net::Ipv4Addr, process::ExitStatus, sync::Arc};
 
-    use anyhow::Context as _;
+    use anyhow::{Context as _, Ok};
     use chromiumoxide::Browser;
-    use futures::StreamExt as _;
+    use futures::{
+        FutureExt, StreamExt as _,
+        future::{BoxFuture, Either, select},
+    };
     use state_for_testing::StateForTesting;
     use tokio::{
         io::{AsyncBufReadExt as _, BufReader},
@@ -134,12 +137,10 @@ mod subject {
         sync::Mutex,
         task::yield_now,
     };
-    use tracing::{info, warn};
+    use tracing::{error, info, warn};
 
-    #[derive(Debug, derive_more::Deref, derive_more::DerefMut)]
+    #[derive(Debug)]
     pub struct Subject {
-        #[deref]
-        #[deref_mut]
         process: Child,
         state_for_testing: Option<StateForTesting>,
         stderr: Arc<Mutex<String>>,
@@ -182,32 +183,76 @@ mod subject {
             ))
         }
 
-        pub async fn wait_stderr(&mut self, pat: impl AsRef<str>) -> anyhow::Result<()> {
-            let pat = pat.as_ref();
-            info!("wait stderr line with: {pat}");
+        pub async fn wait_stderr_and_exit(
+            &mut self,
+            pat: impl Into<String>,
+        ) -> anyhow::Result<ExitStatus> {
+            match self.wait_stderr_or_exit(pat).await? {
+                Either::Left((_match, status)) => status.await,
+                Either::Right((status, _)) => status,
+            }
+        }
 
-            loop {
-                yield_now().await;
-                let mut stderr_lock = self.stderr.lock().await;
-
-                let Some(line_feed_index) = stderr_lock
-                    .char_indices()
-                    .find_map(|(i, c)| if c == '\n' { Some(i) } else { None })
-                else {
-                    continue;
-                };
-
-                let line = stderr_lock
-                    .drain(0..=line_feed_index)
-                    .take(line_feed_index)
-                    .collect::<String>();
-
-                let line = strip_ansi_escapes::strip_str(&line);
-
-                if line.contains(pat) {
-                    return Ok(());
+        pub async fn wait_stderr(&mut self, pat: impl Into<String>) -> anyhow::Result<()> {
+            match self.wait_stderr_or_exit(pat).await? {
+                Either::Left((_match, _)) => Ok(()),
+                Either::Right((exit_status, _)) => {
+                    let exit_status = exit_status?;
+                    let msg = format!("while waiting stderr process {exit_status}");
+                    error!("{msg}");
+                    Err(anyhow::anyhow!("{msg}"))
                 }
             }
+        }
+
+        async fn wait_stderr_or_exit<'a>(
+            &'a mut self,
+            pat: impl Into<String>,
+        ) -> anyhow::Result<
+            Either<
+                ((), BoxFuture<'a, anyhow::Result<ExitStatus>>),
+                (anyhow::Result<ExitStatus>, BoxFuture<'a, ()>),
+            >,
+        > {
+            let pat = pat.into();
+            info!("wait stderr line with: {pat}");
+            let stderr = self.stderr.clone();
+
+            let match_ = async move {
+                loop {
+                    yield_now().await;
+                    let mut stderr_lock = stderr.lock().await;
+
+                    let Some(line_feed_index) = stderr_lock
+                        .char_indices()
+                        .find_map(|(i, c)| if c == '\n' { Some(i) } else { None })
+                    else {
+                        continue;
+                    };
+
+                    let line = stderr_lock
+                        .drain(0..=line_feed_index)
+                        .take(line_feed_index)
+                        .collect::<String>();
+
+                    let line = strip_ansi_escapes::strip_str(&line);
+
+                    if line.contains(&pat) {
+                        break;
+                    }
+                }
+            };
+
+            let exit_status = async move {
+                let status = self
+                    .process
+                    .wait()
+                    .await
+                    .context("while waiting for stderr")?;
+                Ok(status)
+            };
+
+            Ok(select(match_.boxed(), exit_status.boxed()).await)
         }
 
         pub async fn wait_build_success(&mut self) -> anyhow::Result<()> {
@@ -262,6 +307,10 @@ mod subject {
 
         pub fn id(&self) -> anyhow::Result<i32> {
             Ok(self.process.id().context("get id")? as i32)
+        }
+
+        pub async fn wait(&mut self) -> anyhow::Result<ExitStatus> {
+            self.process.wait().await.context("wait process")
         }
 
         pub(crate) fn new(process: Child, stderr: Arc<Mutex<String>>) -> Self {
