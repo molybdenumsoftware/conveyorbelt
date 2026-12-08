@@ -11,7 +11,7 @@ pub async fn timeout(test: impl Future<Output = ()>) {
         Either::Left((_test, _sleep)) => info!("pass"),
         Either::Right((_sleep, _test)) => {
             let msg = format!("timed out after {duration:?}");
-            error!(msg);
+            error!("{msg}");
             panic!("{msg}");
         }
     };
