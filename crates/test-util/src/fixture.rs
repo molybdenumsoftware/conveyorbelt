@@ -283,12 +283,11 @@ mod subject {
 
             let mut stdout_lines = BufReader::new(stdout).lines();
 
-            let line = loop {
-                yield_now().await;
-                if let Some(line) = stdout_lines.next_line().await.context("read line")? {
-                    break line;
-                }
-            };
+            let line = stdout_lines
+                .next_line()
+                .await
+                .context("read line")?
+                .context("end of stdout")?;
 
             let state_for_testing = serde_json::from_str(&line)
                 .with_context(|| format!("parse state for testing {line:?}"))?;
