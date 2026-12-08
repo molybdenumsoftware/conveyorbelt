@@ -18,7 +18,7 @@ jobs:
     name: ${{ matrix.runner }}
     runs-on: ${{ matrix.runner }}
     concurrency:
-      group: ${{ runner.os }}-${{ github.workflow }}
+      group: ${{ matrix.runner }}-${{ github.workflow }}
       queue: max
     steps:
       - uses: actions/checkout@v7
