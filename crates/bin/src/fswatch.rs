@@ -1,5 +1,5 @@
 use anyhow::Context;
-use notify::{INotifyWatcher, RecursiveMode::Recursive, Watcher as _};
+use notify::{RecommendedWatcher, RecursiveMode::Recursive, Watcher as _};
 use tokio::sync::mpsc;
 use tracing::{debug, info, trace, warn};
 
@@ -7,7 +7,7 @@ use crate::git::GitRepo;
 
 #[derive(Debug)]
 pub(crate) struct FsWatch {
-    _watcher: INotifyWatcher,
+    _watcher: RecommendedWatcher,
     git_repo: GitRepo,
     receiver: mpsc::UnboundedReceiver<notify::Result<notify::Event>>,
 }
