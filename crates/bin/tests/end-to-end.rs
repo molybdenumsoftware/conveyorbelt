@@ -391,7 +391,7 @@ mod for_macro {
             .wait_stderr("handling SIGINT & SIGTERM")
             .await
             .unwrap();
-        kill(Pid::from_raw(subject.id().unwrap() as i32), SIGINT).unwrap();
+        kill(Pid::from_raw(subject.id().unwrap()), SIGINT).unwrap();
         subject.wait_stderr("received SIGINT").await.unwrap();
         let status = subject.wait().await.unwrap();
         assert_eq!(status.code(), Some(0));
@@ -408,7 +408,7 @@ mod for_macro {
             .wait_stderr("handling SIGINT & SIGTERM")
             .await
             .unwrap();
-        kill(Pid::from_raw(subject.id().unwrap() as i32), SIGTERM).unwrap();
+        kill(Pid::from_raw(subject.id().unwrap()), SIGTERM).unwrap();
         subject.wait_stderr("received SIGTERM").await.unwrap();
         let status = subject.wait().await.unwrap();
         assert_eq!(status.code(), Some(0));
@@ -772,7 +772,7 @@ mod for_macro {
             .await
             .unwrap();
         subject.wait_build_success().await.unwrap();
-        kill(Pid::from_raw(subject.id().unwrap() as i32), SIGTERM).unwrap();
+        kill(Pid::from_raw(subject.id().unwrap()), SIGTERM).unwrap();
         subject.wait().await.unwrap();
         assert!(std::fs::exists(fixture.root().join("out")).unwrap())
     }

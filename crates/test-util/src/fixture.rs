@@ -260,6 +260,10 @@ mod subject {
             Ok(())
         }
 
+        pub fn id(&self) -> anyhow::Result<i32> {
+            Ok(self.process.id().context("get id")? as i32)
+        }
+
         pub(crate) fn new(process: Child, stderr: Arc<Mutex<String>>) -> Self {
             Self {
                 process,
