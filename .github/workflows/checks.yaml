@@ -17,6 +17,9 @@ jobs:
 
     name: ${{ matrix.runner }}
     runs-on: ${{ matrix.runner }}
+    concurrency:
+      group: ${{ runner.os }}-${{ github.workflow }}
+      queue: max
     steps:
       - uses: actions/checkout@v7
       - name: Install Nix
