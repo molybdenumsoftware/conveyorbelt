@@ -125,7 +125,7 @@ impl Fixture {
 mod subject {
     use std::{net::Ipv4Addr, process::ExitStatus, sync::Arc};
 
-    use anyhow::{Context as _, Ok};
+    use anyhow::{Context as _, Ok, bail};
     use chromiumoxide::Browser;
     use futures::{
         FutureExt, StreamExt as _,
@@ -282,12 +282,20 @@ mod subject {
                 .context("obtain subject stdout")?;
 
             let mut stdout_lines = BufReader::new(stdout).lines();
+            let line = stdout_lines.next_line();
+            let exit = self.process.wait();
 
-            let line = stdout_lines
-                .next_line()
-                .await
-                .context("read line")?
-                .context("end of stdout")?;
+            let line = match select(Box::pin(line), Box::pin(exit)).await {
+                Either::Left((line, _)) => line,
+                Either::Right((exit, _)) => {
+                    let status = exit.context("while reading StateForTesting")?;
+                    let msg = format!("while reading StateForTesting process {status}");
+                    error!("{msg}");
+                    bail!("{msg}");
+                }
+            };
+
+            let line = line.context("read line")?.context("end of stdout")?;
 
             let state_for_testing = serde_json::from_str(&line)
                 .with_context(|| format!("parse state for testing {line:?}"))?;
