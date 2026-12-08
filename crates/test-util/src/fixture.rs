@@ -278,8 +278,8 @@ mod subject {
             let stdout = self
                 .process
                 .stdout
-                .as_mut()
-                .context("obtain subject stdout mutable reference")?;
+                .take()
+                .context("obtain subject stdout")?;
 
             let mut stdout_lines = BufReader::new(stdout).lines();
 
