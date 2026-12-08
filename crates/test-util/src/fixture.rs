@@ -238,6 +238,7 @@ mod subject {
             let mut stdout_lines = BufReader::new(stdout).lines();
 
             let line = loop {
+                yield_now().await;
                 if let Some(line) = stdout_lines.next_line().await.context("read line")? {
                     break line;
                 }
