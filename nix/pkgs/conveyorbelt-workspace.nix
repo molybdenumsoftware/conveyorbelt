@@ -16,14 +16,17 @@ callPackage conveyorbeltCargoNix {
           };
 
           test-util = attrs: let
-            env = {
-              NU_EXE = lib.getExe pkgs.nushell;
-              _BASH_EXE = lib.getExe pkgs.bash;
-              WESTON_EXE = lib.getExe pkgs.westonLite;
-              DBUS_DAEMON_EXE = lib.getExe' pkgs.dbus "dbus-daemon";
-              DBUS_SESSION_CONFIG_FILE = "${pkgs.dbus}/share/dbus-1/session.conf";
-              CHROMIUM_EXE = lib.getExe pkgs.brave;
-            };
+            env =
+              {
+                NU_EXE = lib.getExe pkgs.nushell;
+                _BASH_EXE = lib.getExe pkgs.bash;
+                DBUS_DAEMON_EXE = lib.getExe' pkgs.dbus "dbus-daemon";
+                DBUS_SESSION_CONFIG_FILE = "${pkgs.dbus}/share/dbus-1/session.conf";
+                CHROMIUM_EXE = lib.getExe pkgs.brave;
+              }
+              // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+                WESTON_EXE = lib.getExe pkgs.westonLite;
+              };
           in {
             inherit env;
             passthru = {inherit env;};

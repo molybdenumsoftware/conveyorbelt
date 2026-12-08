@@ -17,7 +17,6 @@ use tokio::sync::Mutex;
 use tracing::info;
 
 use crate::ENV_FILTER_VAR;
-use crate::TEST_ENVIRONMENT;
 use crate::fixture::subject::Subject;
 
 pub struct Fixture {
@@ -72,11 +71,13 @@ impl Fixture {
         command
             .current_dir(&self.root)
             .env_clear()
-            .env("WAYLAND_DISPLAY", TEST_ENVIRONMENT.weston().socket())
             .env(TESTING_MODE, "true")
             .env(ENV_FILTER_VAR, "warn,conveyorbelt=debug")
             .args(args)
             .kill_on_drop(true);
+
+        #[cfg(target_os = "linux")]
+        command.env("WAYLAND_DISPLAY", crate::TEST_ENVIRONMENT.weston().socket());
 
         if let Some(browser) = self.browser {
             command.env("CHROME", browser);
