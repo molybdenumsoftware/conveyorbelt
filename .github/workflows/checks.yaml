@@ -25,13 +25,17 @@ jobs:
           nix_conf: |
             keep-env-derivations = true
             keep-outputs = true
-      - name: Set up Nix cache
-        uses: nix-community/cache-nix-action@v7
+      - name: Restore Nix cache
+        id: nix-cache-restore
+        uses: nix-community/cache-nix-action/restore@v7
         with:
-          primary-key: nix-${{ runner.os }}-${{ github.workflow }}-${{ github.run_number }}
-          restore-prefixes-first-match: |
-            nix-${{ runner.os }}
+          primary-key: &primary_key nix-${{ runner.os }}-${{ github.workflow }}
       - run: nix flake check --accept-flake-config --print-build-logs
+      - name: Save Nix cache
+        if: always() && steps.nix-cache-restore.outputs.hit-primary-key != 'true'
+        uses: nix-community/cache-nix-action/save@v7
+        with:
+          primary-key: *primary_key
       - uses: Swatinem/rust-cache@v2
         with:
           cmd-format: nix develop --command {0}
