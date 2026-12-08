@@ -14,13 +14,8 @@ jobs:
         runner:
           # - macos-latest
           - ubuntu-latest
-        task:
-          - name: flake check
-            command: nix flake check --accept-flake-config --print-build-logs
-          - name: dev shell cargo test
-            command: nix develop --command cargo test
 
-    name: ${{ matrix.runner }} ${{ matrix.task.name }}
+    name: ${{ matrix.runner }}
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v7
@@ -36,4 +31,5 @@ jobs:
           primary-key: nix-${{ runner.os }}-${{ github.workflow }}-${{ github.run_number }}
           restore-prefixes-first-match: |
             nix-${{ runner.os }}
-      - run: ${{ matrix.task.command }}
+      - run: nix flake check --accept-flake-config --print-build-logs
+      - run: nix develop --command cargo test
