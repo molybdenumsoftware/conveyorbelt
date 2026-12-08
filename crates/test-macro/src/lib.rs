@@ -34,7 +34,7 @@ pub fn apply(
         let wrapper = quote! {
             #[tokio::test]
             async fn #orig_ident() {
-                test_util::timeout((#suffixed_ident)()).await;
+                test_util::test(#suffixed_ident).await;
             }
         };
 

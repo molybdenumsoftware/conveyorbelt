@@ -58,3 +58,10 @@ impl TestEnvironment {
         &self.weston
     }
 }
+
+pub async fn test(test: impl AsyncFn()) {
+    // initialize tracing-subscriber
+    let _ = &*TEST_ENVIRONMENT;
+
+    timeout::timeout(test()).await;
+}
