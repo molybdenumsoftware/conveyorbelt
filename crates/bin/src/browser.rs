@@ -1,5 +1,3 @@
-use std::time::Duration;
-
 use anyhow::{Context as _, anyhow};
 use chromiumoxide::{
     BrowserConfig, Page,
