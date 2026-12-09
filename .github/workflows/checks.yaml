@@ -14,8 +14,15 @@ jobs:
         runner:
           # - macos-latest
           - ubuntu-latest
+        task:
+          - name: flake check
+            cargo: false
+            run: nix flake check --accept-flake-config --print-build-logs
+          - name: cargo test
+            cargo: true
+            run: nix develop --command cargo test
 
-    name: ${{ matrix.runner }}
+    name: ${{ matrix.runner }} ${{ matrix.task.name }}
     runs-on: ${{ matrix.runner }}
     concurrency:
       group: ${{ matrix.runner }}-${{ github.workflow }}
@@ -33,13 +40,13 @@ jobs:
         uses: nix-community/cache-nix-action/restore@v7
         with:
           primary-key: &primary_key nix-${{ runner.os }}-${{ github.workflow }}
-      - run: nix flake check --accept-flake-config --print-build-logs
+      - if: ${{ matrix.task.cargo }}
+        uses: Swatinem/rust-cache@v2
+        with:
+          cmd-format: nix develop --command {0}
+      - run: ${{ matrix.task.run }}
       - name: Save Nix cache
         if: always() && steps.nix-cache-restore.outputs.hit-primary-key != 'true'
         uses: nix-community/cache-nix-action/save@v7
         with:
           primary-key: *primary_key
-      - uses: Swatinem/rust-cache@v2
-        with:
-          cmd-format: nix develop --command {0}
-      - run: nix develop --command cargo test
