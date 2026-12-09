@@ -72,7 +72,10 @@ impl Fixture {
             .current_dir(&self.root)
             .env_clear()
             .env(TESTING_MODE, "true")
-            .env(ENV_FILTER_VAR, "warn,conveyorbelt=debug")
+            .env(
+                ENV_FILTER_VAR,
+                "warn,chromiumoxide=debug,conveyorbelt=debug",
+            )
             .args(args)
             .kill_on_drop(true);
 
