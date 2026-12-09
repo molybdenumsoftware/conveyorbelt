@@ -46,7 +46,7 @@ jobs:
           cmd-format: nix develop --command {0}
       - run: ${{ matrix.task.run }}
       - name: Save Nix cache
-        if: always() && steps.nix-cache-restore.outputs.hit-primary-key != 'true'
+        if: always()
         uses: nix-community/cache-nix-action/save@v7
         with:
           primary-key: *primary_key
