@@ -2,7 +2,6 @@ use std::env;
 use std::ffi::OsStr;
 use std::path::Path;
 use std::process::Stdio;
-use std::sync::Arc;
 
 use anyhow::{Context as _, bail};
 use for_stdoutput_line::ForStdoutputLine as _;
@@ -13,7 +12,7 @@ use tempfile::TempDir;
 use tokio::fs;
 use tokio::fs::create_dir_all;
 use tokio::process::Command;
-use tokio::sync::Mutex;
+use tokio::sync::mpsc;
 use tracing::info;
 
 use crate::ENV_FILTER_VAR;
@@ -102,22 +101,19 @@ impl Fixture {
         let mut process = command.spawn().context("spawn subject")?;
         let id = process.id().context("get pid")?;
         info!("subject spawned {id}");
-        let stderr = Arc::new(Mutex::new(String::new()));
-        let stderr_clone = Arc::clone(&stderr);
+        let (stderr_tx, stderr_rx) = mpsc::channel(tokio::sync::Semaphore::MAX_PERMITS);
 
         process.for_stderr_line(move |line| {
             let line = line.to_owned();
-            let stderr_clone = stderr_clone.clone();
+            let stderr_tx = stderr_tx.clone();
             async move {
                 info!("subject stderr: {line}");
-                let mut lock = stderr_clone.lock().await;
-                lock.push_str(&line);
-                lock.push('\n');
+                stderr_tx.send(line).await.expect("never closes");
             }
             .boxed()
         });
 
-        Ok(Subject::new(process, stderr))
+        Ok(Subject::new(process, stderr_rx))
     }
 
     pub fn remove_browser(&mut self) {
@@ -126,7 +122,7 @@ impl Fixture {
 }
 
 mod subject {
-    use std::{net::Ipv4Addr, process::ExitStatus, sync::Arc};
+    use std::{net::Ipv4Addr, process::ExitStatus};
 
     use anyhow::{Context as _, Ok, bail};
     use chromiumoxide::Browser;
@@ -138,7 +134,7 @@ mod subject {
     use tokio::{
         io::{AsyncBufReadExt as _, BufReader},
         process::Child,
-        sync::Mutex,
+        sync::mpsc,
         task::yield_now,
     };
     use tracing::{error, info, warn};
@@ -147,7 +143,7 @@ mod subject {
     pub struct Subject {
         process: Child,
         state_for_testing: Option<StateForTesting>,
-        stderr: Arc<Mutex<String>>,
+        stderr_rx: mpsc::Receiver<String>,
     }
 
     impl Subject {
@@ -220,25 +216,12 @@ mod subject {
         > {
             let pat = pat.into();
             info!("wait stderr line with: {pat}");
-            let stderr = self.stderr.clone();
+            let stderr_rx = &mut self.stderr_rx;
 
             let match_ = async move {
                 loop {
                     yield_now().await;
-                    let mut stderr_lock = stderr.lock().await;
-
-                    let Some(line_feed_index) = stderr_lock
-                        .char_indices()
-                        .find_map(|(i, c)| if c == '\n' { Some(i) } else { None })
-                    else {
-                        continue;
-                    };
-
-                    let line = stderr_lock
-                        .drain(0..=line_feed_index)
-                        .take(line_feed_index)
-                        .collect::<String>();
-
+                    let line = stderr_rx.recv().await.expect("never closes");
                     let line = strip_ansi_escapes::strip_str(&line);
 
                     if line.contains(&pat) {
@@ -247,7 +230,7 @@ mod subject {
                 }
             };
 
-            let exit_status = async move {
+            let exit_status = async {
                 let status = self
                     .process
                     .wait()
@@ -324,11 +307,11 @@ mod subject {
             self.process.wait().await.context("wait process")
         }
 
-        pub(crate) fn new(process: Child, stderr: Arc<Mutex<String>>) -> Self {
+        pub(crate) fn new(process: Child, stderr_rx: mpsc::Receiver<String>) -> Self {
             Self {
                 process,
                 state_for_testing: None,
-                stderr,
+                stderr_rx,
             }
         }
     }
