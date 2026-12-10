@@ -13,7 +13,7 @@ jobs:
       fail-fast: false
       matrix:
         runner:
-          # - macos-latest
+          - macos-latest
           - ubuntu-latest
         task:
           - name: flake check
