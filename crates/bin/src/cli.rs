@@ -12,17 +12,18 @@ use crate::serve_path::ServePath;
         env!("_CARGO_PKG_DESCRIPTION"),"
 
         - statically serves (Static Web Server¹) 🫴🏼
-        - launches browser 🌐
+        - launches chromium-based browser (²) 🌐
         - watches (git) source 🔍
         - invokes your arbitrary build command ⚡
-        - reloads page (via Chrome DevTools Protocol²) 🔃
-        - logs (configurable³) 📜
+        - reloads page (via Chrome DevTools Protocol³) 🔃
+        - logs (configurable⁴) 📜
 
         ---
 
         1. https://static-web-server.net/
-        2. https://chromedevtools.github.io/devtools-protocol/
-        3. See Rust item `tracing_subscriber::EnvFilter`
+        2. https://docs.rs/chromiumoxide/", env!("CHROMIUMOXIDE_VERSION"), "/chromiumoxide/detection/fn.default_executable.html
+        3. https://chromedevtools.github.io/devtools-protocol/
+        4. See Rust item `tracing_subscriber::EnvFilter`
     "}
 )]
 pub(crate) struct Args {

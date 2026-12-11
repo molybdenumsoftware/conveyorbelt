@@ -40,6 +40,13 @@ callPackage conveyorbeltCargoNix {
               _CARGO_PKG_DESCRIPTION = meta.description;
               LN_EXE = lib.getExe' pkgs.coreutils "ln";
               UNLINK_EXE = lib.getExe' pkgs.coreutils "unlink";
+              CHROMIUMOXIDE_VERSION =
+                ../../Cargo.lock
+                |> lib.readFile
+                |> lib.fromTOML
+                |> lib.getAttr "package"
+                |> lib.findSingle (p: p.name == "chromiumoxide") (throw "not found") (throw "found multiple")
+                |> lib.getAttr "version";
             };
           in {
             dontStrip = true;
