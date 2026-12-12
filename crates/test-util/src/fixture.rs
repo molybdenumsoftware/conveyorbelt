@@ -130,6 +130,10 @@ mod subject {
         FutureExt, StreamExt as _,
         future::{BoxFuture, Either, select},
     };
+    use nix::{
+        sys::signal::{Signal, kill},
+        unistd::Pid,
+    };
     use state_for_testing::StateForTesting;
     use tokio::{
         io::{AsyncBufReadExt as _, BufReader},
@@ -170,6 +174,13 @@ mod subject {
             });
 
             Ok(browser)
+        }
+
+        pub fn kill(&self, signal: Signal) -> anyhow::Result<()> {
+            let pid = self.id().context("get pid")?;
+            let pid = Pid::from_raw(pid);
+            kill(pid, signal).with_context(|| format!("{signal} {pid}"))?;
+            Ok(())
         }
 
         pub async fn url(&mut self, path: &'static str) -> anyhow::Result<String> {

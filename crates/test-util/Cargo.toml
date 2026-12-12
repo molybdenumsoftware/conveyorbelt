@@ -16,6 +16,7 @@ futures.workspace = true
 git2.workspace = true
 indoc.workspace = true
 maud.workspace = true
+nix.workspace = true
 serde_json.workspace = true
 state-for-testing.path = "../state-for-testing"
 strip-ansi-escapes.workspace = true

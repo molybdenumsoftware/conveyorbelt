@@ -1,3 +1,5 @@
+use nix::sys::signal::kill;
+
 #[test_macro::apply]
 mod for_macro {
     use std::{
@@ -15,10 +17,7 @@ mod for_macro {
     use futures::StreamExt as _;
     use indoc::{formatdoc, indoc};
     use nix::{
-        sys::signal::{
-            Signal::{SIGINT, SIGTERM},
-            kill,
-        },
+        sys::signal::Signal::{SIGINT, SIGTERM},
         unistd::Pid,
     };
     use test_util::{Fixture, HtmlPage, NOOP, Script};
@@ -391,7 +390,7 @@ mod for_macro {
             .wait_stderr("handling SIGINT & SIGTERM")
             .await
             .unwrap();
-        kill(Pid::from_raw(subject.id().unwrap()), SIGINT).unwrap();
+        subject.kill(SIGINT).unwrap();
         let status = subject
             .wait_stderr_and_exit("received SIGINT")
             .await
@@ -410,7 +409,7 @@ mod for_macro {
             .wait_stderr("handling SIGINT & SIGTERM")
             .await
             .unwrap();
-        kill(Pid::from_raw(subject.id().unwrap()), SIGTERM).unwrap();
+        subject.kill(SIGTERM).unwrap();
         let status = subject
             .wait_stderr_and_exit("received SIGTERM")
             .await
@@ -786,7 +785,7 @@ mod for_macro {
             .await
             .unwrap();
         subject.wait_build_success().await.unwrap();
-        kill(Pid::from_raw(subject.id().unwrap()), SIGTERM).unwrap();
+        subject.kill(SIGTERM).unwrap();
         subject.wait().await.unwrap();
         assert!(std::fs::exists(fixture.root().join("out")).unwrap())
     }

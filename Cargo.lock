@@ -2032,6 +2032,7 @@ dependencies = [
  "git2",
  "indoc",
  "maud",
+ "nix",
  "serde_json",
  "state-for-testing",
  "strip-ansi-escapes",
