@@ -20,6 +20,7 @@ use tracing::{debug, info};
 pub(crate) struct Browser {
     websocket_address: String,
     page: Page,
+    log_tx: tokio::net::unix::pipe::Sender,
     _inner: chromiumoxide::Browser,
 }
 
@@ -33,14 +34,12 @@ impl Browser {
         debug!("data dir {:?}", dir.path());
 
         let (log_tx, log_rx) = tokio::net::unix::pipe::pipe().context("create pipe")?;
-
+        let log_tx_fd = log_tx.as_raw_fd();
         let mut config = BrowserConfig::builder()
             .with_head()
-            .arg("--enable-logging")
-            .arg((
-                "--log-file",
-                format!("/dev/fd/{}", log_tx.as_raw_fd()).as_str(),
-            ))
+            .arg("enable-logging")
+            .arg(("v", "1"))
+            .arg(("log-file", format!("/dev/fd/{log_tx_fd}").as_str()))
             .viewport(None)
             .user_data_dir(dir.path())
             .port(0);
@@ -129,6 +128,7 @@ impl Browser {
         Ok(Browser {
             _inner: browser,
             websocket_address,
+            log_tx,
             page,
         })
     }
