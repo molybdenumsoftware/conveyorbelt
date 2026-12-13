@@ -3,7 +3,6 @@ mod build;
 mod cli;
 mod fswatch;
 mod git;
-mod serve_path;
 mod server;
 mod signal;
 mod trace;

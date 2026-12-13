@@ -1,10 +1,8 @@
-use std::ffi::OsString;
+use std::{ffi::OsString, path::PathBuf};
 
 use clap::Parser as _;
 use indoc::concatdoc;
 use tracing::debug;
-
-use crate::serve_path::ServePath;
 
 #[derive(Debug, Clone, clap::Parser)]
 #[clap(
@@ -33,7 +31,7 @@ pub(crate) struct Args {
     ///
     /// Resolved at request time, so it may be re-created.
     /// May be a symlink.
-    pub(crate) serve_path: ServePath,
+    pub(crate) serve_path: PathBuf,
     /// Build command to invoke on change
     ///
     /// On success, page reloads.
