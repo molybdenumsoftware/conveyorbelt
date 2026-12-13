@@ -130,10 +130,7 @@ mod subject {
         FutureExt, StreamExt as _,
         future::{BoxFuture, Either, select},
     };
-    use nix::{
-        sys::signal::{Signal, kill},
-        unistd::Pid,
-    };
+    use rustix::process::{Pid, Signal, kill_process};
     use state_for_testing::StateForTesting;
     use tokio::{
         io::{AsyncBufReadExt as _, BufReader},
@@ -178,8 +175,8 @@ mod subject {
 
         pub fn kill(&self, signal: Signal) -> anyhow::Result<()> {
             let pid = self.id().context("get pid")?;
-            let pid = Pid::from_raw(pid);
-            kill(pid, signal).with_context(|| format!("{signal} {pid}"))?;
+            let pid = Pid::from_raw(pid).context("pid from raw")?;
+            kill_process(pid, signal).with_context(|| format!("{signal:?} {pid}"))?;
             Ok(())
         }
 

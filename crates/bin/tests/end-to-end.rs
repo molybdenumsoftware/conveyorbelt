@@ -1,5 +1,3 @@
-use nix::sys::signal::kill;
-
 #[test_macro::apply]
 mod for_macro {
     use std::{
@@ -16,10 +14,7 @@ mod for_macro {
     };
     use futures::StreamExt as _;
     use indoc::{formatdoc, indoc};
-    use nix::{
-        sys::signal::Signal::{SIGINT, SIGTERM},
-        unistd::Pid,
-    };
+    use rustix::process::{Pid, Signal, kill_process};
     use test_util::{Fixture, HtmlPage, NOOP, Script};
     use tracing::info;
 
@@ -394,7 +389,7 @@ mod for_macro {
             .wait_stderr("handling SIGINT & SIGTERM")
             .await
             .unwrap();
-        subject.kill(SIGINT).unwrap();
+        subject.kill(Signal::INT).unwrap();
         let status = subject
             .wait_stderr_and_exit("received SIGINT")
             .await
@@ -413,7 +408,7 @@ mod for_macro {
             .wait_stderr("handling SIGINT & SIGTERM")
             .await
             .unwrap();
-        subject.kill(SIGTERM).unwrap();
+        subject.kill(Signal::TERM).unwrap();
         let status = subject
             .wait_stderr_and_exit("received SIGTERM")
             .await
@@ -789,7 +784,7 @@ mod for_macro {
             .await
             .unwrap();
         subject.wait_build_success().await.unwrap();
-        subject.kill(SIGTERM).unwrap();
+        subject.kill(Signal::TERM).unwrap();
         subject.wait().await.unwrap();
         assert!(std::fs::exists(fixture.root().join("out")).unwrap())
     }
@@ -813,7 +808,7 @@ mod for_macro {
             .unwrap()
             .id;
 
-        kill(Pid::from_raw(browser_pid as i32), SIGTERM).unwrap();
+        kill_process(Pid::from_raw(browser_pid as i32).unwrap(), Signal::TERM).unwrap();
         subject.wait_stderr("WS Connection error:").await.unwrap();
     }
 

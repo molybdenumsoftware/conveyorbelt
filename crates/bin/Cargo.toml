@@ -18,7 +18,7 @@ workspace = true
 workspace = true
 [dependencies.indoc]
 workspace = true
-[dependencies.nix]
+[dependencies.rustix]
 workspace = true
 [dependencies.notify]
 workspace = true

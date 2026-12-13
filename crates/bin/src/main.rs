@@ -19,7 +19,7 @@ use futures::{
         select,
     },
 };
-use nix::unistd::Pid;
+use rustix::process::Pid;
 use state_for_testing::{StateForTesting, TESTING_MODE};
 use tokio::task::JoinHandle;
 use tracing::{debug, warn};

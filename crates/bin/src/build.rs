@@ -6,10 +6,7 @@ use std::{
 use anyhow::{Context, Ok};
 use for_stdoutput_line::ForStdoutputLine as _;
 use futures::FutureExt;
-use nix::{
-    sys::signal::{Signal::SIGTERM, kill},
-    unistd::Pid,
-};
+use rustix::process::{Pid, Signal, kill_process};
 use tokio::{
     process::{Child, Command},
     task,
@@ -33,7 +30,7 @@ impl Build {
             .stderr(Stdio::piped())
             .args(args);
         let mut child = command.spawn().context("spawn command")?;
-        let id = Pid::from_raw(child.id().context("get id")? as i32);
+        let id = Pid::from_raw(child.id().context("get id")? as i32).context("pid from raw")?;
 
         let stdout_join_handle = child.for_stdout_line(move |line| {
             info!("stdout: {line}");
@@ -45,7 +42,7 @@ impl Build {
             async {}.boxed()
         });
 
-        info!("spawned {id}");
+        info!("spawned {id:?}");
 
         Ok(Self {
             child,
@@ -93,7 +90,7 @@ impl Build {
 
     pub(crate) fn terminate(pid: Pid) {
         info!("SIGTERM {pid}");
-        if let Err(e) = kill(pid, SIGTERM) {
+        if let Err(e) = kill_process(pid, Signal::TERM) {
             info!("{e}");
         }
     }

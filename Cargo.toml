@@ -34,9 +34,9 @@ version = "*"
 [workspace.dependencies.maud]
 default-features = false
 version = "*"
-[workspace.dependencies.nix]
+[workspace.dependencies.rustix]
 default-features = false
-features = ["signal"]
+features = ["process"]
 version = "*"
 [workspace.dependencies.notify]
 default-features = false
