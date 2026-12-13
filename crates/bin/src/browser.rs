@@ -58,13 +58,16 @@ impl Browser {
         let page = browser.new_page(url).await.context("create page")?;
         debug!("page created {page:?}");
 
+        let mut count = 0;
         for some_page in browser.pages().await.context("get pages")? {
             if some_page.target_id() == page.target_id() {
                 continue;
             }
             debug!("closing {some_page:?}");
             some_page.close().await.context("close newtab page")?;
+            count += 1;
         }
+        debug!("{count} other pages were closed");
 
         Ok(Browser {
             _inner: browser,
