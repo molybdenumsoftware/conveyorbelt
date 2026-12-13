@@ -229,7 +229,10 @@ mod subject {
             let match_ = async move {
                 loop {
                     yield_now().await;
-                    let line = stderr_rx.recv().await.expect("never closes");
+                    let Some(line) = stderr_rx.recv().await else {
+                        continue;
+                    };
+
                     let line = strip_ansi_escapes::strip_str(&line);
 
                     if line.contains(&pat) {
