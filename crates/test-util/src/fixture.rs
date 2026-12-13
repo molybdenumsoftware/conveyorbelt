@@ -236,6 +236,7 @@ mod subject {
                     let line = strip_ansi_escapes::strip_str(&line);
 
                     if line.contains(&pat) {
+                        info!("stderr match for: {pat}");
                         break;
                     }
                 }
