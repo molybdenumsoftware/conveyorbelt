@@ -103,10 +103,7 @@ mod for_macro {
             .unwrap();
         let browser = subject.connect_to_browser().await.unwrap();
 
-        subject
-            .wait_stderr(" other pages were closed")
-            .await
-            .unwrap();
+        subject.wait_stderr("browser: page closed: ").await.unwrap();
 
         let target_infos = browser
             .execute(GetTargetsParams { filter: None })

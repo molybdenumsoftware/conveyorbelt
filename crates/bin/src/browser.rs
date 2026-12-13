@@ -1,5 +1,5 @@
 use anyhow::{Context as _, anyhow};
-use chromiumoxide::{BrowserConfig, Page};
+use chromiumoxide::{BrowserConfig, Page, cdp::browser_protocol::target::EventTargetDestroyed};
 use futures::StreamExt as _;
 use state_for_testing::TESTING_MODE;
 use tempfile::tempdir;
@@ -58,16 +58,24 @@ impl Browser {
         let page = browser.new_page(url).await.context("create page")?;
         debug!("page created {page:?}");
 
-        let mut count = 0;
+        let mut target_destroyed_events = browser
+            .event_listener::<EventTargetDestroyed>()
+            .await
+            .unwrap();
+
+        tokio::spawn(async move {
+            while let Some(event) = target_destroyed_events.next().await {
+                debug!("page closed: {:?}", event.target_id);
+            }
+        });
+
         for some_page in browser.pages().await.context("get pages")? {
             if some_page.target_id() == page.target_id() {
                 continue;
             }
             debug!("closing {some_page:?}");
             some_page.close().await.context("close newtab page")?;
-            count += 1;
         }
-        debug!("{count} other pages were closed");
 
         Ok(Browser {
             _inner: browser,
