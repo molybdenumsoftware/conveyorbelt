@@ -112,9 +112,7 @@ impl Server {
             }
         };
 
-        let join = tokio::spawn(async move {
-            server_loop.await;
-        });
+        let join = tokio::spawn(server_loop);
 
         info!("listening {address}");
 
