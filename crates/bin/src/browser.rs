@@ -1,10 +1,5 @@
 use anyhow::{Context as _, anyhow};
-use chromiumoxide::{
-    BrowserConfig, Page,
-    cdp::browser_protocol::target::{
-        CloseTargetParams, EventTargetCreated, EventTargetDestroyed, GetTargetsParams,
-    },
-};
+use chromiumoxide::{BrowserConfig, Page};
 use futures::StreamExt as _;
 use state_for_testing::TESTING_MODE;
 use tempfile::tempdir;
@@ -47,11 +42,6 @@ impl Browser {
             .await
             .context("launch")?;
 
-        let mut target_created = browser
-            .event_listener::<EventTargetCreated>()
-            .await
-            .context("listen target created")?;
-
         let pid = browser
             .get_mut_child()
             .context("get child")?
@@ -63,44 +53,18 @@ impl Browser {
 
         tokio::spawn(async move { while handler.next().await.is_some() {} });
 
-        if let Some(target_created) = target_created.next().await {
-            debug!("{target_created:?}")
-        }
-
-        let targets = browser
-            .execute(GetTargetsParams { filter: None })
-            .await
-            .context("get targets")?;
-
-        for target in &targets.target_infos {
-            if target.url != "chrome://newtab/" {
-                continue;
-            }
-
-            let mut destroyed = browser
-                .event_listener::<EventTargetDestroyed>()
-                .await
-                .context("listen target destroyed")?;
-
-            tokio::spawn(async move {
-                if let Some(destroyed) = destroyed.next().await {
-                    debug!("{destroyed:?}");
-                }
-            });
-
-            debug!("destroying {target:?}");
-
-            browser
-                .execute(CloseTargetParams {
-                    target_id: target.target_id.clone(),
-                })
-                .await
-                .context("close newtab page")?;
-        }
-
         let websocket_address = browser.websocket_address().clone();
         info!("navigate {url}");
         let page = browser.new_page(url).await.context("create page")?;
+        debug!("page created {page:?}");
+
+        for some_page in browser.pages().await.context("get pages")? {
+            if some_page.target_id() == page.target_id() {
+                continue;
+            }
+            debug!("closing {some_page:?}");
+            some_page.close().await.context("close newtab page")?;
+        }
 
         Ok(Browser {
             _inner: browser,
