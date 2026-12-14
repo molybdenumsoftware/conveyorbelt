@@ -32,7 +32,7 @@ async fn main() -> anyhow::Result<()> {
     let Args {
         serve_path,
         build_command,
-    } = crate::cli::parse();
+    } = Args::obtain();
 
     let mut argv = build_command.into_iter();
     let build_command = argv.next().expect("guaranteed via arg parsing");

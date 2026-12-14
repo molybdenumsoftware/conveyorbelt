@@ -39,8 +39,10 @@ pub(crate) struct Args {
     pub(crate) build_command: Vec<OsString>,
 }
 
-pub(crate) fn parse() -> Args {
-    let args = Args::parse();
-    debug!("arguments parsed: {args:?}");
-    args
+impl Args {
+    pub(crate) fn obtain() -> Self {
+        let args = Self::parse();
+        debug!("arguments parsed: {args:?}");
+        args
+    }
 }
