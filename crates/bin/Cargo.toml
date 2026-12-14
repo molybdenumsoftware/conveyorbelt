@@ -1,93 +1,37 @@
 [package]
 name = "conveyorbelt"
+version.workspace = true
+edition.workspace = true
 description = "Static server & watch➜exec➜reloader for web dev; stack-agnostic; hand coded 🦀"
+license.workspace = true
 
-[package.version]
-workspace = true
+[dependencies]
+anyhow.workspace = true
+chromiumoxide.workspace = true
+clap.workspace = true
+derive_more.workspace = true
+for-stdoutput-line.path = "../for-stdoutput-line"
+futures.workspace = true
+git2.workspace = true
+http.workspace = true
+hyper-util.workspace = true
+indoc.workspace = true
+notify.workspace = true
+rustix.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+state-for-testing.path = "../state-for-testing"
+static-web-server.workspace = true
+tempfile.workspace = true
+test-macro.path = "../test-macro"
+time.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
 
-[package.edition]
-workspace = true
-
-[package.license]
-workspace = true
-
-[dependencies.anyhow]
-workspace = true
-
-[dependencies.chromiumoxide]
-workspace = true
-
-[dependencies.clap]
-workspace = true
-
-[dependencies.derive_more]
-workspace = true
-
-[dependencies.for-stdoutput-line]
-path = "../for-stdoutput-line"
-
-[dependencies.futures]
-workspace = true
-
-[dependencies.git2]
-workspace = true
-
-[dependencies.http]
-workspace = true
-
-[dependencies.hyper-util]
-workspace = true
-
-[dependencies.indoc]
-workspace = true
-
-[dependencies.notify]
-workspace = true
-
-[dependencies.rustix]
-workspace = true
-
-[dependencies.serde]
-workspace = true
-
-[dependencies.serde_json]
-workspace = true
-
-[dependencies.state-for-testing]
-path = "../state-for-testing"
-
-[dependencies.static-web-server]
-workspace = true
-
-[dependencies.tempfile]
-workspace = true
-
-[dependencies.test-macro]
-path = "../test-macro"
-
-[dependencies.time]
-workspace = true
-
-[dependencies.tokio]
-workspace = true
-
-[dependencies.tracing]
-workspace = true
-
-[dependencies.tracing-subscriber]
-workspace = true
-
-[dev-dependencies.droppy-child]
-path = "../droppy-child"
-
-[dev-dependencies.indoc]
-workspace = true
-
-[dev-dependencies.maud]
-workspace = true
-
-[dev-dependencies.strip-ansi-escapes]
-workspace = true
-
-[dev-dependencies.test-util]
-path = "../test-util"
+[dev-dependencies]
+droppy-child.path = "../droppy-child"
+indoc.workspace = true
+maud.workspace = true
+strip-ansi-escapes.workspace = true
+test-util.path = "../test-util"
