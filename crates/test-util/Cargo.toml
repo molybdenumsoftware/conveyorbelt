@@ -1,14 +1,8 @@
 [package]
 name = "test-util"
-
-[package.version]
-workspace = true
-
-[package.edition]
-workspace = true
-
-[package.license]
-workspace = true
+version.workspace = true
+edition.workspace = true
+license.workspace = true
 
 [dependencies]
 anyhow.workspace = true
