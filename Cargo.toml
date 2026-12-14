@@ -7,108 +7,28 @@ version = "1.0.0"
 edition = "2024"
 license = "MIT"
 
-[workspace.dependencies.anyhow]
-version = "*"
-default-features = false
-features = ["backtrace", "std"]
-
-[workspace.dependencies.chromiumoxide]
-version = "*"
-default-features = false
-
-[workspace.dependencies.clap]
-version = "*"
-default-features = false
-features = ["derive"]
-
-[workspace.dependencies.derive_more]
-version = "*"
-default-features = false
-features = ["as_ref", "debug", "deref", "deref_mut", "display", "from_str"]
-
-[workspace.dependencies.futures]
-version = "*"
-default-features = false
-
-[workspace.dependencies.git2]
-version = "*"
-default-features = false
-
-[workspace.dependencies.http]
-version = "*"
-default-features = false
-
-[workspace.dependencies.hyper-util]
-version = "*"
-default-features = false
-
-[workspace.dependencies.indoc]
-version = "*"
-default-features = false
-
-[workspace.dependencies.maud]
-version = "*"
-default-features = false
-
-[workspace.dependencies.notify]
-version = "*"
-default-features = false
-features = ["macos_fsevent", "tokio"]
-
-[workspace.dependencies.proc-macro2]
-version = "*"
-default-features = false
-
-[workspace.dependencies.quote]
-version = "*"
-default-features = false
-features = ["proc-macro"]
-
-[workspace.dependencies.rustix]
-version = "*"
-default-features = false
-features = ["process"]
-
-[workspace.dependencies.serde]
-version = "*"
-default-features = false
-
-[workspace.dependencies.serde_json]
-version = "*"
-default-features = false
-
-[workspace.dependencies.static-web-server]
-version = "3.0.0-beta.5"
-default-features = false
-
-[workspace.dependencies.strip-ansi-escapes]
-version = "*"
-default-features = false
-
-[workspace.dependencies.syn]
-version = "*"
-default-features = false
-features = ["full", "parsing", "printing", "proc-macro"]
-
-[workspace.dependencies.tempfile]
-version = "*"
-default-features = false
-
-[workspace.dependencies.time]
-version = "*"
-default-features = false
-features = ["formatting", "macros"]
-
-[workspace.dependencies.tokio]
-version = "*"
-default-features = false
-features = ["io-util", "macros", "process"]
-
-[workspace.dependencies.tracing]
-version = "*"
-default-features = false
-
-[workspace.dependencies.tracing-subscriber]
-version = "*"
-default-features = false
-features = ["env-filter", "local-time"]
+[workspace.dependencies]
+anyhow = { version = "*", default-features = false, features = ["backtrace", "std"] }
+chromiumoxide = { version = "*", default-features = false }
+clap = { version = "*", default-features = false, features = ["derive"] }
+derive_more = { version = "*", default-features = false, features = ["as_ref", "debug", "deref", "deref_mut", "display", "from_str"] }
+futures = { version = "*", default-features = false }
+git2 = { version = "*", default-features = false }
+http = { version = "*", default-features = false }
+hyper-util = { version = "*", default-features = false }
+indoc = { version = "*", default-features = false }
+maud = { version = "*", default-features = false }
+notify = { version = "*", default-features = false, features = ["macos_fsevent", "tokio"] }
+proc-macro2 = { version = "*", default-features = false }
+quote = { version = "*", default-features = false, features = ["proc-macro"] }
+rustix = { version = "*", default-features = false, features = ["process"] }
+serde = { version = "*", default-features = false }
+serde_json = { version = "*", default-features = false }
+static-web-server = { version = "3.0.0-beta.5", default-features = false }
+strip-ansi-escapes = { version = "*", default-features = false }
+syn = { version = "*", default-features = false, features = ["full", "parsing", "printing", "proc-macro"] }
+tempfile = { version = "*", default-features = false }
+time = { version = "*", default-features = false, features = ["formatting", "macros"] }
+tokio = { version = "*", default-features = false, features = ["io-util", "macros", "process"] }
+tracing = { version = "*", default-features = false }
+tracing-subscriber = { version = "*", default-features = false, features = ["env-filter", "local-time"] }
