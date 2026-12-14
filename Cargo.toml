@@ -1,89 +1,114 @@
 [workspace]
-members = ["crates/*"]
 resolver = "3"
-[workspace.dependencies.anyhow]
-default-features = false
-features = ["backtrace", "std"]
-version = "*"
-[workspace.dependencies.chromiumoxide]
-default-features = false
-version = "*"
-[workspace.dependencies.clap]
-default-features = false
-features = ["derive"]
-version = "*"
-[workspace.dependencies.derive_more]
-default-features = false
-features = ["as_ref", "debug", "deref", "deref_mut", "display", "from_str"]
-version = "*"
-[workspace.dependencies.futures]
-default-features = false
-version = "*"
-[workspace.dependencies.git2]
-default-features = false
-version = "*"
-[workspace.dependencies.http]
-default-features = false
-version = "*"
-[workspace.dependencies.hyper-util]
-default-features = false
-version = "*"
-[workspace.dependencies.indoc]
-default-features = false
-version = "*"
-[workspace.dependencies.maud]
-default-features = false
-version = "*"
-[workspace.dependencies.rustix]
-default-features = false
-features = ["process"]
-version = "*"
-[workspace.dependencies.notify]
-default-features = false
-features = ["macos_fsevent", "tokio"]
-version = "*"
-[workspace.dependencies.proc-macro2]
-default-features = false
-version = "*"
-[workspace.dependencies.serde]
-default-features = false
-version = "*"
-[workspace.dependencies.serde_json]
-default-features = false
-version = "*"
-[workspace.dependencies.static-web-server]
-default-features = false
-version = "3.0.0-beta.5"
-[workspace.dependencies.strip-ansi-escapes]
-default-features = false
-version = "*"
-[workspace.dependencies.syn]
-default-features = false
-features = ["full", "parsing", "printing", "proc-macro"]
-version = "*"
-[workspace.dependencies.tempfile]
-default-features = false
-version = "*"
-[workspace.dependencies.time]
-default-features = false
-features = ["formatting", "macros"]
-version = "*"
-[workspace.dependencies.tokio]
-default-features = false
-features = ["io-util", "macros", "process"]
-version = "*"
-[workspace.dependencies.tracing]
-default-features = false
-version = "*"
-[workspace.dependencies.tracing-subscriber]
-default-features = false
-features = ["env-filter", "local-time"]
-version = "*"
-[workspace.dependencies.quote]
-default-features = false
-features = ["proc-macro"]
-version = "*"
+members = ["crates/*"]
+
 [workspace.package]
+version = "1.0.0"
 edition = "2024"
 license = "MIT"
-version = "1.0.0"
+
+[workspace.dependencies.anyhow]
+version = "*"
+default-features = false
+features = ["backtrace", "std"]
+
+[workspace.dependencies.chromiumoxide]
+version = "*"
+default-features = false
+
+[workspace.dependencies.clap]
+version = "*"
+default-features = false
+features = ["derive"]
+
+[workspace.dependencies.derive_more]
+version = "*"
+default-features = false
+features = ["as_ref", "debug", "deref", "deref_mut", "display", "from_str"]
+
+[workspace.dependencies.futures]
+version = "*"
+default-features = false
+
+[workspace.dependencies.git2]
+version = "*"
+default-features = false
+
+[workspace.dependencies.http]
+version = "*"
+default-features = false
+
+[workspace.dependencies.hyper-util]
+version = "*"
+default-features = false
+
+[workspace.dependencies.indoc]
+version = "*"
+default-features = false
+
+[workspace.dependencies.maud]
+version = "*"
+default-features = false
+
+[workspace.dependencies.notify]
+version = "*"
+default-features = false
+features = ["macos_fsevent", "tokio"]
+
+[workspace.dependencies.proc-macro2]
+version = "*"
+default-features = false
+
+[workspace.dependencies.quote]
+version = "*"
+default-features = false
+features = ["proc-macro"]
+
+[workspace.dependencies.rustix]
+version = "*"
+default-features = false
+features = ["process"]
+
+[workspace.dependencies.serde]
+version = "*"
+default-features = false
+
+[workspace.dependencies.serde_json]
+version = "*"
+default-features = false
+
+[workspace.dependencies.static-web-server]
+version = "3.0.0-beta.5"
+default-features = false
+
+[workspace.dependencies.strip-ansi-escapes]
+version = "*"
+default-features = false
+
+[workspace.dependencies.syn]
+version = "*"
+default-features = false
+features = ["full", "parsing", "printing", "proc-macro"]
+
+[workspace.dependencies.tempfile]
+version = "*"
+default-features = false
+
+[workspace.dependencies.time]
+version = "*"
+default-features = false
+features = ["formatting", "macros"]
+
+[workspace.dependencies.tokio]
+version = "*"
+default-features = false
+features = ["io-util", "macros", "process"]
+
+[workspace.dependencies.tracing]
+version = "*"
+default-features = false
+
+[workspace.dependencies.tracing-subscriber]
+version = "*"
+default-features = false
+features = ["env-filter", "local-time"]

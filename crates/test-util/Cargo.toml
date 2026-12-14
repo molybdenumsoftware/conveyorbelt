@@ -1,11 +1,15 @@
 [package]
 name = "test-util"
-[package.edition]
-workspace = true
-[package.license]
-workspace = true
+
 [package.version]
 workspace = true
+
+[package.edition]
+workspace = true
+
+[package.license]
+workspace = true
+
 [dependencies]
 anyhow.workspace = true
 chromiumoxide.workspace = true
