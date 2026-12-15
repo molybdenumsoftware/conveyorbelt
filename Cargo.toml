@@ -11,6 +11,7 @@ license = "MIT"
 anyhow = { version = "*", default-features = false, features = ["backtrace", "std"] }
 chromiumoxide = { version = "*", default-features = false }
 clap = { version = "*", default-features = false, features = ["derive"] }
+clap-help = { version = "*", default-features = false }
 derive_more = { version = "*", default-features = false, features = ["as_ref", "debug", "deref", "deref_mut", "display", "from_str"] }
 futures = { version = "*", default-features = false }
 git2 = { version = "*", default-features = false }

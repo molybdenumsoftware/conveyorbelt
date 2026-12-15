@@ -9,6 +9,7 @@ license.workspace = true
 anyhow.workspace = true
 chromiumoxide.workspace = true
 clap.workspace = true
+clap-help.workspace = true
 derive_more.workspace = true
 for-stdoutput-line.path = "../for-stdoutput-line"
 futures.workspace = true

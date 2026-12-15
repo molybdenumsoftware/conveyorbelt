@@ -3,41 +3,41 @@
 # conveyorbelt
 
 ```ansi
-Static server & watch➜exec➜reloader for web dev; stack-agnostic; hand coded 🦀
+                  [1m[4mconveyorbelt[0m[1m[4m [0m[1m[4m[0m
 
-- statically serves (Static Web Server¹) 🫴🏼
-- launches chromium-based browser (²) 🌐
-- watches (git) source 🔍
-- invokes your arbitrary build command ⚡
-- reloads page (via Chrome DevTools Protocol³) 🔃
-- logs (configurable⁴) 📜
+Static server & watch➜exec➜reloader for web dev; 
+stack-agnostic; hand coded 🦀
 
----
+[38;5;240m•[39m statically serves (Static Web Server¹) 🫴🏼
+[38;5;240m•[39m launches chromium-based browser (²) 🌐
+[38;5;240m•[39m watches (git) source 🔍
+[38;5;240m•[39m invokes your arbitrary build command ⚡
+[38;5;240m•[39m reloads page (via Chrome DevTools Protocol³) 🔃
+[38;5;240m•[39m logs (configurable⁴) 📜
 
-1. https://static-web-server.net/
-2. https://docs.rs/chromiumoxide/0.9.1/chromiumoxide/detection/fn.default_executable.html
-3. https://chromedevtools.github.io/devtools-protocol/
-4. See Rust item `tracing_subscriber::EnvFilter`
+[38;5;238m――――――――――――――――――――――――――――――――――――――――――――――――――[39m
 
+1[38;5;244m.[39m https://static-web-server.net/
+2[38;5;244m.[39m https://docs.rs/chromiumoxide/0.9.1/chromiumoxi
+   de/detection/fn.default_executable.html
+3[38;5;244m.[39m https://chromedevtools.github.io/devtools-proto
+   col/
+4[38;5;244m.[39m See Rust item [48;5;235m[38;5;249mtracing_subscriber::EnvFilter[49m[39m
 
-Usage: conveyorbelt <SERVE_PATH> -- <BUILD_COMMAND>...
+[1mUsage:[0m[1m [0m [48;5;235m[38;5;249mconveyorbelt[49m[39m[48;5;235m[38;5;249m [options][49m[39m
+[48;5;235m[38;5;249m SERVE_PATH -- BUILD_COMMAND[49m[39m
 
-Arguments:
-  <SERVE_PATH>
-          Path to serve
-          
-          Presumably, this is where your build command writes to.
-          
-          Resolved at request time, so it may be re-created. May be a symlink.
+[38;5;240m•[39m [48;5;235m[38;5;249mSERVE_PATH[49m[39m : Path to serve
+[38;5;240m•[39m [48;5;235m[38;5;249mBUILD_COMMAND[49m[39m : Build command to invoke on 
+  change
 
-  <BUILD_COMMAND>...
-          Build command to invoke on change
-          
-          On success, page reloads.
-
-Options:
-  -h, --help
-          Print help (see a summary with '-h')
+[1mOptions:[0m
+[38;5;239m┌[39m[38;5;239m─────[39m[38;5;239m┬[39m[38;5;239m──────[39m[38;5;239m┬[39m[38;5;239m─────[39m[38;5;239m┬[39m[38;5;239m─────────────────────────────[39m[38;5;239m┐[39m
+[38;5;239m│[39mshort[38;5;239m│[39m long [38;5;239m│[39mvalue[38;5;239m│[39mdescription                  [38;5;239m│[39m
+[38;5;239m├[39m[38;5;239m─────[39m[38;5;239m┼[39m[38;5;239m──────[39m[38;5;239m┼[39m[38;5;239m─────[39m[38;5;239m┼[39m[38;5;239m─────────────────────────────[39m[38;5;239m┤[39m
+[38;5;239m│[39m -h  [38;5;239m│[39m--help[38;5;239m│[39m     [38;5;239m│[39mPrint help (see more with    [38;5;239m│[39m
+[38;5;239m│[39m     [38;5;239m│[39m      [38;5;239m│[39m     [38;5;239m│[39m'--help')                    [38;5;239m│[39m
+[38;5;239m└[39m[38;5;239m─────[39m[38;5;239m┴[39m[38;5;239m──────[39m[38;5;239m┴[39m[38;5;239m─────[39m[38;5;239m┴[39m[38;5;239m─────────────────────────────[39m[38;5;239m┘[39m
 ```
 
 ## Prior art
