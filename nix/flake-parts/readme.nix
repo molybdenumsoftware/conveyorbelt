@@ -5,7 +5,7 @@
 
       # ${pkgs.conveyorbelt.crateName}
 
-      ```
+      ```ansi
       @cli_help@
       ```
 

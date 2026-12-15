@@ -2,7 +2,7 @@
 
 # conveyorbelt
 
-```
+```ansi
 Static server & watch➜exec➜reloader for web dev; stack-agnostic; hand coded 🦀
 
 - statically serves (Static Web Server¹) 🫴🏼
