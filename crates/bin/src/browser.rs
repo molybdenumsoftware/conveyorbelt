@@ -1,8 +1,15 @@
+use std::os::fd::AsRawFd;
+
 use anyhow::{Context as _, anyhow};
 use chromiumoxide::{BrowserConfig, Page, cdp::browser_protocol::target::EventTargetDestroyed};
 use futures::StreamExt as _;
+use rustix::io::{FdFlags, fcntl_getfd, fcntl_setfd};
 use state_for_testing::TESTING_MODE;
 use tempfile::tempdir;
+use tokio::{
+    io::{AsyncBufReadExt, BufReader},
+    task::yield_now,
+};
 use tracing::{debug, info};
 
 #[derive(Debug)]
@@ -21,11 +28,29 @@ impl Browser {
         let dir = tempdir().context("create data dir")?;
         debug!("data dir {:?}", dir.path());
 
+        let (log_tx, log_rx) = tokio::net::unix::pipe::pipe().context("create pipe")?;
+        let mut log_tx_flags = fcntl_getfd(&log_tx).context("get fd flags")?;
+        log_tx_flags.remove(FdFlags::CLOEXEC);
+        fcntl_setfd(&log_tx, log_tx_flags).context("set fd flags")?;
+        let log_tx_fd = log_tx.as_raw_fd();
+
         let mut config = BrowserConfig::builder()
             .with_head()
+            .arg("enable-logging")
+            // TODO: parse and map browser log levels to that of tracing
+            .arg(("log-level", "1")) // 1 means WARN
+            .arg(("log-file", format!("/dev/fd/{log_tx_fd}").as_str()))
             .viewport(None)
             .user_data_dir(dir.path())
             .port(0);
+
+        let mut log_rx = BufReader::new(log_rx).lines();
+        tokio::spawn(async move {
+            while let Ok(Some(line)) = log_rx.next_line().await {
+                debug!("{line}");
+                yield_now().await;
+            }
+        });
 
         if std::env::var(TESTING_MODE).is_ok() {
             config = config.no_sandbox();

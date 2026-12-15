@@ -95,6 +95,16 @@ mod for_macro {
     }
 
     #[tokio::test]
+    async fn browser_logs() {
+        let fixture = fixture().unwrap();
+        let mut subject = fixture
+            .spawn_subject(["unused", "--", &NOOP])
+            .await
+            .unwrap();
+        subject.wait_stderr(":WARNING:").await.unwrap();
+    }
+
+    #[tokio::test]
     async fn launched_browser_has_one_page() {
         let fixture = fixture().unwrap();
         let mut subject = fixture
