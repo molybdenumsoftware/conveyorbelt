@@ -95,6 +95,34 @@ mod for_macro {
     }
 
     #[tokio::test]
+    async fn when_browser_terminates() {
+        let fixture = fixture().unwrap();
+        let mut subject = fixture
+            .spawn_subject(["unused", "--", &NOOP])
+            .await
+            .unwrap();
+
+        subject.wait_browser_spawned().await.unwrap();
+        let browser = subject.connect_to_browser().await.unwrap();
+
+        let browser_pid = browser
+            .execute(GetProcessInfoParams {})
+            .await
+            .unwrap()
+            .process_info
+            .first()
+            .unwrap()
+            .id;
+
+        subject.wait_stderr("reloaded page").await.unwrap();
+        kill_process(Pid::from_raw(browser_pid as i32).unwrap(), Signal::INT).unwrap();
+        fixture.write_file("trigger", "").await.unwrap();
+        subject.wait_stderr("Error: reload page").await.unwrap();
+        let exit_status = subject.wait().await.unwrap();
+        assert_eq!(exit_status.code(), Some(1));
+    }
+
+    #[tokio::test]
     async fn browser_logs() {
         let fixture = fixture().unwrap();
         let mut subject = fixture
