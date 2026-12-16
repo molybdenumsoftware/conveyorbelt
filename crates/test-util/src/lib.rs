@@ -27,7 +27,7 @@ pub struct TestEnvironment {
     #[cfg(target_os = "linux")]
     weston: weston::Weston,
     #[cfg(target_os = "linux")]
-    _dbus: crate::dbus::DBusSession,
+    dbus: crate::dbus::DBusSession,
     _home: TempDir,
 }
 
@@ -49,7 +49,7 @@ impl TestEnvironment {
             #[cfg(target_os = "linux")]
             weston: weston::Weston::spawn(&home)?,
             #[cfg(target_os = "linux")]
-            _dbus: crate::dbus::DBusSession::spawn()?,
+            dbus: crate::dbus::DBusSession::spawn()?,
             _home: home,
         };
 

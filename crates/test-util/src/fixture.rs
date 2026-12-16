@@ -15,8 +15,8 @@ use tokio::process::Command;
 use tokio::sync::mpsc;
 use tracing::info;
 
-use crate::ENV_FILTER_VAR;
 use crate::fixture::subject::Subject;
+use crate::{ENV_FILTER_VAR, TEST_ENVIRONMENT};
 
 pub struct Fixture {
     root: TempDir,
@@ -76,6 +76,14 @@ impl Fixture {
                 "warn,chromiumoxide=debug,conveyorbelt=debug",
             )
             .env("FONTCONFIG_FILE", env!("_FONTCONFIG_FILE"))
+            .env(
+                "DBUS_SESSION_BUS_ADDRESS",
+                TEST_ENVIRONMENT.dbus.socket_address(),
+            )
+            .env(
+                "DBUS_SYSTEM_BUS_ADDRESS",
+                TEST_ENVIRONMENT.dbus.socket_address(),
+            )
             .args(args)
             .kill_on_drop(true);
 

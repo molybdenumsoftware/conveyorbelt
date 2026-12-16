@@ -5,13 +5,27 @@ use std::process::Stdio;
 use anyhow::Context as _;
 use droppy_child::DroppyChild;
 use for_stdoutput_line::ForStdoutputLineStd as _;
+use tempfile::TempDir;
 use tracing::info;
 
 #[derive(Debug)]
-pub(crate) struct DBusSession(#[allow(dead_code)] DroppyChild);
+pub(crate) struct DBusSession {
+    #[allow(dead_code)]
+    process: DroppyChild,
+    _socket_dir: TempDir,
+    socket_address: String,
+}
 
 impl DBusSession {
+    pub(crate) fn socket_address(&self) -> &str {
+        &self.socket_address
+    }
+
     pub(crate) fn spawn() -> anyhow::Result<DBusSession> {
+        let socket_dir = TempDir::new().context("temp dir")?;
+        let socket_path = socket_dir.path().join("socket");
+        let socket_path = socket_path.as_path().to_str().context("path to str")?;
+        let socket_address = format!("unix:path={socket_path}");
         let mut command = std::process::Command::new(env!("DBUS_DAEMON_EXE"));
 
         command
@@ -22,6 +36,8 @@ impl DBusSession {
                 "--config-file",
                 env!("DBUS_SESSION_CONFIG_FILE"),
             ])
+            .arg("--address")
+            .arg(&socket_address)
             .stdout(Stdio::piped())
             .stderr(Stdio::piped());
 
@@ -37,6 +53,10 @@ impl DBusSession {
             info!("dbus-daemon stdout: {line}");
         });
 
-        Ok(Self(DroppyChild::new(process)))
+        Ok(Self {
+            process: DroppyChild::new(process),
+            _socket_dir: socket_dir,
+            socket_address,
+        })
     }
 }
