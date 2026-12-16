@@ -45,6 +45,8 @@ impl Args {
             - reloads page (via Chrome DevTools Protocol³) 🔃
             - logs (configurable⁴) 📜
 
+            Browsers other than the one automatically launched can be used, but only that one will automatically reload the page.
+
             ---
 
             1. https://static-web-server.net/

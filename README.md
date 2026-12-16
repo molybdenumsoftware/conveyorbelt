@@ -15,6 +15,10 @@ stack-agnostic; hand coded 🦀
 [38;5;240m•[39m reloads page (via Chrome DevTools Protocol³) 🔃
 [38;5;240m•[39m logs (configurable⁴) 📜
 
+Browsers other than the one automatically launched
+can be used, but only that one will automatically 
+reload the page.
+
 [38;5;238m――――――――――――――――――――――――――――――――――――――――――――――――――[39m
 
 1[38;5;244m.[39m https://static-web-server.net/
