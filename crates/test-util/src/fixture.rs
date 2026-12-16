@@ -75,6 +75,7 @@ impl Fixture {
                 ENV_FILTER_VAR,
                 "warn,chromiumoxide=debug,conveyorbelt=debug",
             )
+            .env("FONTCONFIG_FILE", env!("_FONTCONFIG_FILE"))
             .args(args)
             .kill_on_drop(true);
 
