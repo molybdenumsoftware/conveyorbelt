@@ -35,6 +35,7 @@ impl Browser {
         let log_tx_fd = log_tx.as_raw_fd();
 
         let mut config = BrowserConfig::builder()
+            .respect_https_errors()
             .with_head()
             .arg("enable-logging")
             // TODO: parse and map browser log levels to that of tracing
