@@ -15,8 +15,8 @@ use tokio::process::Command;
 use tokio::sync::mpsc;
 use tracing::info;
 
+use crate::ENV_FILTER_VAR;
 use crate::fixture::subject::Subject;
-use crate::{ENV_FILTER_VAR, TEST_ENVIRONMENT};
 
 pub struct Fixture {
     root: TempDir,
@@ -84,11 +84,11 @@ impl Fixture {
             .env("WAYLAND_DISPLAY", crate::TEST_ENVIRONMENT.weston().socket())
             .env(
                 "DBUS_SESSION_BUS_ADDRESS",
-                TEST_ENVIRONMENT.dbus.socket_address(),
+                crate::TEST_ENVIRONMENT.dbus.socket_address(),
             )
             .env(
                 "DBUS_SYSTEM_BUS_ADDRESS",
-                TEST_ENVIRONMENT.dbus.socket_address(),
+                crate::TEST_ENVIRONMENT.dbus.socket_address(),
             );
 
         if let Some(browser) = self.browser {
