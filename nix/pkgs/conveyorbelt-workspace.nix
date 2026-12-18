@@ -20,7 +20,6 @@ callPackage conveyorbeltCargoNix {
               {
                 NU_EXE = lib.getExe pkgs.nushell;
                 _BASH_EXE = lib.getExe pkgs.bash;
-                CHROMIUM_EXE = lib.getExe pkgs.brave;
                 _FONTCONFIG_FILE = pkgs.makeFontsConf {fontDirectories = [];};
               }
               // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {

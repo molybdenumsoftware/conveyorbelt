@@ -21,14 +21,14 @@ use crate::fixture::subject::Subject;
 pub struct Fixture {
     root: TempDir,
     subject_path: &'static str,
-    browser: Option<&'static str>,
+    browser: Option<String>,
 }
 
 impl Fixture {
     pub fn init(subject_path: &'static str) -> anyhow::Result<Self> {
         let root = TempDir::new().context("create fixture dir")?;
         info!("fixture {:?}", root.path());
-        let browser = Some(env!("CHROMIUM_EXE"));
+        let browser = Some(std::env::var("CHROMIUM_EXE").context("read CHROMIUM_EXE")?);
 
         Repository::init(&root).context("git init")?;
         info!("git init success");
@@ -91,7 +91,7 @@ impl Fixture {
                 crate::TEST_ENVIRONMENT.dbus.socket_address(),
             );
 
-        if let Some(browser) = self.browser {
+        if let Some(ref browser) = self.browser {
             command.env("CHROME", browser);
         }
 

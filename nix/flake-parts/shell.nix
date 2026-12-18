@@ -16,6 +16,7 @@
         pkgs.conveyorbeltWorkspace.workspaceMembers
         |> lib.concatMapAttrs (_: member: member.build.passthru.env or {})
         |> lib.filterAttrs (n: _: !(lib.hasPrefix "CARGO_" n))
+        |> lib.mergeAttrs pkgs.conveyorbelt.passthru.testEnv
         |> lib.mergeAttrs {
           RUST_SRC_PATH = "${pkgs.rustPlatform.rustLibSrc}";
         };
