@@ -76,6 +76,12 @@ impl Fixture {
                 "warn,chromiumoxide=debug,conveyorbelt=debug",
             )
             .env("FONTCONFIG_FILE", env!("_FONTCONFIG_FILE"))
+            .args(args)
+            .kill_on_drop(true);
+
+        #[cfg(target_os = "linux")]
+        command
+            .env("WAYLAND_DISPLAY", crate::TEST_ENVIRONMENT.weston().socket())
             .env(
                 "DBUS_SESSION_BUS_ADDRESS",
                 TEST_ENVIRONMENT.dbus.socket_address(),
@@ -83,12 +89,7 @@ impl Fixture {
             .env(
                 "DBUS_SYSTEM_BUS_ADDRESS",
                 TEST_ENVIRONMENT.dbus.socket_address(),
-            )
-            .args(args)
-            .kill_on_drop(true);
-
-        #[cfg(target_os = "linux")]
-        command.env("WAYLAND_DISPLAY", crate::TEST_ENVIRONMENT.weston().socket());
+            );
 
         if let Some(browser) = self.browser {
             command.env("CHROME", browser);
