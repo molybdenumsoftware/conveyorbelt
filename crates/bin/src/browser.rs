@@ -80,7 +80,7 @@ impl Browser {
         tokio::spawn(async move { while handler.next().await.is_some() {} });
 
         let websocket_address = browser.websocket_address().clone();
-        info!("navigate {url}");
+        info!("create page with {url}");
         let page = browser.new_page(url).await.context("create page")?;
         debug!("page created {page:?}");
 
