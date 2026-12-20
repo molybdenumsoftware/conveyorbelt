@@ -65,9 +65,9 @@ async fn main_loop(
     let git_repo = GitRepo::resolve()?;
     let mut fs_watch = FsWatch::init(git_repo).context("init fs watch")?;
 
-    let mut browser = Browser::launch(&serve_address)
+    let mut browser = Browser::init(&serve_address)
         .await
-        .context("launch browser")?;
+        .context("init browser")?;
 
     if std::env::var(TESTING_MODE).is_ok() {
         let state_for_testing = StateForTesting {

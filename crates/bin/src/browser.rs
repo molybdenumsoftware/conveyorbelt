@@ -24,7 +24,7 @@ impl Browser {
         &self.websocket_address
     }
 
-    pub(crate) async fn launch(url: &str) -> anyhow::Result<Self> {
+    pub(crate) async fn init(url: &str) -> anyhow::Result<Self> {
         let dir = tempdir().context("create data dir")?;
         debug!("data dir {:?}", dir.path());
 
