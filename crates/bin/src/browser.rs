@@ -80,8 +80,12 @@ impl Browser {
         tokio::spawn(async move { while handler.next().await.is_some() {} });
 
         let websocket_address = browser.websocket_address().clone();
-        info!("create page with {url}");
-        let page = browser.new_page(url).await.context("create page")?;
+        info!("create page and navigate to {url}");
+        debug!("create blank page");
+        let page = browser
+            .new_page("about:blank")
+            .await
+            .context("create page")?;
         debug!("page created {page:?}");
 
         let mut target_destroyed_events = browser
@@ -102,6 +106,13 @@ impl Browser {
             debug!("closing {some_page:?}");
             some_page.close().await.context("close newtab page")?;
         }
+
+        debug!("navigate to {url}");
+        page.goto(url)
+            .await
+            .with_context(|| format!("navigate page to {url}"))?;
+
+        info!("page loaded");
 
         Ok(Browser {
             _inner: browser,
