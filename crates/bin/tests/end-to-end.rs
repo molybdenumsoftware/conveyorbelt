@@ -550,11 +550,11 @@ mod for_macro {
         fs::write(
             &build_command,
             Script::nu(indoc! {"
-            loop {
-                print -e 'looping'
-                sleep 20sec
-            }
-        "}),
+                loop {
+                    print -e 'looping'
+                    sleep 20sec
+                }
+            "}),
         )
         .await
         .unwrap();
@@ -912,12 +912,12 @@ mod for_macro {
         fs::write(
             &build_command,
             Script::bash(formatdoc! {r#"
-            trap "exit 0" TERM
-            echo "trap is set"
-            while true; do
-                read -r _
-            done
-        "#}),
+                trap "exit 0" TERM
+                echo "trap is set"
+                while true; do
+                    read -r _
+                done
+            "#}),
         )
         .await
         .unwrap();
@@ -1026,10 +1026,10 @@ mod for_macro {
         fixture.write_file(".gitignore", "/out").await.unwrap();
 
         let build_command = Script::nu(indoc! {"
-        def main (content: string) {
-            $content | save --force out/file.txt
-        }
-    "})
+            def main (content: string) {
+                $content | save --force out/file.txt
+            }
+        "})
         .into_executable()
         .unwrap();
 
