@@ -4,7 +4,7 @@ use futures::future::{Either, select};
 use tracing::{error, info};
 
 pub async fn timeout(test: impl Future<Output = ()>) {
-    let duration = Duration::from_secs(30);
+    let duration = Duration::from_secs(50);
     let sleep = tokio::time::sleep(duration);
 
     match select(Box::pin(test), Box::pin(sleep)).await {

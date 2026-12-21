@@ -13,7 +13,7 @@ jobs:
       fail-fast: false
       matrix:
         runner:
-          # - macos-latest
+          - macos-latest
           - ubuntu-latest
         task:
           - name: flake check
@@ -21,7 +21,17 @@ jobs:
             run: nix flake check --accept-flake-config --print-build-logs
           - name: cargo test
             cargo: true
-            run: nix develop --command cargo test
+            run: |
+              set -x
+              extra_args=()
+              if [ "$RUNNER_OS" = "macOS" ]; then
+                extra_args+=(--set-env-var CHROMIUM_EXE_OVERRIDE "/Applications/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing")
+              fi
+              nix develop "${extra_args[@]}" --command cargo test
+        exclude:
+          - task:
+              name: flake check
+            runner: macos-latest
 
     name: ${{ matrix.runner }} ${{ matrix.task.name }}
     runs-on: ${{ matrix.runner }}
