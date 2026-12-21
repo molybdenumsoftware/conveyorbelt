@@ -1,8 +1,9 @@
-use std::{fs::Permissions, io::Write as _, os::unix::fs::PermissionsExt as _};
+use std::{fs::Permissions, os::unix::fs::PermissionsExt as _};
 
 use anyhow::Context as _;
+use async_tempfile::TempPath;
 use indoc::formatdoc;
-use tempfile::TempPath;
+use tokio::fs;
 use tracing::info;
 
 #[derive(Debug, Clone, derive_more::AsRef)]
@@ -33,16 +34,18 @@ impl Script {
         Self::nu("")
     }
 
-    pub fn into_executable(self) -> anyhow::Result<ScriptFile> {
-        let mut temp_file = tempfile::Builder::new()
-            .permissions(Permissions::from_mode(0o755))
-            .tempfile()
+    pub async fn into_executable(self) -> anyhow::Result<ScriptFile> {
+        let temp_file = TempPath::new()
+            .await
             .context("temporary build command file")?;
 
-        temp_file.as_file_mut().write_all(self.0.as_bytes())?;
-        let temp_path = temp_file.into_temp_path();
-        info!("wrote executable script {:?}", temp_path);
-        Ok(ScriptFile(temp_path))
+        fs::set_permissions(&temp_file, Permissions::from_mode(0o755))
+            .await
+            .context("set temporary file permissions")?;
+
+        fs::write(&temp_file, self.0.as_bytes()).await?;
+        info!("wrote executable script {:?}", temp_file.path());
+        Ok(ScriptFile(temp_file))
     }
 
     pub fn copying(src_dir: &'static str, out_dir: &'static str) -> Self {
@@ -63,6 +66,6 @@ impl std::ops::Deref for ScriptFile {
     type Target = str;
 
     fn deref(&self) -> &Self::Target {
-        self.0.to_str().expect("library guarantee")
+        self.0.path().to_str().expect("library guarantee")
     }
 }

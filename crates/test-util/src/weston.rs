@@ -3,9 +3,9 @@
 use std::process::Stdio;
 
 use anyhow::Context as _;
+use async_tempfile::TempDir;
 use droppy_child::DroppyChild;
 use for_stdoutput_line::ForStdoutputLineStd as _;
-use tempfile::TempDir;
 use tracing::info;
 
 #[derive(Debug)]
@@ -19,9 +19,9 @@ impl Weston {
     const WIDTH: u16 = 1920;
     const HEIGHT: u16 = 1080;
 
-    pub(crate) fn spawn(home: &TempDir) -> anyhow::Result<Self> {
-        let socket_dir = TempDir::new().context("create temp dir")?;
-        let socket_dir_path = socket_dir.path();
+    pub(crate) async fn spawn(home: &TempDir) -> anyhow::Result<Self> {
+        let socket_dir = TempDir::new().await.context("create temp dir")?;
+        let socket_dir_path = socket_dir.dir_path();
         info!("weston socket dir {socket_dir_path:?}");
 
         let socket = socket_dir_path
@@ -40,7 +40,7 @@ impl Weston {
                 &format!("--height={}", Self::HEIGHT),
                 &format!("--width={}", Self::WIDTH),
             ])
-            .env("HOME", home.path())
+            .env("HOME", home.dir_path())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped());
 

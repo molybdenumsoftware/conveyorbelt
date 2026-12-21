@@ -4,11 +4,11 @@ use std::path::Path;
 use std::process::Stdio;
 
 use anyhow::{Context as _, bail};
+use async_tempfile::TempDir;
 use for_stdoutput_line::ForStdoutputLine as _;
 use futures::FutureExt as _;
 use git2::Repository;
 use state_for_testing::TESTING_MODE;
-use tempfile::TempDir;
 use tokio::fs;
 use tokio::fs::create_dir_all;
 use tokio::process::Command;
@@ -25,9 +25,9 @@ pub struct Fixture {
 }
 
 impl Fixture {
-    pub fn init(subject_path: &'static str) -> anyhow::Result<Self> {
-        let root = TempDir::new().context("create fixture dir")?;
-        info!("fixture {:?}", root.path());
+    pub async fn init(subject_path: &'static str) -> anyhow::Result<Self> {
+        let root = TempDir::new().await.context("create fixture dir")?;
+        info!("fixture {:?}", root.dir_path());
         let browser = if let Ok(browser) = std::env::var("CHROMIUM_EXE_OVERRIDE") {
             browser
         } else {
@@ -47,7 +47,7 @@ impl Fixture {
     }
 
     pub fn root(&self) -> &Path {
-        self.root.path()
+        self.root.dir_path()
     }
 
     pub async fn write_file(

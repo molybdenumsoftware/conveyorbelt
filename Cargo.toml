@@ -9,6 +9,7 @@ license = "MIT"
 
 [workspace.dependencies]
 anyhow = { version = "*", default-features = false, features = ["backtrace", "std"] }
+async-tempfile = { version = "*", default-features = false, features = ["tokio"] }
 chromiumoxide = { version = "*", default-features = false }
 clap = { version = "*", default-features = false, features = ["derive"] }
 clap-help = { version = "*", default-features = false }
@@ -28,7 +29,6 @@ serde_json = { version = "*", default-features = false }
 static-web-server = { version = "3.0.0-beta.5", default-features = false }
 strip-ansi-escapes = { version = "*", default-features = false }
 syn = { version = "*", default-features = false, features = ["full", "parsing", "printing", "proc-macro"] }
-tempfile = { version = "*", default-features = false }
 time = { version = "*", default-features = false, features = ["formatting", "macros"] }
 tokio = { version = "*", default-features = false, features = ["io-util", "macros", "process"] }
 tracing = { version = "*", default-features = false }

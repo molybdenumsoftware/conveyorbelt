@@ -1,11 +1,11 @@
 use std::os::fd::AsRawFd;
 
 use anyhow::{Context as _, anyhow};
+use async_tempfile::TempDir;
 use chromiumoxide::{BrowserConfig, Page, cdp::browser_protocol::target::EventTargetDestroyed};
 use futures::StreamExt as _;
 use rustix::io::{FdFlags, fcntl_getfd, fcntl_setfd};
 use state_for_testing::TESTING_MODE;
-use tempfile::{TempDir, tempdir};
 use tokio::{
     io::{AsyncBufReadExt, BufReader},
     task::yield_now,
@@ -26,8 +26,8 @@ impl Browser {
     }
 
     pub(crate) async fn init(url: &str) -> anyhow::Result<Self> {
-        let dir = tempdir().context("create data dir")?;
-        debug!("data dir {:?}", dir.path());
+        let dir = TempDir::new().await.context("create data dir")?;
+        debug!("data dir {:?}", dir.dir_path());
 
         let (log_tx, log_rx) = tokio::net::unix::pipe::pipe().context("create pipe")?;
         let mut log_tx_flags = fcntl_getfd(&log_tx).context("get fd flags")?;
@@ -43,7 +43,7 @@ impl Browser {
             .arg(("log-level", "1")) // 1 means WARN
             .arg(("log-file", format!("/dev/fd/{log_tx_fd}").as_str()))
             .viewport(None)
-            .user_data_dir(dir.path())
+            .user_data_dir(dir.dir_path())
             .port(0);
 
         let mut log_rx = BufReader::new(log_rx).lines();

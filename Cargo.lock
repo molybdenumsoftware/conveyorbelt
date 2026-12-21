@@ -77,6 +77,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2cb931c189b85683d69a5cfad41d4d418671e1ac413dd209f3f2fc31e3cfd902"
 
 [[package]]
+name = "async-tempfile"
+version = "0.9.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "5a6a3aa1882c5124834bfd0f3012c0f6385fe08b512570ee8414a653d5d6e70c"
+dependencies = [
+ "tokio",
+]
+
+[[package]]
 name = "async-tungstenite"
 version = "0.32.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -395,6 +404,7 @@ name = "conveyorbelt"
 version = "1.0.0"
 dependencies = [
  "anyhow",
+ "async-tempfile",
  "chromiumoxide",
  "clap",
  "clap-help",
@@ -414,7 +424,6 @@ dependencies = [
  "state-for-testing",
  "static-web-server",
  "strip-ansi-escapes",
- "tempfile",
  "test-macro",
  "test-util",
  "time",
@@ -666,12 +675,6 @@ dependencies = [
  "libc",
  "windows-sys 0.61.2",
 ]
-
-[[package]]
-name = "fastrand"
-version = "2.5.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "da7c62ceae207dd37ea5b845da6a0696c799f85e97da1ab5b7910be3c1c80223"
 
 [[package]]
 name = "find-msvc-tools"
@@ -2212,18 +2215,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "tempfile"
-version = "3.27.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
-dependencies = [
- "fastrand",
- "once_cell",
- "rustix",
- "windows-sys 0.61.2",
-]
-
-[[package]]
 name = "termimad"
 version = "0.35.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2265,6 +2256,7 @@ name = "test-util"
 version = "1.0.0"
 dependencies = [
  "anyhow",
+ "async-tempfile",
  "chromiumoxide",
  "derive_more",
  "droppy-child",
@@ -2277,7 +2269,6 @@ dependencies = [
  "serde_json",
  "state-for-testing",
  "strip-ansi-escapes",
- "tempfile",
  "time",
  "tokio",
  "tracing",

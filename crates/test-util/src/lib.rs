@@ -6,7 +6,7 @@ mod timeout;
 mod weston;
 
 use anyhow::Context as _;
-use tempfile::TempDir;
+use async_tempfile::TempDir;
 use tokio::sync::OnceCell;
 use tracing::info;
 use tracing_subscriber::fmt::time::UtcTime;
@@ -22,7 +22,7 @@ static TEST_ENVIRONMENT: OnceCell<TestEnvironment> = OnceCell::const_new();
 
 pub async fn test_environment() -> &'static TestEnvironment {
     TEST_ENVIRONMENT
-        .get_or_init(|| async { TestEnvironment::init().unwrap() })
+        .get_or_init(|| async { TestEnvironment::init().await.unwrap() })
         .await
 }
 
@@ -36,7 +36,7 @@ pub struct TestEnvironment {
 }
 
 impl TestEnvironment {
-    fn init() -> anyhow::Result<Self> {
+    async fn init() -> anyhow::Result<Self> {
         tracing_subscriber::fmt()
             .with_test_writer()
             .with_ansi_sanitization(false)
@@ -47,13 +47,13 @@ impl TestEnvironment {
             )))
             .init();
 
-        let home = TempDir::new().context("create temp home")?;
+        let home = TempDir::new().await.context("create temp home")?;
 
         let shared_environment = Self {
             #[cfg(target_os = "linux")]
-            weston: weston::Weston::spawn(&home)?,
+            weston: weston::Weston::spawn(&home).await?,
             #[cfg(target_os = "linux")]
-            dbus: crate::dbus::DBusSession::spawn()?,
+            dbus: crate::dbus::DBusSession::spawn().await?,
             _home: home,
         };
 

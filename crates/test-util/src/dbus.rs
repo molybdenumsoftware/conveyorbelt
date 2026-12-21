@@ -3,9 +3,9 @@
 use std::process::Stdio;
 
 use anyhow::Context as _;
+use async_tempfile::TempDir;
 use droppy_child::DroppyChild;
 use for_stdoutput_line::ForStdoutputLineStd as _;
-use tempfile::TempDir;
 use tracing::info;
 
 #[derive(Debug)]
@@ -21,9 +21,9 @@ impl DBusSession {
         &self.socket_address
     }
 
-    pub(crate) fn spawn() -> anyhow::Result<DBusSession> {
-        let socket_dir = TempDir::new().context("temp dir")?;
-        let socket_path = socket_dir.path().join("socket");
+    pub(crate) async fn spawn() -> anyhow::Result<DBusSession> {
+        let socket_dir = TempDir::new().await.context("temp dir")?;
+        let socket_path = socket_dir.dir_path().join("socket");
         let socket_path = socket_path.as_path().to_str().context("path to str")?;
         let socket_address = format!("unix:path={socket_path}");
         let mut command = std::process::Command::new(env!("DBUS_DAEMON_EXE"));
