@@ -15,7 +15,7 @@ mod for_macro {
     use futures::StreamExt as _;
     use indoc::{formatdoc, indoc};
     use rustix::process::{Pid, Signal, kill_process};
-    use test_util::{Fixture, HtmlPage, NOOP, Script};
+    use test_util::{Fixture, HtmlPage, Script};
     use tokio::fs;
     use tracing::info;
 
@@ -65,9 +65,10 @@ mod for_macro {
     #[tokio::test]
     async fn default_404_page() {
         let fixture = fixture().unwrap();
+        let noop = Script::noop().into_executable().unwrap();
 
         let mut subject = fixture
-            .spawn_subject(["missing", "--", &NOOP])
+            .spawn_subject(["missing", "--", &noop])
             .await
             .unwrap();
         let browser = subject.connect_to_browser().await.unwrap();
@@ -88,8 +89,9 @@ mod for_macro {
     #[tokio::test]
     async fn browser_is_launched() {
         let fixture = fixture().unwrap();
+        let noop = Script::noop().into_executable().unwrap();
         let mut subject = fixture
-            .spawn_subject(["unused", "--", &NOOP])
+            .spawn_subject(["unused", "--", &noop])
             .await
             .unwrap();
         subject.connect_to_browser().await.unwrap();
@@ -98,8 +100,9 @@ mod for_macro {
     #[tokio::test]
     async fn when_browser_terminates() {
         let fixture = fixture().unwrap();
+        let noop = Script::noop().into_executable().unwrap();
         let mut subject = fixture
-            .spawn_subject(["unused", "--", &NOOP])
+            .spawn_subject(["unused", "--", &noop])
             .await
             .unwrap();
 
@@ -125,8 +128,9 @@ mod for_macro {
     #[tokio::test]
     async fn browser_logs() {
         let fixture = fixture().unwrap();
+        let noop = Script::noop().into_executable().unwrap();
         let mut subject = fixture
-            .spawn_subject(["unused", "--", &NOOP])
+            .spawn_subject(["unused", "--", &noop])
             .await
             .unwrap();
         subject.wait_stderr(":WARNING:").await.unwrap();
@@ -135,8 +139,9 @@ mod for_macro {
     #[tokio::test]
     async fn launched_browser_has_one_page() {
         let fixture = fixture().unwrap();
+        let noop = Script::noop().into_executable().unwrap();
         let mut subject = fixture
-            .spawn_subject(["unused", "--", &NOOP])
+            .spawn_subject(["unused", "--", &noop])
             .await
             .unwrap();
         let browser = subject.connect_to_browser().await.unwrap();
@@ -162,8 +167,9 @@ mod for_macro {
     #[tokio::test]
     async fn launched_browser_has_head() {
         let fixture = fixture().unwrap();
+        let noop = Script::noop().into_executable().unwrap();
         let mut subject = fixture
-            .spawn_subject(["unused", "--", &NOOP])
+            .spawn_subject(["unused", "--", &noop])
             .await
             .unwrap();
         let browser = subject.connect_to_browser().await.unwrap();
@@ -416,8 +422,9 @@ mod for_macro {
     #[tokio::test]
     async fn sigint() {
         let fixture = fixture().unwrap();
+        let noop = Script::noop().into_executable().unwrap();
         let mut subject = fixture
-            .spawn_subject(["unused", "--", &NOOP])
+            .spawn_subject(["unused", "--", &noop])
             .await
             .unwrap();
         subject
@@ -435,8 +442,9 @@ mod for_macro {
     #[tokio::test]
     async fn sigterm() {
         let fixture = fixture().unwrap();
+        let noop = Script::noop().into_executable().unwrap();
         let mut subject = fixture
-            .spawn_subject(["unused", "--", &NOOP])
+            .spawn_subject(["unused", "--", &noop])
             .await
             .unwrap();
         subject
@@ -455,9 +463,10 @@ mod for_macro {
     #[tokio::test]
     async fn cannot_find_browser_executable() {
         let mut fixture = fixture().unwrap();
+        let noop = Script::noop().into_executable().unwrap();
         fixture.remove_browser();
         let mut subject = fixture
-            .spawn_subject(["unused", "--", &NOOP])
+            .spawn_subject(["unused", "--", &noop])
             .await
             .unwrap();
         let status = subject
@@ -646,8 +655,9 @@ mod for_macro {
     #[tokio::test]
     async fn browser_window_not_at_default_chromiumoxide_dimensions() {
         let fixture = fixture().unwrap();
+        let noop = Script::noop().into_executable().unwrap();
         let mut subject = fixture
-            .spawn_subject(["unused", "--", &NOOP])
+            .spawn_subject(["unused", "--", &noop])
             .await
             .unwrap();
         let browser = subject.connect_to_browser().await.unwrap();
@@ -809,8 +819,9 @@ mod for_macro {
     #[tokio::test]
     async fn build_on_file_creation() {
         let fixture = fixture().unwrap();
+        let noop = Script::noop().into_executable().unwrap();
         let mut subject = fixture
-            .spawn_subject(["unused", "--", &NOOP])
+            .spawn_subject(["unused", "--", &noop])
             .await
             .unwrap();
         subject.wait_build_success().await.unwrap();
@@ -821,8 +832,9 @@ mod for_macro {
     #[tokio::test]
     async fn build_on_file_change() {
         let fixture = fixture().unwrap();
+        let noop = Script::noop().into_executable().unwrap();
         let mut subject = fixture
-            .spawn_subject(["unused", "--", &NOOP])
+            .spawn_subject(["unused", "--", &noop])
             .await
             .unwrap();
         subject.wait_build_success().await.unwrap();
@@ -835,8 +847,9 @@ mod for_macro {
     #[tokio::test]
     async fn build_on_file_removal() {
         let fixture = fixture().unwrap();
+        let noop = Script::noop().into_executable().unwrap();
         let mut subject = fixture
-            .spawn_subject(["unused", "--", &NOOP])
+            .spawn_subject(["unused", "--", &noop])
             .await
             .unwrap();
         subject.wait_build_success().await.unwrap();
@@ -849,8 +862,9 @@ mod for_macro {
     #[tokio::test]
     async fn browser_reloads_following_build() {
         let fixture = fixture().unwrap();
+        let noop = Script::noop().into_executable().unwrap();
         let mut subject = fixture
-            .spawn_subject(["unused", "--", &NOOP])
+            .spawn_subject(["unused", "--", &noop])
             .await
             .unwrap();
         subject.wait_browser_spawned().await.unwrap();
@@ -879,8 +893,9 @@ mod for_macro {
     #[tokio::test]
     async fn cdp_errors_are_reported() {
         let fixture = fixture().unwrap();
+        let noop = Script::noop().into_executable().unwrap();
         let mut subject = fixture
-            .spawn_subject(["unused", "--", &NOOP])
+            .spawn_subject(["unused", "--", &noop])
             .await
             .unwrap();
         subject.wait_browser_spawned().await.unwrap();

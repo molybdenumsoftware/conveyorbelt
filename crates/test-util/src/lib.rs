@@ -14,7 +14,7 @@ use tracing_subscriber::fmt::time::UtcTime;
 
 pub use fixture::Fixture;
 pub use html_page::HtmlPage;
-pub use script::{NOOP, Script};
+pub use script::Script;
 pub use timeout::timeout;
 
 const ENV_FILTER_VAR: &str = "LOG";

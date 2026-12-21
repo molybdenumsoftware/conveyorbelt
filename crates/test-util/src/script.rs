@@ -1,4 +1,4 @@
-use std::{fs::Permissions, io::Write as _, os::unix::fs::PermissionsExt as _, sync::LazyLock};
+use std::{fs::Permissions, io::Write as _, os::unix::fs::PermissionsExt as _};
 
 use anyhow::Context as _;
 use indoc::formatdoc;
@@ -8,13 +8,6 @@ use tracing::info;
 #[derive(Debug, Clone, derive_more::AsRef)]
 #[as_ref(forward)]
 pub struct Script(String);
-
-pub static NOOP: LazyLock<ScriptFile> = LazyLock::new(|| {
-    Script::noop()
-        .into_executable()
-        .context("write noop script")
-        .unwrap()
-});
 
 impl Script {
     pub(crate) fn new(executable_path: &'static str, content: impl Into<String>) -> Self {
