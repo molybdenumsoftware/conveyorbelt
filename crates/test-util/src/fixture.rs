@@ -85,14 +85,17 @@ impl Fixture {
 
         #[cfg(target_os = "linux")]
         command
-            .env("WAYLAND_DISPLAY", crate::TEST_ENVIRONMENT.weston().socket())
+            .env(
+                "WAYLAND_DISPLAY",
+                crate::test_environment().await.weston().socket(),
+            )
             .env(
                 "DBUS_SESSION_BUS_ADDRESS",
-                crate::TEST_ENVIRONMENT.dbus.socket_address(),
+                crate::test_environment().await.dbus.socket_address(),
             )
             .env(
                 "DBUS_SYSTEM_BUS_ADDRESS",
-                crate::TEST_ENVIRONMENT.dbus.socket_address(),
+                crate::test_environment().await.dbus.socket_address(),
             );
 
         if let Some(ref browser) = self.browser {

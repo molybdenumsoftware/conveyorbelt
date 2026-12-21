@@ -5,10 +5,9 @@ mod script;
 mod timeout;
 mod weston;
 
-use std::sync::LazyLock;
-
 use anyhow::Context as _;
 use tempfile::TempDir;
+use tokio::sync::OnceCell;
 use tracing::info;
 use tracing_subscriber::fmt::time::UtcTime;
 
@@ -19,8 +18,13 @@ pub use timeout::timeout;
 
 const ENV_FILTER_VAR: &str = "LOG";
 
-pub static TEST_ENVIRONMENT: LazyLock<TestEnvironment> =
-    LazyLock::new(|| TestEnvironment::init().unwrap());
+static TEST_ENVIRONMENT: OnceCell<TestEnvironment> = OnceCell::const_new();
+
+pub async fn test_environment() -> &'static TestEnvironment {
+    TEST_ENVIRONMENT
+        .get_or_init(|| async { TestEnvironment::init().unwrap() })
+        .await
+}
 
 #[derive(Debug)]
 pub struct TestEnvironment {
@@ -65,7 +69,7 @@ impl TestEnvironment {
 
 pub async fn test(test: impl AsyncFn()) {
     // initialize tracing-subscriber
-    let _ = &*TEST_ENVIRONMENT;
+    let _ = test_environment().await;
 
     timeout::timeout(test()).await;
 }
