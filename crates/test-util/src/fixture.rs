@@ -28,7 +28,11 @@ impl Fixture {
     pub fn init(subject_path: &'static str) -> anyhow::Result<Self> {
         let root = TempDir::new().context("create fixture dir")?;
         info!("fixture {:?}", root.path());
-        let browser = Some(std::env::var("CHROMIUM_EXE").context("read CHROMIUM_EXE")?);
+        let browser = if let Ok(browser) = std::env::var("CHROMIUM_EXE_OVERRIDE") {
+            browser
+        } else {
+            std::env::var("CHROMIUM_EXE").context("read CHROMIUM_EXE")?
+        };
 
         Repository::init(&root).context("git init")?;
         info!("git init success");
@@ -36,7 +40,7 @@ impl Fixture {
         let fixture = Self {
             root,
             subject_path,
-            browser,
+            browser: Some(browser),
         };
 
         Ok(fixture)
