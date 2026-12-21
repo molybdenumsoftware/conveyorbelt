@@ -5,7 +5,7 @@ use chromiumoxide::{BrowserConfig, Page, cdp::browser_protocol::target::EventTar
 use futures::StreamExt as _;
 use rustix::io::{FdFlags, fcntl_getfd, fcntl_setfd};
 use state_for_testing::TESTING_MODE;
-use tempfile::tempdir;
+use tempfile::{TempDir, tempdir};
 use tokio::{
     io::{AsyncBufReadExt, BufReader},
     task::yield_now,
@@ -17,6 +17,7 @@ pub(crate) struct Browser {
     websocket_address: String,
     page: Page,
     _inner: chromiumoxide::Browser,
+    _dir: TempDir,
 }
 
 impl Browser {
@@ -118,6 +119,7 @@ impl Browser {
             _inner: browser,
             websocket_address,
             page,
+            _dir: dir,
         })
     }
 
