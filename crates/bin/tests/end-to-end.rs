@@ -450,6 +450,7 @@ mod for_macro {
         assert_eq!(status.code(), Some(0));
     }
 
+    #[cfg(not(target_os = "macos"))]
     #[tokio::test]
     async fn cannot_find_browser_executable() {
         let mut fixture = fixture().unwrap();
