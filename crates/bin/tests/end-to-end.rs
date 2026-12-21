@@ -2,7 +2,7 @@
 mod for_macro {
     use std::{
         env,
-        fs::{self, Permissions},
+        fs::Permissions,
         os::unix::fs::{PermissionsExt, symlink},
     };
 
@@ -16,6 +16,7 @@ mod for_macro {
     use indoc::{formatdoc, indoc};
     use rustix::process::{Pid, Signal, kill_process};
     use test_util::{Fixture, HtmlPage, NOOP, Script};
+    use tokio::fs;
     use tracing::info;
 
     const LN_EXE: &str = env!("LN_EXE");
@@ -469,7 +470,9 @@ mod for_macro {
     #[tokio::test]
     async fn not_inside_a_git_work_tree() {
         let fixture = fixture().unwrap();
-        fs::remove_dir_all(fixture.root().join(".git")).unwrap();
+        fs::remove_dir_all(fixture.root().join(".git"))
+            .await
+            .unwrap();
         let mut subject = fixture
             .spawn_subject(["unused", "--", "unused"])
             .await
@@ -504,7 +507,9 @@ mod for_macro {
             .await
             .unwrap();
         subject.wait_build_success().await.unwrap();
-        fs::set_permissions(&build_command, Permissions::from_mode(0o644)).unwrap();
+        fs::set_permissions(&build_command, Permissions::from_mode(0o644))
+            .await
+            .unwrap();
         fixture.write_file("trigger", "").await.unwrap();
         let status = subject
             .wait_stderr_and_exit("Error: build spawn")
@@ -522,7 +527,9 @@ mod for_macro {
             .await
             .unwrap();
         subject.wait_build_success().await.unwrap();
-        fs::write(&build_command, Script::nu("exit 1")).unwrap();
+        fs::write(&build_command, Script::nu("exit 1"))
+            .await
+            .unwrap();
         fixture.write_file("trigger", "").await.unwrap();
         subject.wait_stderr("exit with 1").await.unwrap();
         fixture.write_file("trigger", "").await.unwrap();
@@ -549,11 +556,14 @@ mod for_macro {
             }
         "}),
         )
+        .await
         .unwrap();
 
         fixture.write_file("trigger", "").await.unwrap();
         subject.wait_stderr("build: stderr: looping").await.unwrap();
-        fs::write(&build_command, Script::nu("print -e hello")).unwrap();
+        fs::write(&build_command, Script::nu("print -e hello"))
+            .await
+            .unwrap();
         fixture.write_file("trigger-again", "").await.unwrap();
         subject.wait_stderr("build: SIGTERM ").await.unwrap();
         subject.wait_stderr(" exit without code").await.unwrap();
@@ -564,7 +574,9 @@ mod for_macro {
     async fn build_command_not_executable() {
         let fixture = fixture().unwrap();
         let build_command = Script::noop().into_executable().unwrap();
-        fs::set_permissions(&build_command, Permissions::from_mode(0o644)).unwrap();
+        fs::set_permissions(&build_command, Permissions::from_mode(0o644))
+            .await
+            .unwrap();
         let mut subject = fixture
             .spawn_subject(["unused", "--", &build_command])
             .await
@@ -618,10 +630,14 @@ mod for_macro {
             .await
             .unwrap();
         subject.wait_build_success().await.unwrap();
-        fs::write(&build_command, Script::nu("exit 1")).unwrap();
+        fs::write(&build_command, Script::nu("exit 1"))
+            .await
+            .unwrap();
         fixture.write_file("trigger", "").await.unwrap();
         subject.wait_stderr(" exit with 1").await.unwrap();
-        fs::write(&build_command, Script::nu("exit 0")).unwrap();
+        fs::write(&build_command, Script::nu("exit 0"))
+            .await
+            .unwrap();
         fixture.write_file("trigger", "").await.unwrap();
         subject.wait_build_success().await.unwrap();
         subject.wait_browser_reload().await.unwrap();
@@ -673,7 +689,9 @@ mod for_macro {
             .unwrap();
         subject.wait_build_success().await.unwrap();
 
-        fs::write(&build_command, Script::nu("touch out/foo-indicator")).unwrap();
+        fs::write(&build_command, Script::nu("touch out/foo-indicator"))
+            .await
+            .unwrap();
 
         fixture.write_file("foo", "no trigger").await.unwrap();
         subject
@@ -681,13 +699,23 @@ mod for_macro {
             .await
             .unwrap();
 
-        fs::write(&build_command, Script::nu("touch out/bar-indicator")).unwrap();
+        fs::write(&build_command, Script::nu("touch out/bar-indicator"))
+            .await
+            .unwrap();
 
         fixture.write_file("bar", "trigger").await.unwrap();
         subject.wait_stderr("/bar").await.unwrap();
         subject.wait_build_success().await.unwrap();
-        assert!(!fs::exists(fixture.root().join("out").join("foo-indicator")).unwrap());
-        assert!(fs::exists(fixture.root().join("out").join("bar-indicator")).unwrap());
+        assert!(
+            !fs::try_exists(fixture.root().join("out").join("foo-indicator"))
+                .await
+                .unwrap()
+        );
+        assert!(
+            fs::try_exists(fixture.root().join("out").join("bar-indicator"))
+                .await
+                .unwrap()
+        );
     }
 
     #[tokio::test]
@@ -705,7 +733,9 @@ mod for_macro {
             .unwrap();
         subject.wait_build_success().await.unwrap();
 
-        fs::write(&build_command, Script::nu("touch out/foo-indicator")).unwrap();
+        fs::write(&build_command, Script::nu("touch out/foo-indicator"))
+            .await
+            .unwrap();
 
         fixture.write_file("foo", "no trigger").await.unwrap();
         subject
@@ -713,13 +743,23 @@ mod for_macro {
             .await
             .unwrap();
 
-        fs::write(&build_command, Script::nu("touch out/bar-indicator")).unwrap();
+        fs::write(&build_command, Script::nu("touch out/bar-indicator"))
+            .await
+            .unwrap();
 
         fixture.write_file("bar", "trigger").await.unwrap();
         subject.wait_stderr("/bar").await.unwrap();
         subject.wait_build_success().await.unwrap();
-        assert!(!fs::exists(fixture.root().join("out").join("foo-indicator")).unwrap());
-        assert!(fs::exists(fixture.root().join("out").join("bar-indicator")).unwrap());
+        assert!(
+            !fs::try_exists(fixture.root().join("out").join("foo-indicator"))
+                .await
+                .unwrap()
+        );
+        assert!(
+            fs::try_exists(fixture.root().join("out").join("bar-indicator"))
+                .await
+                .unwrap()
+        );
     }
 
     #[tokio::test]
@@ -737,21 +777,33 @@ mod for_macro {
             .unwrap();
         subject.wait_build_success().await.unwrap();
 
-        fs::write(&build_command, Script::nu("touch out/foo-indicator")).unwrap();
+        fs::write(&build_command, Script::nu("touch out/foo-indicator"))
+            .await
+            .unwrap();
 
-        fs::remove_file(fixture.root().join("foo")).unwrap();
+        fs::remove_file(fixture.root().join("foo")).await.unwrap();
         subject
             .wait_stderr("all event paths are git ignored")
             .await
             .unwrap();
 
-        fs::write(&build_command, Script::nu("touch out/bar-indicator")).unwrap();
+        fs::write(&build_command, Script::nu("touch out/bar-indicator"))
+            .await
+            .unwrap();
 
         fixture.write_file("bar", "trigger").await.unwrap();
         subject.wait_stderr("/bar").await.unwrap();
         subject.wait_build_success().await.unwrap();
-        assert!(!fs::exists(fixture.root().join("out").join("foo-indicator")).unwrap());
-        assert!(fs::exists(fixture.root().join("out").join("bar-indicator")).unwrap());
+        assert!(
+            !fs::try_exists(fixture.root().join("out").join("foo-indicator"))
+                .await
+                .unwrap()
+        );
+        assert!(
+            fs::try_exists(fixture.root().join("out").join("bar-indicator"))
+                .await
+                .unwrap()
+        );
     }
 
     #[tokio::test]
@@ -790,7 +842,7 @@ mod for_macro {
         subject.wait_build_success().await.unwrap();
         fixture.write_file("file", "").await.unwrap();
         subject.wait_stderr("build: spawned ").await.unwrap();
-        fs::remove_file(fixture.root().join("file")).unwrap();
+        fs::remove_file(fixture.root().join("file")).await.unwrap();
         subject.wait_stderr("build: spawned ").await.unwrap();
     }
 
@@ -867,6 +919,7 @@ mod for_macro {
             done
         "#}),
         )
+        .await
         .unwrap();
 
         fixture.write_file("first trigger", "").await.unwrap();
@@ -875,7 +928,7 @@ mod for_macro {
             .wait_stderr("build: stdout: trap is set")
             .await
             .unwrap();
-        fs::write(&build_command, Script::nu("")).unwrap();
+        fs::write(&build_command, Script::nu("")).await.unwrap();
         fixture.write_file("second trigger", "").await.unwrap();
         subject.wait_stderr("build: SIGTERM").await.unwrap();
         subject.wait_build_success().await.unwrap();
@@ -949,6 +1002,7 @@ mod for_macro {
             &build_command,
             Script::nu(format!("{UNLINK_EXE} out; {LN_EXE} -s b out")),
         )
+        .await
         .unwrap();
 
         fixture
