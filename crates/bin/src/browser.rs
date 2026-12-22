@@ -1,16 +1,14 @@
-use std::os::fd::AsRawFd;
-
 use anyhow::{Context as _, anyhow};
-use async_tempfile::TempDir;
+use async_tempfile::{TempDir, TempFile};
 use chromiumoxide::{BrowserConfig, Page, cdp::browser_protocol::target::EventTargetDestroyed};
 use futures::StreamExt as _;
-use rustix::io::{FdFlags, fcntl_getfd, fcntl_setfd};
+use notify::{EventKindMask, Watcher};
 use state_for_testing::TESTING_MODE;
 use tokio::{
     io::{AsyncBufReadExt, BufReader},
     task::yield_now,
 };
-use tracing::{debug, info};
+use tracing::{debug, info, warn};
 
 #[derive(Debug)]
 pub(crate) struct Browser {
@@ -28,12 +26,9 @@ impl Browser {
     pub(crate) async fn init(url: &str) -> anyhow::Result<Self> {
         let dir = TempDir::new().await.context("create data dir")?;
         debug!("data dir {:?}", dir.dir_path());
-
-        let (log_tx, log_rx) = tokio::net::unix::pipe::pipe().context("create pipe")?;
-        let mut log_tx_flags = fcntl_getfd(&log_tx).context("get fd flags")?;
-        log_tx_flags.remove(FdFlags::CLOEXEC);
-        fcntl_setfd(&log_tx, log_tx_flags).context("set fd flags")?;
-        let log_tx_fd = log_tx.as_raw_fd();
+        let mut log_file = TempFile::new().await.context("create temp log file")?;
+        let log_file_path = log_file.file_path().to_owned();
+        let log_file_path_str = log_file_path.to_str().context("path to str")?;
 
         let mut config = BrowserConfig::builder()
             .respect_https_errors()
@@ -41,18 +36,42 @@ impl Browser {
             .arg("enable-logging")
             // TODO: parse and map browser log levels to that of tracing
             .arg(("log-level", "1")) // 1 means WARN
-            .arg(("log-file", format!("/dev/fd/{log_tx_fd}").as_str()))
+            .arg(("log-file", log_file_path_str))
             .viewport(None)
             .user_data_dir(dir.dir_path())
             .port(0);
 
-        let mut log_rx = BufReader::new(log_rx).lines();
+        let watcher_config = notify::Config::default().with_event_kinds(EventKindMask::MODIFY_DATA);
+        let (log_notifier, mut log_rx) = tokio::sync::mpsc::unbounded_channel();
+
+        let mut log_watcher = notify::RecommendedWatcher::new(log_notifier, watcher_config)
+            .context("create log watcher")?;
+
         tokio::spawn(async move {
-            while let Ok(Some(line)) = log_rx.next_line().await {
-                debug!("{line}");
+            while let Some(result) = log_rx.recv().await {
                 yield_now().await;
+                if let Err(error) = result {
+                    warn!("error watching browser log file {error}");
+                    continue;
+                }
+                let mut lines = BufReader::new(&mut log_file).lines();
+                loop {
+                    let line = match lines.next_line().await {
+                        Err(error) => {
+                            warn!("error reading browser log file {error}");
+                            break;
+                        }
+                        Ok(None) => break,
+                        Ok(Some(line)) => line,
+                    };
+                    debug!("{line}");
+                }
             }
         });
+
+        log_watcher
+            .watch(&log_file_path, notify::RecursiveMode::NonRecursive)
+            .context("init log watcher")?;
 
         if std::env::var(TESTING_MODE).is_ok() {
             config = config.no_sandbox();
