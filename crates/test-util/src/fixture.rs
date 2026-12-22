@@ -80,8 +80,7 @@ impl Fixture {
                 "warn,chromiumoxide=debug,conveyorbelt=debug",
             )
             .env("FONTCONFIG_FILE", env!("_FONTCONFIG_FILE"))
-            .args(args)
-            .kill_on_drop(true);
+            .args(args);
 
         #[cfg(target_os = "linux")]
         command
@@ -147,7 +146,7 @@ mod subject {
         FutureExt, StreamExt as _,
         future::{BoxFuture, Either, select},
     };
-    use rustix::process::{Pid, Signal, kill_process};
+    use rustix::process::{Pid, Signal, kill_process, kill_process_group};
     use state_for_testing::StateForTesting;
     use tokio::{
         io::{AsyncBufReadExt as _, BufReader},
@@ -162,6 +161,22 @@ mod subject {
         process: Child,
         state_for_testing: Option<StateForTesting>,
         stderr_rx: mpsc::Receiver<String>,
+    }
+
+    impl Drop for Subject {
+        fn drop(&mut self) {
+            let Some(id) = self.process.id() else {
+                eprintln!("failed to obtain subject pid on drop");
+                return;
+            };
+            let Some(pid) = Pid::from_raw(id as i32) else {
+                eprintln!("subject pid is zero on drop");
+                return;
+            };
+            if let Err(error) = kill_process_group(pid, Signal::INT) {
+                eprintln!("error killing subject process group on drop: {error}");
+            }
+        }
     }
 
     impl Subject {
