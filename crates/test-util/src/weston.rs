@@ -1,10 +1,12 @@
 #![cfg(target_os = "linux")]
 
-use std::process::{Child, Stdio};
+use std::process::Stdio;
 
 use anyhow::Context as _;
 use async_tempfile::TempDir;
-use for_stdoutput_line::ForStdoutputLineStd as _;
+use for_stdoutput_line::ForStdoutputLine as _;
+use futures::FutureExt;
+use tokio::process::{Child, Command};
 use tracing::info;
 
 #[derive(Debug)]
@@ -29,7 +31,7 @@ impl Weston {
             .context("socket path to str")?
             .to_string();
 
-        let mut command = std::process::Command::new(env!("WESTON_EXE"));
+        let mut command = Command::new(env!("WESTON_EXE"));
 
         command
             .env_clear()
@@ -45,14 +47,16 @@ impl Weston {
 
         info!("{command:?}");
         let mut process = command.spawn().context("spawn weston")?;
-        info!("weston spawned {}", process.id());
+        info!("weston spawned {:?}", process.id());
 
         process.for_stdout_line(|line| {
             info!("weston stdout: {line}");
+            async {}.boxed()
         });
 
         process.for_stderr_line(|line| {
             info!("weston stderr: {line}");
+            async {}.boxed()
         });
 
         Ok(Self {
