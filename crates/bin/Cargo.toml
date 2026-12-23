@@ -31,7 +31,6 @@ tracing.workspace = true
 tracing-subscriber.workspace = true
 
 [dev-dependencies]
-droppy-child.path = "../droppy-child"
 indoc.workspace = true
 maud.workspace = true
 strip-ansi-escapes.workspace = true

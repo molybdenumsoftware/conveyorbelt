@@ -9,7 +9,6 @@ anyhow.workspace = true
 async-tempfile.workspace = true
 chromiumoxide.workspace = true
 derive_more.workspace = true
-droppy-child.path = "../droppy-child"
 for-stdoutput-line.path = "../for-stdoutput-line"
 futures.workspace = true
 git2.workspace = true

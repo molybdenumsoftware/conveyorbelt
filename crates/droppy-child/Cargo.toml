@@ -1,9 +1,0 @@
-[package]
-name = "droppy-child"
-version.workspace = true
-edition.workspace = true
-license.workspace = true
-
-[dependencies]
-derive_more.workspace = true
-rustix.workspace = true
