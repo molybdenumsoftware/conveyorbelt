@@ -8,6 +8,7 @@ use for_stdoutput_line::ForStdoutputLine as _;
 use futures::FutureExt;
 use tokio::process::{Child, Command};
 use tracing::info;
+use ur_taking_me_with_you::spawn_dying_with_parent_async;
 
 #[derive(Debug)]
 pub(crate) struct DBusSession {
@@ -43,7 +44,7 @@ impl DBusSession {
             .stderr(Stdio::piped());
 
         info!("{command:?}");
-        let mut process = command.spawn().context("spawn dbus-daemon")?;
+        let mut process = spawn_dying_with_parent_async(command).context("spawn dbus-daemon")?;
         info!("dbus-daemon spawned {:?}", process.id());
 
         process.for_stderr_line(|line| {

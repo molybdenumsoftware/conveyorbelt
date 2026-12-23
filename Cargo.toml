@@ -33,3 +33,4 @@ time = { version = "*", default-features = false, features = ["formatting", "mac
 tokio = { version = "*", default-features = false, features = ["io-util", "macros", "process"] }
 tracing = { version = "*", default-features = false }
 tracing-subscriber = { version = "*", default-features = false, features = ["env-filter", "local-time"] }
+ur-taking-me-with-you = { version = "*", default-features = false, features = ["tokio"] }

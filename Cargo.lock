@@ -2263,6 +2263,7 @@ dependencies = [
  "tokio",
  "tracing",
  "tracing-subscriber",
+ "ur-taking-me-with-you",
 ]
 
 [[package]]
@@ -2669,6 +2670,17 @@ name = "unicode-xid"
 version = "0.2.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ebc1c04c71510c7f702b52b7c350734c9ff1295c464a03335b00bb84fc54f853"
+
+[[package]]
+name = "ur-taking-me-with-you"
+version = "8.0.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "52bfd37f4a783ad67fb8b79c3b3af5c38dab64a168bf6ff6f4076ba27d1d1393"
+dependencies = [
+ "libc",
+ "tokio",
+ "windows-sys 0.61.2",
+]
 
 [[package]]
 name = "url"

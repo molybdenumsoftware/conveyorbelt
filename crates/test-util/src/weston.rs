@@ -8,6 +8,7 @@ use for_stdoutput_line::ForStdoutputLine as _;
 use futures::FutureExt;
 use tokio::process::{Child, Command};
 use tracing::info;
+use ur_taking_me_with_you::spawn_dying_with_parent_async;
 
 #[derive(Debug)]
 pub struct Weston {
@@ -46,7 +47,7 @@ impl Weston {
             .stderr(Stdio::piped());
 
         info!("{command:?}");
-        let mut process = command.spawn().context("spawn weston")?;
+        let mut process = spawn_dying_with_parent_async(command).context("spawn weston")?;
         info!("weston spawned {:?}", process.id());
 
         process.for_stdout_line(|line| {
