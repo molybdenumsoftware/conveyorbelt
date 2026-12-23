@@ -1,17 +1,16 @@
 #![cfg(target_os = "linux")]
 
-use std::process::Stdio;
+use std::process::{Child, Stdio};
 
 use anyhow::Context as _;
 use async_tempfile::TempDir;
-use droppy_child::DroppyChild;
 use for_stdoutput_line::ForStdoutputLineStd as _;
 use tracing::info;
 
 #[derive(Debug)]
 pub(crate) struct DBusSession {
     #[allow(dead_code)]
-    process: DroppyChild,
+    process: Child,
     _socket_dir: TempDir,
     socket_address: String,
 }
@@ -54,7 +53,7 @@ impl DBusSession {
         });
 
         Ok(Self {
-            process: DroppyChild::new(process),
+            process,
             _socket_dir: socket_dir,
             socket_address,
         })
