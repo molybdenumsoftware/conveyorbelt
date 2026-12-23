@@ -1,10 +1,9 @@
 #![cfg(target_os = "linux")]
 
-use std::process::Stdio;
+use std::process::{Child, Stdio};
 
 use anyhow::Context as _;
 use async_tempfile::TempDir;
-use droppy_child::DroppyChild;
 use for_stdoutput_line::ForStdoutputLineStd as _;
 use tracing::info;
 
@@ -12,7 +11,7 @@ use tracing::info;
 pub struct Weston {
     _socket_dir: TempDir,
     socket: String,
-    _child: DroppyChild,
+    _child: Child,
 }
 
 impl Weston {
@@ -59,7 +58,7 @@ impl Weston {
         Ok(Self {
             _socket_dir: socket_dir,
             socket,
-            _child: DroppyChild::new(process),
+            _child: process,
         })
     }
 
