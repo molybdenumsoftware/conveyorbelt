@@ -1,10 +1,12 @@
 #![cfg(target_os = "linux")]
 
-use std::process::{Child, Stdio};
+use std::process::Stdio;
 
 use anyhow::Context as _;
 use async_tempfile::TempDir;
-use for_stdoutput_line::ForStdoutputLineStd as _;
+use for_stdoutput_line::ForStdoutputLine as _;
+use futures::FutureExt;
+use tokio::process::{Child, Command};
 use tracing::info;
 
 #[derive(Debug)]
@@ -25,7 +27,7 @@ impl DBusSession {
         let socket_path = socket_dir.dir_path().join("socket");
         let socket_path = socket_path.as_path().to_str().context("path to str")?;
         let socket_address = format!("unix:path={socket_path}");
-        let mut command = std::process::Command::new(env!("DBUS_DAEMON_EXE"));
+        let mut command = Command::new(env!("DBUS_DAEMON_EXE"));
 
         command
             .env_clear()
@@ -42,14 +44,16 @@ impl DBusSession {
 
         info!("{command:?}");
         let mut process = command.spawn().context("spawn dbus-daemon")?;
-        info!("dbus-daemon spawned {}", process.id());
+        info!("dbus-daemon spawned {:?}", process.id());
 
         process.for_stderr_line(|line| {
             info!("dbus-daemon stderr: {line}");
+            async {}.boxed()
         });
 
         process.for_stdout_line(|line| {
             info!("dbus-daemon stdout: {line}");
+            async {}.boxed()
         });
 
         Ok(Self {
