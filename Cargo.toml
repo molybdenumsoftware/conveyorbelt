@@ -30,7 +30,7 @@ static-web-server = { version = "3.0.0-beta.5", default-features = false }
 strip-ansi-escapes = { version = "*", default-features = false }
 syn = { version = "*", default-features = false, features = ["full", "parsing", "printing", "proc-macro"] }
 time = { version = "*", default-features = false, features = ["formatting", "macros"] }
-tokio = { version = "*", default-features = false, features = ["io-util", "macros", "process"] }
+tokio = { version = "*", default-features = false, features = ["io-util", "macros", "process", "rt-multi-thread"] }
 tracing = { version = "*", default-features = false }
 tracing-subscriber = { version = "*", default-features = false, features = ["env-filter", "local-time"] }
 ur-taking-me-with-you = { version = "*", default-features = false, features = ["tokio"] }

@@ -6,16 +6,29 @@ mod script;
 mod timeout;
 mod weston;
 
+use std::sync::LazyLock;
+
 pub use fixture::Fixture;
 pub use html_page::HtmlPage;
 pub use script::Script;
 pub use timeout::timeout;
+use tokio::runtime::Runtime;
 
 use crate::environment::test_environment;
 
-pub async fn test(test: impl AsyncFn()) {
-    // initialize tracing-subscriber
-    let _ = test_environment().await;
+static RUNTIME: LazyLock<Runtime> = LazyLock::new(|| {
+    tokio::runtime::Builder::new_multi_thread()
+        .thread_name("test-rt")
+        .enable_all()
+        .build()
+        .expect("build runtime")
+});
 
-    timeout::timeout(test()).await;
+pub fn test(test: impl AsyncFn()) {
+    RUNTIME.block_on(async {
+        // initialize tracing-subscriber
+        let _ = test_environment().await;
+
+        timeout::timeout(test()).await;
+    });
 }

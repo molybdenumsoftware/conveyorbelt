@@ -26,9 +26,9 @@ pub fn apply(
         orig.sig.ident = suffixed_ident.clone();
 
         let wrapper = quote! {
-            #[tokio::test]
-            async fn #orig_ident() {
-                test_util::test(#suffixed_ident).await;
+            #[test]
+            fn #orig_ident() {
+                test_util::test(#suffixed_ident);
             }
         };
 
