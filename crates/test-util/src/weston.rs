@@ -49,6 +49,9 @@ impl Weston {
                 &format!("--socket={}", socket),
                 &format!("--height={}", Self::HEIGHT),
                 &format!("--width={}", Self::WIDTH),
+                // seems to avoid some supposedly harmless browser log line
+                // ERROR:content/browser/browser_main_loop.cc:293] Gdk: gdk_seat_get_keyboard: assertion 'GDK_IS_SEAT (seat)' failed
+                "--fake-seat",
             ])
             .env("HOME", home.dir_path())
             .arg("--modules=systemd-notify.so")
