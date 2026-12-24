@@ -1,3 +1,7 @@
+async fn fixture() -> anyhow::Result<Fixture> {
+    Fixture::init(env!("CARGO_BIN_EXE_conveyorbelt")).await
+}
+
 #[test_macro::apply]
 mod for_macro {
     use std::{
@@ -21,10 +25,6 @@ mod for_macro {
 
     const LN_EXE: &str = env!("LN_EXE");
     const UNLINK_EXE: &str = env!("UNLINK_EXE");
-
-    async fn fixture() -> anyhow::Result<Fixture> {
-        Fixture::init(env!("CARGO_BIN_EXE_conveyorbelt")).await
-    }
 
     #[tokio::test]
     async fn page_content_is_served() {
