@@ -2,11 +2,14 @@
 
 use std::process::Stdio;
 
-use anyhow::Context as _;
+use anyhow::{Context as _, bail};
 use async_tempfile::TempDir;
 use for_stdoutput_line::ForStdoutputLine as _;
 use futures::FutureExt;
-use tokio::process::{Child, Command};
+use tokio::{
+    net::UnixDatagram,
+    process::{Child, Command},
+};
 use tracing::info;
 use ur_taking_me_with_you::spawn_dying_with_parent_async;
 
@@ -16,6 +19,7 @@ pub(crate) struct DBusSession {
     process: Child,
     _socket_dir: TempDir,
     socket_address: String,
+    _notify_socket: UnixDatagram,
 }
 
 impl DBusSession {
@@ -30,6 +34,10 @@ impl DBusSession {
         let socket_address = format!("unix:path={socket_path}");
         let mut command = Command::new(env!("DBUS_DAEMON_EXE"));
 
+        let notify_socket_path = socket_dir.join("notify.sock");
+        let notify_socket =
+            UnixDatagram::bind(&notify_socket_path).context("bind notify socket")?;
+
         command
             .env_clear()
             .args([
@@ -40,12 +48,26 @@ impl DBusSession {
             ])
             .arg("--address")
             .arg(&socket_address)
+            .env("NOTIFY_SOCKET", notify_socket_path)
             .stdout(Stdio::piped())
             .stderr(Stdio::piped());
 
         info!("{command:?}");
         let mut process = spawn_dying_with_parent_async(command).context("spawn dbus-daemon")?;
         info!("dbus-daemon spawned {:?}", process.id());
+
+        let mut notification = [0; 7];
+        notify_socket
+            .recv(&mut notification)
+            .await
+            .context("receive from notify socket")?;
+
+        let notification =
+            String::from_utf8(notification.into()).context("notification to string")?;
+
+        if notification != "READY=1" {
+            bail!("{notification:?}");
+        }
 
         process.for_stderr_line(|line| {
             info!("dbus-daemon stderr: {line}");
@@ -57,10 +79,13 @@ impl DBusSession {
             async {}.boxed()
         });
 
+        info!("dbus ready");
+
         Ok(Self {
             process,
             _socket_dir: socket_dir,
             socket_address,
+            _notify_socket: notify_socket,
         })
     }
 }
