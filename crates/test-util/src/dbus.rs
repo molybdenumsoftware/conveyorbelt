@@ -57,6 +57,16 @@ impl DBusSession {
         let mut process = spawn_dying_with_parent_async(command).context("spawn dbus-daemon")?;
         info!("dbus-daemon spawned {:?}", process.id());
 
+        process.for_stderr_line(|line| {
+            info!("dbus-daemon stderr: {line}");
+            async {}.boxed()
+        });
+
+        process.for_stdout_line(|line| {
+            info!("dbus-daemon stdout: {line}");
+            async {}.boxed()
+        });
+
         let mut notification = [0; 7];
         notify_socket
             .recv(&mut notification)
@@ -69,16 +79,6 @@ impl DBusSession {
         if notification != "READY=1" {
             bail!("{notification:?}");
         }
-
-        process.for_stderr_line(|line| {
-            info!("dbus-daemon stderr: {line}");
-            async {}.boxed()
-        });
-
-        process.for_stdout_line(|line| {
-            info!("dbus-daemon stdout: {line}");
-            async {}.boxed()
-        });
 
         info!("dbus ready");
 
