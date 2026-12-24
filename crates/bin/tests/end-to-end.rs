@@ -26,7 +26,6 @@ mod for_macro {
     const LN_EXE: &str = env!("LN_EXE");
     const UNLINK_EXE: &str = env!("UNLINK_EXE");
 
-    #[tokio::test]
     async fn page_content_is_served() {
         let fixture = fixture().await.unwrap();
 
@@ -65,7 +64,6 @@ mod for_macro {
         assert_eq!(title, "some page");
     }
 
-    #[tokio::test]
     async fn default_404_page() {
         let fixture = fixture().await.unwrap();
         let noop = Script::noop().into_executable().await.unwrap();
@@ -89,7 +87,6 @@ mod for_macro {
         assert_eq!(response_status, 404);
     }
 
-    #[tokio::test]
     async fn browser_is_launched() {
         let fixture = fixture().await.unwrap();
         let noop = Script::noop().into_executable().await.unwrap();
@@ -100,7 +97,6 @@ mod for_macro {
         subject.connect_to_browser().await.unwrap();
     }
 
-    #[tokio::test]
     async fn when_browser_terminates() {
         let fixture = fixture().await.unwrap();
         let noop = Script::noop().into_executable().await.unwrap();
@@ -128,7 +124,6 @@ mod for_macro {
         assert_eq!(exit_status.code(), Some(1));
     }
 
-    #[tokio::test]
     async fn browser_logs() {
         let fixture = fixture().await.unwrap();
         let noop = Script::noop().into_executable().await.unwrap();
@@ -139,7 +134,6 @@ mod for_macro {
         subject.wait_stderr(":WARNING:").await.unwrap();
     }
 
-    #[tokio::test]
     async fn launched_browser_has_one_page() {
         let fixture = fixture().await.unwrap();
         let noop = Script::noop().into_executable().await.unwrap();
@@ -167,7 +161,6 @@ mod for_macro {
         assert_eq!(actual, 1);
     }
 
-    #[tokio::test]
     async fn launched_browser_has_head() {
         let fixture = fixture().await.unwrap();
         let noop = Script::noop().into_executable().await.unwrap();
@@ -186,7 +179,6 @@ mod for_macro {
         assert!(!user_agent.contains("HeadlessChrome"), "{user_agent}");
     }
 
-    #[tokio::test]
     async fn custom_404_page() {
         let fixture = fixture().await.unwrap();
 
@@ -226,7 +218,6 @@ mod for_macro {
         assert_eq!(title, "ain't found");
     }
 
-    #[tokio::test]
     async fn html_extension_can_be_omitted() {
         let fixture = fixture().await.unwrap();
         fixture.write_file(".gitignore", "/out").await.unwrap();
@@ -267,7 +258,6 @@ mod for_macro {
         assert_eq!(title, "I can haz pretty path");
     }
 
-    #[tokio::test]
     async fn index_html() {
         let fixture = fixture().await.unwrap();
         fixture.write_file(".gitignore", "/out").await.unwrap();
@@ -306,7 +296,6 @@ mod for_macro {
         assert_eq!(title, "I am root");
     }
 
-    #[tokio::test]
     async fn mime_types() {
         let fixture = fixture().await.unwrap();
         fixture.write_file(".gitignore", "/out").await.unwrap();
@@ -362,7 +351,6 @@ mod for_macro {
         assert!(content.contains("I am text"));
     }
 
-    #[tokio::test]
     async fn ignore_hidden_files() {
         let fixture = fixture().await.unwrap();
         fixture.write_file(".gitignore", "/out").await.unwrap();
@@ -400,7 +388,6 @@ mod for_macro {
         assert_eq!(response.status, 404);
     }
 
-    #[tokio::test]
     async fn forbid_symlinks() {
         let fixture = fixture().await.unwrap();
         fixture.write_file(".gitignore", "/out").await.unwrap();
@@ -440,7 +427,6 @@ mod for_macro {
         assert_eq!(response.status, 403);
     }
 
-    #[tokio::test]
     async fn sigint() {
         let fixture = fixture().await.unwrap();
         let noop = Script::noop().into_executable().await.unwrap();
@@ -460,7 +446,6 @@ mod for_macro {
         assert_eq!(status.code(), Some(0));
     }
 
-    #[tokio::test]
     async fn sigterm() {
         let fixture = fixture().await.unwrap();
         let noop = Script::noop().into_executable().await.unwrap();
@@ -481,7 +466,6 @@ mod for_macro {
     }
 
     #[cfg(not(target_os = "macos"))]
-    #[tokio::test]
     async fn cannot_find_browser_executable() {
         let mut fixture = fixture().await.unwrap();
         let noop = Script::noop().into_executable().await.unwrap();
@@ -497,7 +481,6 @@ mod for_macro {
         assert_eq!(status.code(), Some(1));
     }
 
-    #[tokio::test]
     async fn not_inside_a_git_work_tree() {
         let fixture = fixture().await.unwrap();
         fs::remove_dir_all(fixture.root().join(".git"))
@@ -514,7 +497,6 @@ mod for_macro {
         assert_eq!(status.code(), Some(1));
     }
 
-    #[tokio::test]
     async fn build_command_not_found() {
         let fixture = fixture().await.unwrap();
         let mut subject = fixture
@@ -528,7 +510,6 @@ mod for_macro {
         assert_eq!(status.code(), Some(1));
     }
 
-    #[tokio::test]
     async fn subsequent_build_failed_to_spawn() {
         let fixture = fixture().await.unwrap();
         let build_command = Script::noop().into_executable().await.unwrap();
@@ -548,7 +529,6 @@ mod for_macro {
         assert_eq!(status.code(), Some(1));
     }
 
-    #[tokio::test]
     async fn subsequent_build_terminated_with_failure() {
         let fixture = fixture().await.unwrap();
         let build_command = Script::noop().into_executable().await.unwrap();
@@ -566,7 +546,6 @@ mod for_macro {
         subject.wait_stderr("exit with 1").await.unwrap();
     }
 
-    #[tokio::test]
     async fn build_process_restart() {
         let fixture = fixture().await.unwrap();
         fixture.write_file(".gitignore", "/out").await.unwrap();
@@ -600,7 +579,6 @@ mod for_macro {
         subject.wait_stderr("build: stderr: hello").await.unwrap();
     }
 
-    #[tokio::test]
     async fn build_command_not_executable() {
         let fixture = fixture().await.unwrap();
         let build_command = Script::noop().into_executable().await.unwrap();
@@ -618,7 +596,6 @@ mod for_macro {
         assert_eq!(status.code(), Some(1));
     }
 
-    #[tokio::test]
     async fn initial_build_fail() {
         let fixture = fixture().await.unwrap();
         let build_command = Script::nu("exit 1").into_executable().await.unwrap();
@@ -629,7 +606,6 @@ mod for_macro {
         subject.wait_stderr("exit with 1").await.unwrap();
     }
 
-    #[tokio::test]
     async fn build_command_stderr() {
         let fixture = fixture().await.unwrap();
         let build_command = Script::nu("print -e '👋🏼'").into_executable().await.unwrap();
@@ -640,7 +616,6 @@ mod for_macro {
         subject.wait_stderr("build: stderr: 👋🏼").await.unwrap();
     }
 
-    #[tokio::test]
     async fn build_command_stdout() {
         let fixture = fixture().await.unwrap();
         let build_command = Script::nu("print '👋🏼'").into_executable().await.unwrap();
@@ -651,7 +626,6 @@ mod for_macro {
         subject.wait_stderr("build: stdout: 👋🏼").await.unwrap();
     }
 
-    #[tokio::test]
     async fn build_failure_followed_by_success() {
         let fixture = fixture().await.unwrap();
         let build_command = Script::noop().into_executable().await.unwrap();
@@ -673,7 +647,6 @@ mod for_macro {
         subject.wait_browser_reload().await.unwrap();
     }
 
-    #[tokio::test]
     async fn browser_window_not_at_default_chromiumoxide_dimensions() {
         let fixture = fixture().await.unwrap();
         let noop = Script::noop().into_executable().await.unwrap();
@@ -706,7 +679,6 @@ mod for_macro {
         assert!(window_bounds.height.unwrap() > 600);
     }
 
-    #[tokio::test]
     async fn build_not_executed_on_git_ignored_file_create() {
         let fixture = fixture().await.unwrap();
         fixture
@@ -749,7 +721,6 @@ mod for_macro {
         );
     }
 
-    #[tokio::test]
     async fn build_not_executed_on_git_ignored_file_modify() {
         let fixture = fixture().await.unwrap();
         fixture
@@ -793,7 +764,6 @@ mod for_macro {
         );
     }
 
-    #[tokio::test]
     async fn build_not_executed_on_git_ignored_file_remove() {
         let fixture = fixture().await.unwrap();
         fixture
@@ -837,7 +807,6 @@ mod for_macro {
         );
     }
 
-    #[tokio::test]
     async fn build_on_file_creation() {
         let fixture = fixture().await.unwrap();
         let noop = Script::noop().into_executable().await.unwrap();
@@ -850,7 +819,6 @@ mod for_macro {
         subject.wait_stderr("build: spawned ").await.unwrap();
     }
 
-    #[tokio::test]
     async fn build_on_file_change() {
         let fixture = fixture().await.unwrap();
         let noop = Script::noop().into_executable().await.unwrap();
@@ -865,7 +833,6 @@ mod for_macro {
         subject.wait_stderr("build: spawned ").await.unwrap();
     }
 
-    #[tokio::test]
     async fn build_on_file_removal() {
         let fixture = fixture().await.unwrap();
         let noop = Script::noop().into_executable().await.unwrap();
@@ -880,7 +847,6 @@ mod for_macro {
         subject.wait_stderr("build: spawned ").await.unwrap();
     }
 
-    #[tokio::test]
     async fn browser_reloads_following_build() {
         let fixture = fixture().await.unwrap();
         let noop = Script::noop().into_executable().await.unwrap();
@@ -894,7 +860,6 @@ mod for_macro {
         subject.wait_browser_reload().await.unwrap();
     }
 
-    #[tokio::test]
     async fn serve_dir_exists_after_termination() {
         let fixture = fixture().await.unwrap();
 
@@ -911,7 +876,6 @@ mod for_macro {
         assert!(std::fs::exists(fixture.root().join("out")).unwrap())
     }
 
-    #[tokio::test]
     async fn cdp_errors_are_reported() {
         let fixture = fixture().await.unwrap();
         let noop = Script::noop().into_executable().await.unwrap();
@@ -935,7 +899,6 @@ mod for_macro {
         subject.wait_stderr("WS Connection error:").await.unwrap();
     }
 
-    #[tokio::test]
     async fn build_succeeds_while_being_terminated() {
         let fixture = fixture().await.unwrap();
         let build_command = Script::noop().into_executable().await.unwrap();
@@ -971,7 +934,6 @@ mod for_macro {
         subject.wait_stderr("build: spawned ").await.unwrap();
     }
 
-    #[tokio::test]
     async fn symlink_serve_path() {
         let fixture = fixture().await.unwrap();
 
@@ -1004,7 +966,6 @@ mod for_macro {
         assert_eq!(title, "some title");
     }
 
-    #[tokio::test]
     async fn serve_path_resolved_at_request_time() {
         let fixture = fixture().await.unwrap();
         fixture.write_file(".gitignore", "/out").await.unwrap();
@@ -1058,7 +1019,6 @@ mod for_macro {
         assert_eq!(title, "second title");
     }
 
-    #[tokio::test]
     async fn build_command_arg_is_invocation_with_arguments() {
         let fixture = fixture().await.unwrap();
         fixture.write_file(".gitignore", "/out").await.unwrap();

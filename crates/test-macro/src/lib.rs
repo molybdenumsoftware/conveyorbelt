@@ -24,7 +24,6 @@ pub fn apply(
         let orig_ident = orig.sig.ident;
         let suffixed_ident = format_ident!("{}_orig", orig_ident);
         orig.sig.ident = suffixed_ident.clone();
-        orig.attrs.clear();
 
         let wrapper = quote! {
             #[tokio::test]
