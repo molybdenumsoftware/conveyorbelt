@@ -21,11 +21,6 @@ pub fn apply(
             continue;
         };
 
-        if orig.attrs.is_empty() {
-            out.extend(orig.into_token_stream());
-            continue;
-        }
-
         let orig_ident = orig.sig.ident;
         let suffixed_ident = format_ident!("{}_orig", orig_ident);
         orig.sig.ident = suffixed_ident.clone();
