@@ -2,11 +2,14 @@
 
 use std::process::Stdio;
 
-use anyhow::Context as _;
+use anyhow::{Context as _, bail};
 use async_tempfile::TempDir;
 use for_stdoutput_line::ForStdoutputLine as _;
 use futures::FutureExt;
-use tokio::process::{Child, Command};
+use tokio::{
+    net::UnixDatagram,
+    process::{Child, Command},
+};
 use tracing::info;
 use ur_taking_me_with_you::spawn_dying_with_parent_async;
 
@@ -15,6 +18,7 @@ pub struct Weston {
     _socket_dir: TempDir,
     socket: String,
     _child: Child,
+    _notify_socket: UnixDatagram,
 }
 
 impl Weston {
@@ -32,6 +36,10 @@ impl Weston {
             .context("socket path to str")?
             .to_string();
 
+        let notify_socket_path = socket_dir.join("notify.sock");
+        let notify_socket =
+            UnixDatagram::bind(&notify_socket_path).context("bind notify socket")?;
+
         let mut command = Command::new(env!("WESTON_EXE"));
 
         command
@@ -43,6 +51,8 @@ impl Weston {
                 &format!("--width={}", Self::WIDTH),
             ])
             .env("HOME", home.dir_path())
+            .arg("--modules=systemd-notify.so")
+            .env("NOTIFY_SOCKET", notify_socket_path)
             .stdout(Stdio::piped())
             .stderr(Stdio::piped());
 
@@ -60,10 +70,26 @@ impl Weston {
             async {}.boxed()
         });
 
+        let mut notification = [0; 7];
+        notify_socket
+            .recv(&mut notification)
+            .await
+            .context("receive from notify socket")?;
+
+        let notification =
+            String::from_utf8(notification.into()).context("notification to string")?;
+
+        if notification != "READY=1" {
+            bail!("{notification:?}");
+        }
+
+        info!("weston ready");
+
         Ok(Self {
             _socket_dir: socket_dir,
             socket,
             _child: process,
+            _notify_socket: notify_socket,
         })
     }
 
