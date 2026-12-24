@@ -20,7 +20,7 @@ pub(crate) struct TestEnvironment {
     weston: crate::weston::Weston,
     #[cfg(target_os = "linux")]
     dbus: crate::dbus::DBusSession,
-    _home: TempDir,
+    home: TempDir,
 }
 
 impl TestEnvironment {
@@ -42,7 +42,7 @@ impl TestEnvironment {
             weston: crate::weston::Weston::spawn(&home).await?,
             #[cfg(target_os = "linux")]
             dbus: crate::dbus::DBusSession::spawn().await?,
-            _home: home,
+            home,
         };
 
         info!("shared environment initialized");
@@ -57,5 +57,9 @@ impl TestEnvironment {
     #[cfg(target_os = "linux")]
     pub(crate) fn dbus(&self) -> &crate::dbus::DBusSession {
         &self.dbus
+    }
+
+    pub(crate) fn home(&self) -> &TempDir {
+        &self.home
     }
 }

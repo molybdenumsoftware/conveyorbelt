@@ -15,7 +15,7 @@ use tokio::process::Command;
 use tokio::sync::mpsc;
 use tracing::info;
 
-use crate::environment::ENV_FILTER_VAR;
+use crate::environment::{ENV_FILTER_VAR, test_environment};
 use crate::fixture::subject::Subject;
 
 pub struct Fixture {
@@ -74,6 +74,7 @@ impl Fixture {
         command
             .current_dir(&self.root)
             .env_clear()
+            .env("HOME", test_environment().await.home().dir_path())
             .env(TESTING_MODE, "true")
             .env(
                 ENV_FILTER_VAR,
