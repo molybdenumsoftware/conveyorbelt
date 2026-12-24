@@ -15,7 +15,7 @@ use tokio::process::Command;
 use tokio::sync::mpsc;
 use tracing::info;
 
-use crate::ENV_FILTER_VAR;
+use crate::environment::ENV_FILTER_VAR;
 use crate::fixture::subject::Subject;
 
 pub struct Fixture {
@@ -90,11 +90,11 @@ impl Fixture {
             )
             .env(
                 "DBUS_SESSION_BUS_ADDRESS",
-                crate::test_environment().await.dbus.socket_address(),
+                crate::test_environment().await.dbus().socket_address(),
             )
             .env(
                 "DBUS_SYSTEM_BUS_ADDRESS",
-                crate::test_environment().await.dbus.socket_address(),
+                crate::test_environment().await.dbus().socket_address(),
             );
 
         if let Some(ref browser) = self.browser {
