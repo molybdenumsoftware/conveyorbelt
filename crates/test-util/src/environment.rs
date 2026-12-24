@@ -1,5 +1,6 @@
 use anyhow::Context as _;
 use async_tempfile::TempDir;
+use futures::future::{select, try_join};
 use tokio::sync::OnceCell;
 use tracing::info;
 use tracing_subscriber::fmt::time::UtcTime;
@@ -35,13 +36,38 @@ impl TestEnvironment {
             )))
             .init();
 
-        let home = TempDir::new().await.context("create temp home")?;
+        let home = async { TempDir::new().await.context("create temp home") };
+
+        #[cfg(target_os = "linux")]
+        let (home, dbus, weston) = {
+            use futures::future::Either;
+
+            use crate::dbus::DBusSession;
+            use crate::weston::Weston;
+
+            match select(Box::pin(home), Box::pin(DBusSession::spawn())).await {
+                Either::Left((home, dbus)) => {
+                    let home = home?;
+                    let (dbus, weston) = try_join(dbus, Box::pin(Weston::spawn(&home))).await?;
+                    (home, dbus, weston)
+                }
+                Either::Right((dbus, home)) => {
+                    let dbus = dbus?;
+                    let home = home.await?;
+                    let weston = Weston::spawn(&home).await?;
+                    (home, dbus, weston)
+                }
+            }
+        };
+
+        #[cfg(not(target_os = "linux"))]
+        let home = home.await?;
 
         let shared_environment = Self {
             #[cfg(target_os = "linux")]
-            weston: crate::weston::Weston::spawn(&home).await?,
+            weston,
             #[cfg(target_os = "linux")]
-            dbus: crate::dbus::DBusSession::spawn().await?,
+            dbus,
             home,
         };
 
