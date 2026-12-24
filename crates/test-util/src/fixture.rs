@@ -125,7 +125,7 @@ impl Fixture {
             let stderr_tx = stderr_tx.clone();
             async move {
                 info!("subject stderr: {line}");
-                stderr_tx.send(line).await.expect("never closes");
+                _ = stderr_tx.send(line).await;
             }
             .boxed()
         });
