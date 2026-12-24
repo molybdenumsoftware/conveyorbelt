@@ -27,7 +27,7 @@ impl DBusSession {
         &self.socket_address
     }
 
-    pub(crate) async fn spawn() -> anyhow::Result<DBusSession> {
+    pub(crate) async fn spawn(home: &TempDir) -> anyhow::Result<DBusSession> {
         let socket_dir = TempDir::new().await.context("temp dir")?;
         let socket_path = socket_dir.dir_path().join("socket");
         let socket_path = socket_path.as_path().to_str().context("path to str")?;
@@ -49,6 +49,7 @@ impl DBusSession {
             .arg("--address")
             .arg(&socket_address)
             .env("NOTIFY_SOCKET", notify_socket_path)
+            .env("HOME", home.dir_path())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped());
 
