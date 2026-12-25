@@ -4,6 +4,7 @@ mod fixture;
 mod html_page;
 mod script;
 mod timeout;
+mod trace;
 mod weston;
 
 use std::sync::LazyLock;

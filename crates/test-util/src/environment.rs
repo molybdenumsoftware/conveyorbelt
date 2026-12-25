@@ -3,7 +3,6 @@ use async_tempfile::TempDir;
 use futures::future::try_join;
 use tokio::sync::OnceCell;
 use tracing::info;
-use tracing_subscriber::fmt::time::UtcTime;
 
 pub(crate) const ENV_FILTER_VAR: &str = "LOG";
 
@@ -26,16 +25,7 @@ pub(crate) struct TestEnvironment {
 
 impl TestEnvironment {
     async fn init() -> anyhow::Result<Self> {
-        tracing_subscriber::fmt()
-            .with_test_writer()
-            .with_ansi_sanitization(false)
-            .with_target(false)
-            .with_level(false)
-            .with_timer(UtcTime::new(time::macros::format_description!(
-                "[hour]:[minute]:[second].[subsecond digits:3]Z"
-            )))
-            .init();
-
+        crate::trace::init();
         let home = TempDir::new().await.context("create temp home")?;
 
         #[cfg(target_os = "linux")]
