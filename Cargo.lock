@@ -2245,7 +2245,6 @@ dependencies = [
  "git2",
  "indoc",
  "maud 0.28.0",
- "regex",
  "rustix",
  "serde_json",
  "state-for-testing",

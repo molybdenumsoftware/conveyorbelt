@@ -145,7 +145,6 @@ mod subject {
         FutureExt, StreamExt as _,
         future::{BoxFuture, Either, select},
     };
-    use regex::Regex;
     use rustix::process::{Pid, Signal, kill_process, kill_process_group};
     use state_for_testing::StateForTesting;
     use tokio::{
@@ -255,8 +254,7 @@ mod subject {
             >,
         > {
             let pat = pat.into();
-            let pat = Regex::new(&pat)?;
-            info!("wait stderr line matching {pat:?}");
+            info!("wait stderr line with: {pat}");
             let stderr_rx = &mut self.stderr_rx;
 
             let match_ = async move {
@@ -268,8 +266,8 @@ mod subject {
 
                     let line = strip_ansi_escapes::strip_str(&line);
 
-                    if pat.is_match(&line) {
-                        info!("stderr match for: {pat:?}");
+                    if line.contains(&pat) {
+                        info!("stderr match for: {pat}");
                         break;
                     }
                 }
