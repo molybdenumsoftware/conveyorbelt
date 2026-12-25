@@ -5,12 +5,11 @@ use std::process::Stdio;
 
 use anyhow::{Context as _, bail};
 use async_tempfile::TempDir;
-use for_stdoutput_line::ForStdoutputLine as _;
-use futures::FutureExt as _;
 use git2::Repository;
 use state_for_testing::TESTING_MODE;
 use tokio::fs;
 use tokio::fs::create_dir_all;
+use tokio::io::{AsyncBufReadExt, BufReader};
 use tokio::process::Command;
 use tokio::sync::mpsc;
 use tracing::info;
@@ -120,14 +119,13 @@ impl Fixture {
         info!("subject spawned {id}");
         let (stderr_tx, stderr_rx) = mpsc::channel(tokio::sync::Semaphore::MAX_PERMITS);
 
-        process.for_stderr_line(move |line| {
-            let line = line.to_owned();
-            let stderr_tx = stderr_tx.clone();
-            async move {
+        let lines = process.stderr.take().context("take stderr")?;
+        let mut lines = BufReader::new(lines).lines();
+        tokio::spawn(async move {
+            while let Ok(Some(line)) = lines.next_line().await {
                 info!("subject stderr: {line}");
                 _ = stderr_tx.send(line).await;
             }
-            .boxed()
         });
 
         Ok(Subject::new(process, stderr_rx))

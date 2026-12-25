@@ -4,9 +4,8 @@ use std::process::Stdio;
 
 use anyhow::{Context as _, bail};
 use async_tempfile::TempDir;
-use for_stdoutput_line::ForStdoutputLine as _;
-use futures::FutureExt;
 use tokio::{
+    io::{AsyncBufReadExt as _, BufReader},
     net::UnixDatagram,
     process::{Child, Command},
 };
@@ -57,14 +56,20 @@ impl DBusSession {
         let mut process = spawn_dying_with_parent_async(command).context("spawn dbus-daemon")?;
         info!("dbus-daemon spawned {:?}", process.id());
 
-        process.for_stderr_line(|line| {
-            info!("dbus-daemon stderr: {line}");
-            async {}.boxed()
+        let stderr = process.stderr.take().context("take stderr")?;
+        let mut stderr = BufReader::new(stderr).lines();
+        tokio::spawn(async move {
+            while let Ok(Some(line)) = stderr.next_line().await {
+                info!("dbus-daemon stderr: {line}");
+            }
         });
 
-        process.for_stdout_line(|line| {
-            info!("dbus-daemon stdout: {line}");
-            async {}.boxed()
+        let stdout = process.stdout.take().context("take stdout")?;
+        let mut stdout = BufReader::new(stdout).lines();
+        tokio::spawn(async move {
+            while let Ok(Some(line)) = stdout.next_line().await {
+                info!("dbus-daemon stdout: {line}");
+            }
         });
 
         let mut notification = [0; 7];

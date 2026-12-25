@@ -4,9 +4,8 @@ use std::process::Stdio;
 
 use anyhow::{Context as _, bail};
 use async_tempfile::TempDir;
-use for_stdoutput_line::ForStdoutputLine as _;
-use futures::FutureExt;
 use tokio::{
+    io::{AsyncBufReadExt as _, BufReader},
     net::UnixDatagram,
     process::{Child, Command},
 };
@@ -63,14 +62,20 @@ impl Weston {
         let mut process = spawn_dying_with_parent_async(command).context("spawn weston")?;
         info!("weston spawned {:?}", process.id());
 
-        process.for_stdout_line(|line| {
-            info!("weston stdout: {line}");
-            async {}.boxed()
+        let stdout = process.stdout.take().context("take stdout")?;
+        let mut stdout = BufReader::new(stdout).lines();
+        tokio::spawn(async move {
+            while let Ok(Some(line)) = stdout.next_line().await {
+                info!("weston stdout: {line}");
+            }
         });
 
-        process.for_stderr_line(|line| {
-            info!("weston stderr: {line}");
-            async {}.boxed()
+        let stderr = process.stderr.take().context("take stderr")?;
+        let mut stderr = BufReader::new(stderr).lines();
+        tokio::spawn(async move {
+            while let Ok(Some(line)) = stderr.next_line().await {
+                info!("weston stderr: {line}");
+            }
         });
 
         let mut notification = [0; 7];

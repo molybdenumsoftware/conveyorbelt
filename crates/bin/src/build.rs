@@ -3,11 +3,10 @@ use std::{
     process::Stdio,
 };
 
-use anyhow::{Context, Ok};
-use for_stdoutput_line::ForStdoutputLine as _;
-use futures::FutureExt;
+use anyhow::Context;
 use rustix::process::{Pid, Signal, kill_process};
 use tokio::{
+    io::{AsyncBufReadExt, BufReader},
     process::{Child, Command},
     task,
 };
@@ -32,14 +31,20 @@ impl Build {
         let mut child = command.spawn().context("spawn command")?;
         let id = Pid::from_raw(child.id().context("get id")? as i32).context("pid from raw")?;
 
-        let stdout_join_handle = child.for_stdout_line(move |line| {
-            info!("stdout: {line}");
-            async {}.boxed()
+        let stdout = child.stdout.take().context("take stdout")?;
+        let mut stdout = BufReader::new(stdout).lines();
+        let stdout_join_handle = tokio::spawn(async move {
+            while let Ok(Some(line)) = stdout.next_line().await {
+                info!("stdout: {line}");
+            }
         });
 
-        let stderr_join_handle = child.for_stderr_line(move |line| {
-            info!("stderr: {line}");
-            async {}.boxed()
+        let stderr = child.stderr.take().context("take stderr")?;
+        let mut stderr = BufReader::new(stderr).lines();
+        let stderr_join_handle = tokio::spawn(async move {
+            while let Ok(Some(line)) = stderr.next_line().await {
+                info!("stderr: {line}");
+            }
         });
 
         info!("spawned {id:?}");
