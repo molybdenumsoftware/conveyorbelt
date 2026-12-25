@@ -22,10 +22,12 @@ pub fn apply(
         };
 
         let orig_ident = orig.sig.ident;
+        let orig_attrs = std::mem::take(&mut orig.attrs);
         let suffixed_ident = format_ident!("{}_orig", orig_ident);
         orig.sig.ident = suffixed_ident.clone();
 
         let wrapper = quote! {
+            #(#orig_attrs)*
             #[test]
             fn #orig_ident() {
                 test_util::test(#suffixed_ident);
@@ -33,7 +35,12 @@ pub fn apply(
         };
 
         out.extend(wrapper);
-        out.extend(orig.into_token_stream());
+
+        let orig = quote! {
+            #[allow(dead_code)]
+            #orig
+        };
+        out.extend(orig);
     }
 
     out.into()
