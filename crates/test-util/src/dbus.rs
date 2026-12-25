@@ -17,6 +17,7 @@ pub(crate) struct DBusSession {
     #[allow(dead_code)]
     process: Child,
     _socket_dir: TempDir,
+    _xdg_runtime_dir: TempDir,
     socket_address: String,
     _notify_socket: UnixDatagram,
 }
@@ -27,7 +28,8 @@ impl DBusSession {
     }
 
     pub(crate) async fn spawn(home: &TempDir) -> anyhow::Result<DBusSession> {
-        let socket_dir = TempDir::new().await.context("temp dir")?;
+        let socket_dir = TempDir::new().await.context("temp socket dir")?;
+        let xdg_runtime_dir = TempDir::new().await.context("temp xdg_runtime_dir")?;
         let socket_path = socket_dir.dir_path().join("socket");
         let socket_path = socket_path.as_path().to_str().context("path to str")?;
         let socket_address = format!("unix:path={socket_path}");
@@ -49,6 +51,7 @@ impl DBusSession {
             .arg(&socket_address)
             .env("NOTIFY_SOCKET", notify_socket_path)
             .env("HOME", home.dir_path())
+            .env("XDG_RUNTIME_DIR", xdg_runtime_dir.dir_path())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped());
 
@@ -90,6 +93,7 @@ impl DBusSession {
         Ok(Self {
             process,
             _socket_dir: socket_dir,
+            _xdg_runtime_dir: xdg_runtime_dir,
             socket_address,
             _notify_socket: notify_socket,
         })
