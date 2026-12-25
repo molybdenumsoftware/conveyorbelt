@@ -16,7 +16,8 @@ pub use timeout::timeout;
 use tokio::runtime::Runtime;
 
 static RUNTIME: LazyLock<Runtime> = LazyLock::new(|| {
-    tokio::runtime::Builder::new_multi_thread()
+    // stay on the single test thread to isolate traces
+    tokio::runtime::Builder::new_current_thread()
         .thread_name("test-rt")
         .enable_all()
         .build()
