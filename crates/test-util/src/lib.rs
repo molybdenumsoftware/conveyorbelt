@@ -23,8 +23,8 @@ static RUNTIME: LazyLock<Runtime> = LazyLock::new(|| {
         .expect("build runtime")
 });
 
-pub fn test(test: impl AsyncFn()) {
+pub fn test(test: impl Future<Output = ()>) {
     RUNTIME.block_on(async {
-        timeout::timeout(test()).await;
+        timeout::timeout(test).await;
     });
 }

@@ -1,6 +1,6 @@
 use proc_macro2::TokenStream;
-use quote::{ToTokens, format_ident, quote};
-use syn::{Item, parse_macro_input};
+use quote::ToTokens;
+use syn::{Item, parse_macro_input, parse_quote};
 
 #[proc_macro_attribute]
 pub fn apply(
@@ -16,31 +16,23 @@ pub fn apply(
     let mut out = TokenStream::new();
 
     for item in contents {
-        let Item::Fn(mut orig) = item else {
+        let Item::Fn(mut test) = item else {
             out.extend(item.into_token_stream());
             continue;
         };
 
-        let orig_ident = orig.sig.ident;
-        let orig_attrs = std::mem::take(&mut orig.attrs);
-        let suffixed_ident = format_ident!("{}_orig", orig_ident);
-        orig.sig.ident = suffixed_ident.clone();
+        let orig_block = &test.block;
 
-        let wrapper = quote! {
-            #(#orig_attrs)*
-            #[test]
-            fn #orig_ident() {
-                test_util::test(#suffixed_ident);
+        let block = parse_quote! {
+            {
+                test_util::test(async #orig_block);
             }
         };
 
-        out.extend(wrapper);
-
-        let orig = quote! {
-            #[allow(dead_code)]
-            #orig
-        };
-        out.extend(orig);
+        test.block = block;
+        test.attrs.push(parse_quote!(#[test]));
+        test.sig.asyncness = None;
+        out.extend(test.into_token_stream());
     }
 
     out.into()
