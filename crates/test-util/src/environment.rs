@@ -1,6 +1,5 @@
 use anyhow::Context as _;
 use async_tempfile::TempDir;
-use futures::future::try_join;
 use tracing::info;
 
 pub(crate) const ENV_FILTER_VAR: &str = "LOG";
@@ -20,7 +19,7 @@ impl TestEnvironment {
         let home = TempDir::new().await.context("create temp home")?;
 
         #[cfg(target_os = "linux")]
-        let (dbus, weston) = try_join(
+        let (dbus, weston) = futures::future::try_join(
             Box::pin(crate::dbus::DBusSession::spawn(&home)),
             Box::pin(crate::weston::Weston::spawn(&home)),
         )
