@@ -23,6 +23,7 @@ maud = { version = "*", default-features = false }
 notify = { version = "*", default-features = false, features = ["macos_fsevent", "tokio"] }
 proc-macro2 = { version = "*", default-features = false }
 quote = { version = "*", default-features = false, features = ["proc-macro"] }
+regex = { version = "*", default-features = false, features = ["perf", "std"] }
 rustix = { version = "*", default-features = false, features = ["process"] }
 serde = { version = "*", default-features = false }
 serde_json = { version = "*", default-features = false }
