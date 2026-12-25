@@ -6,6 +6,7 @@ pub(crate) const ENV_FILTER_VAR: &str = "LOG";
 
 #[derive(Debug)]
 pub(crate) struct TestEnvironment {
+    _tracing_subscriber: tracing::subscriber::DefaultGuard,
     #[cfg(target_os = "linux")]
     weston: crate::weston::Weston,
     #[cfg(target_os = "linux")]
@@ -15,7 +16,7 @@ pub(crate) struct TestEnvironment {
 
 impl TestEnvironment {
     pub(crate) async fn init() -> anyhow::Result<Self> {
-        crate::trace::init();
+        let tracing_subscriber = crate::trace::init();
         let home = TempDir::new().await.context("create temp home")?;
 
         #[cfg(target_os = "linux")]
@@ -26,6 +27,7 @@ impl TestEnvironment {
         .await?;
 
         let shared_environment = Self {
+            _tracing_subscriber: tracing_subscriber,
             #[cfg(target_os = "linux")]
             weston,
             #[cfg(target_os = "linux")]

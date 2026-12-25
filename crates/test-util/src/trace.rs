@@ -1,11 +1,8 @@
-use std::sync::OnceLock;
-
+use tracing::subscriber::{self, DefaultGuard};
 use tracing_subscriber::fmt::time::UtcTime;
 
-static _TRACE_INIT_LOCK: OnceLock<()> = OnceLock::new();
-
-pub(crate) fn init() {
-    _TRACE_INIT_LOCK.get_or_init(|| {
+pub(crate) fn init() -> DefaultGuard {
+    subscriber::set_default(
         tracing_subscriber::fmt()
             .with_test_writer()
             .with_ansi_sanitization(false)
@@ -14,6 +11,6 @@ pub(crate) fn init() {
             .with_timer(UtcTime::new(time::macros::format_description!(
                 "[hour]:[minute]:[second].[subsecond digits:3]Z"
             )))
-            .init();
-    });
+            .finish(),
+    )
 }
