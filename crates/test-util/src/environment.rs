@@ -1,18 +1,9 @@
 use anyhow::Context as _;
 use async_tempfile::TempDir;
 use futures::future::try_join;
-use tokio::sync::OnceCell;
 use tracing::info;
 
 pub(crate) const ENV_FILTER_VAR: &str = "LOG";
-
-pub(crate) static TEST_ENVIRONMENT: OnceCell<TestEnvironment> = OnceCell::const_new();
-
-pub(crate) async fn test_environment() -> &'static TestEnvironment {
-    TEST_ENVIRONMENT
-        .get_or_init(|| async { TestEnvironment::init().await.unwrap() })
-        .await
-}
 
 #[derive(Debug)]
 pub(crate) struct TestEnvironment {
@@ -24,7 +15,7 @@ pub(crate) struct TestEnvironment {
 }
 
 impl TestEnvironment {
-    async fn init() -> anyhow::Result<Self> {
+    pub(crate) async fn init() -> anyhow::Result<Self> {
         crate::trace::init();
         let home = TempDir::new().await.context("create temp home")?;
 

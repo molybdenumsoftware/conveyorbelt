@@ -15,10 +15,11 @@ use tokio::process::Command;
 use tokio::sync::mpsc;
 use tracing::info;
 
-use crate::environment::{ENV_FILTER_VAR, test_environment};
+use crate::environment::{ENV_FILTER_VAR, TestEnvironment};
 use crate::fixture::subject::Subject;
 
 pub struct Fixture {
+    environment: TestEnvironment,
     root: TempDir,
     subject_path: &'static str,
     browser: Option<String>,
@@ -26,6 +27,7 @@ pub struct Fixture {
 
 impl Fixture {
     pub async fn init(subject_path: &'static str) -> anyhow::Result<Self> {
+        let environment = TestEnvironment::init().await.context("init environment")?;
         let root = TempDir::new().await.context("create fixture dir")?;
         info!("fixture {:?}", root.dir_path());
         let browser = if let Ok(browser) = std::env::var("CHROMIUM_EXE_OVERRIDE") {
@@ -38,6 +40,7 @@ impl Fixture {
         info!("git init success");
 
         let fixture = Self {
+            environment,
             root,
             subject_path,
             browser: Some(browser),
@@ -74,7 +77,7 @@ impl Fixture {
         command
             .current_dir(&self.root)
             .env_clear()
-            .env("HOME", test_environment().await.home().dir_path())
+            .env("HOME", self.environment.home().dir_path())
             .env(TESTING_MODE, "true")
             .env(
                 ENV_FILTER_VAR,
@@ -85,17 +88,14 @@ impl Fixture {
 
         #[cfg(target_os = "linux")]
         command
-            .env(
-                "WAYLAND_DISPLAY",
-                crate::test_environment().await.weston().socket(),
-            )
+            .env("WAYLAND_DISPLAY", self.environment.weston().socket())
             .env(
                 "DBUS_SESSION_BUS_ADDRESS",
-                crate::test_environment().await.dbus().socket_address(),
+                self.environment.dbus().socket_address(),
             )
             .env(
                 "DBUS_SYSTEM_BUS_ADDRESS",
-                crate::test_environment().await.dbus().socket_address(),
+                self.environment.dbus().socket_address(),
             );
 
         if let Some(ref browser) = self.browser {
