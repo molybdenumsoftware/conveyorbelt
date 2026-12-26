@@ -56,7 +56,11 @@ impl Args {
         let mut printer = Printer::new(Args::command())
             .with("introduction", &introduction)
             .with("footnotes", &footnotes)
-            .with("description", env!("_CARGO_PKG_DESCRIPTION"))
+            .with(
+                "description",
+                option_env!("_CARGO_PKG_DESCRIPTION")
+                    .unwrap_or_else(|| env!("CARGO_PKG_DESCRIPTION")),
+            )
             .without("author");
 
         let keys = printer.template_keys_mut();
