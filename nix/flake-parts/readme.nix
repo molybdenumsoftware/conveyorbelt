@@ -28,10 +28,10 @@
     files.file."README.md".source =
       pkgs.runCommand "README.md" {
         src = pkgs.writers.writeText "README.template.md" template;
-        nativeBuildInputs = [pkgs.conveyorbelt];
+        nativeBuildInputs = [pkgs.conveyorbelt pkgs.ansifilter];
       } ''
         set -euo pipefail
-        cli_help=$(conveyorbelt --help)
+        cli_help=$(conveyorbelt --help | ansifilter)
         substitute "$src" "$out" --replace-fail "@cli_help@" "$cli_help"
       '';
   };
