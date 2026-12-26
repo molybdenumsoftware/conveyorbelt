@@ -124,6 +124,7 @@ mod for_macro {
         assert_eq!(exit_status.code(), Some(1));
     }
 
+    #[cfg(target_os = "linux")]
     async fn browser_logs() {
         let fixture = fixture().await.unwrap();
         let noop = Script::noop().into_executable().await.unwrap();
