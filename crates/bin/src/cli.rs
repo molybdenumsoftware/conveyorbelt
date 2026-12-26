@@ -44,9 +44,9 @@ impl Args {
             - logs (configurable⁴) 📜
 
             Browsers other than the one automatically launched can be used, but only that one will automatically reload the page.
+        "#};
 
-            ---
-
+        let footnotes = formatdoc! {r#"
             1. https://static-web-server.net/
             2. default chromiumoxide detection (overridable via `CHROME`)
             3. https://chromedevtools.github.io/devtools-protocol/
@@ -55,6 +55,7 @@ impl Args {
 
         let mut printer = Printer::new(Args::command())
             .with("introduction", &introduction)
+            .with("footnotes", &footnotes)
             .with("description", env!("_CARGO_PKG_DESCRIPTION"))
             .without("author");
 
@@ -67,6 +68,7 @@ impl Args {
             .expect("title key guaranteed");
 
         keys.insert(index_of_title + 1, "description");
+        keys.push("footnotes");
         printer.print_help();
         process::exit(0);
     }

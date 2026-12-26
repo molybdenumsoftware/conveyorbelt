@@ -19,15 +19,6 @@ Browsers other than the one automatically launched
 can be used, but only that one will automatically 
 reload the page.
 
-――――――――――――――――――――――――――――――――――――――――――――――――――
-
-1. https://static-web-server.net/
-2. default chromiumoxide detection (overridable 
-   via CHROME)
-3. https://chromedevtools.github.io/devtools-proto
-   col/
-4. See Rust item tracing_subscriber::EnvFilter
-
 Usage:  conveyorbelt [options]
  SERVE_PATH -- BUILD_COMMAND
 
@@ -42,6 +33,13 @@ Options:
 │ -h  │--help│     │Print help (see more with    │
 │     │      │     │'--help')                    │
 └─────┴──────┴─────┴─────────────────────────────┘
+
+1. https://static-web-server.net/
+2. default chromiumoxide detection (overridable 
+   via CHROME)
+3. https://chromedevtools.github.io/devtools-proto
+   col/
+4. See Rust item tracing_subscriber::EnvFilter
 ```
 
 ## Prior art
