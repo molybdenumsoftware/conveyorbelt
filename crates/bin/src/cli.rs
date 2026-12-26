@@ -35,8 +35,6 @@ impl Args {
             error.exit();
         };
 
-        const CHROMIUMOXIDE_VERSION: &str = env!("CHROMIUMOXIDE_VERSION");
-
         let introduction = formatdoc! {r#"
             - statically serves (Static Web Server¹) 🫴🏼
             - launches chromium-based browser (²) 🌐
@@ -50,7 +48,7 @@ impl Args {
             ---
 
             1. https://static-web-server.net/
-            2. https://docs.rs/chromiumoxide/{CHROMIUMOXIDE_VERSION}/chromiumoxide/detection/fn.default_executable.html
+            2. default chromiumoxide detection (overridable via `CHROME`)
             3. https://chromedevtools.github.io/devtools-protocol/
             4. See Rust item `tracing_subscriber::EnvFilter`
         "#};

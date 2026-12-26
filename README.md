@@ -22,8 +22,8 @@ reload the page.
 ――――――――――――――――――――――――――――――――――――――――――――――――――
 
 1. https://static-web-server.net/
-2. https://docs.rs/chromiumoxide/0.9.1/chromiumoxi
-   de/detection/fn.default_executable.html
+2. default chromiumoxide detection (overridable 
+   via CHROME)
 3. https://chromedevtools.github.io/devtools-proto
    col/
 4. See Rust item tracing_subscriber::EnvFilter
