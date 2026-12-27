@@ -3,10 +3,9 @@
 # conveyorbelt
 
 ```ansi
-                  conveyorbelt 
+                                conveyorbelt 
 
-Static server & watch➜exec➜reloader for web dev; 
-stack-agnostic; hand coded 🦀
+Static server & watch➜exec➜reloader for web dev; stack-agnostic; hand coded 🦀
 
 • statically serves (Static Web Server¹) 🫴🏼
 • launches chromium-based browser (²) 🌐
@@ -15,30 +14,24 @@ stack-agnostic; hand coded 🦀
 • reloads page (via Chrome DevTools Protocol³) 🔃
 • logs (configurable⁴) 📜
 
-Browsers other than the one automatically launched
-can be used, but only that one will automatically 
-reload the page.
+Browsers other than the one automatically launched can be used, but only that 
+one will automatically reload the page.
 
-Usage:  conveyorbelt [options]
- SERVE_PATH -- BUILD_COMMAND
+Usage:  conveyorbelt [options] SERVE_PATH -- BUILD_COMMAND
 
 • SERVE_PATH : Path to serve
-• BUILD_COMMAND : Build command to invoke on 
-  change
+• BUILD_COMMAND : Build command to invoke on change
 
 Options:
-┌─────┬──────┬─────┬─────────────────────────────┐
-│short│ long │value│description                  │
-├─────┼──────┼─────┼─────────────────────────────┤
-│ -h  │--help│     │Print help (see more with    │
-│     │      │     │'--help')                    │
-└─────┴──────┴─────┴─────────────────────────────┘
+┌─────┬──────┬─────┬───────────────────────────────────┐
+│short│ long │value│description                        │
+├─────┼──────┼─────┼───────────────────────────────────┤
+│ -h  │--help│     │Print help (see more with '--help')│
+└─────┴──────┴─────┴───────────────────────────────────┘
 
 1. https://static-web-server.net/
-2. default chromiumoxide detection (overridable 
-   via CHROME)
-3. https://chromedevtools.github.io/devtools-proto
-   col/
+2. default chromiumoxide detection (overridable via CHROME)
+3. https://chromedevtools.github.io/devtools-protocol/
 4. See Rust item tracing_subscriber::EnvFilter
 ```
 

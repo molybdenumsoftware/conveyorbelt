@@ -54,6 +54,7 @@ impl Args {
         "#};
 
         let mut printer = Printer::new(Args::command())
+            .with_width(80)
             .with("introduction", &introduction)
             .with("footnotes", &footnotes)
             .with(
