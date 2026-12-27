@@ -6,6 +6,7 @@ use indoc::formatdoc;
 use tracing::debug;
 
 #[derive(Debug, Clone, clap::Parser)]
+#[clap(version)]
 pub(crate) struct Args {
     /// Path to serve
     ///
