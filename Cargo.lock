@@ -400,7 +400,7 @@ dependencies = [
 
 [[package]]
 name = "conveyorbelt"
-version = "1.0.0"
+version = "1.2.1"
 dependencies = [
  "anyhow",
  "async-tempfile",
