@@ -3,7 +3,7 @@
 # conveyorbelt
 
 ```ansi
-                                conveyorbelt 
+                              conveyorbelt 1.0.0
 
 Static server & watch➜exec➜reloader for web dev; stack-agnostic; hand coded 🦀
 
@@ -23,11 +23,12 @@ Usage:  conveyorbelt [options] SERVE_PATH -- BUILD_COMMAND
 • BUILD_COMMAND : Build command to invoke on change
 
 Options:
-┌─────┬──────┬─────┬───────────────────────────────────┐
-│short│ long │value│description                        │
-├─────┼──────┼─────┼───────────────────────────────────┤
-│ -h  │--help│     │Print help (see more with '--help')│
-└─────┴──────┴─────┴───────────────────────────────────┘
+┌─────┬─────────┬─────┬───────────────────────────────────┐
+│short│  long   │value│description                        │
+├─────┼─────────┼─────┼───────────────────────────────────┤
+│ -h  │--help   │     │Print help (see more with '--help')│
+│ -V  │--version│     │Print version                      │
+└─────┴─────────┴─────┴───────────────────────────────────┘
 
 1. https://static-web-server.net/
 2. default chromiumoxide detection (overridable via CHROME)
