@@ -1,6 +1,6 @@
 [package]
 name = "conveyorbelt"
-version = "1.2.1"
+version = "1.2.2"
 edition.workspace = true
 description = "Static server & watch➜exec➜reloader for web dev; stack-agnostic; hand coded 🦀"
 license.workspace = true

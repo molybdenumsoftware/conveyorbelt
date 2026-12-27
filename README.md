@@ -3,7 +3,7 @@
 # conveyorbelt
 
 ```ansi
-                              conveyorbelt 1.2.1
+                              conveyorbelt 1.2.2
 
 Static server & watch➜exec➜reloader for web dev; stack-agnostic; hand coded 🦀
 
