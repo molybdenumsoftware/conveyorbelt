@@ -270,8 +270,9 @@ dependencies = [
 
 [[package]]
 name = "clap-help"
-version = "1.7.0"
-source = "git+https://github.com/Canop/clap-help?branch=set-width#58a6e76e7c088a456ca786791952b74040b0345e"
+version = "1.8.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "db378f3c6633cb4a7e969dc2e9fa832c0df742dfd7b230bc50ff7e1f6d87ddeb"
 dependencies = [
  "clap",
  "termimad",

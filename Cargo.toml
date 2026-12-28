@@ -12,8 +12,7 @@ anyhow = { version = "*", default-features = false, features = ["backtrace", "st
 async-tempfile = { version = "*", default-features = false, features = ["tokio"] }
 chromiumoxide = { version = "*", default-features = false }
 clap = { version = "*", default-features = false, features = ["derive"] }
-# https://github.com/Canop/clap-help/issues/5
-clap-help = { git = "https://github.com/Canop/clap-help", branch = "set-width", default-features = false }
+clap-help = { version = "*", default-features = false }
 derive_more = { version = "*", default-features = false, features = ["as_ref", "debug", "deref", "deref_mut", "display", "from_str"] }
 futures = { version = "*", default-features = false }
 git2 = { version = "*", default-features = false }
